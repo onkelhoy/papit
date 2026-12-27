@@ -16,7 +16,8 @@ const metaMatches = (info: Info, want: Record<string, unknown> = {}) =>
 /**
  * The one public chord network of an app, the only thing the signal server sees. Knows nothing about games.
  *
- * - Found with `GET /networks`, the lowest id wins. None, or a join that fails: create one at once.
+ * - Found with `GET /networks`, the lowest id that answers wins. None: create one.
+ * - A listed lobby can be asleep (its anchor is a phone that's put away): it's skipped for a while.
  * - A drifted part re-anchors after missing three beacons, so two lobbies get listed. The anchor of each
  *   looks now and then and merges into the lower id.
  * - Games are networks carried by this one (`create`/`join`), the server never sees them, and they
@@ -39,6 +40,8 @@ export class Lobby extends EventTarget {
     private watchers: ((network: PeerNetwork) => void)[] = [];
     private mergers: (() => void)[] = [];
     private early: ReturnType<typeof setTimeout>[] = [];
+    /** Lobbies that didn't answer, and until when they're skipped. */
+    private asleep = new Map<string, number>();
 
     constructor(private config: Config) {
         super();
@@ -154,16 +157,7 @@ export class Lobby extends EventTarget {
                     network.leave();
                     break;
                 }
-                this.network = network;
-                this.setStatus("ready");
-                network.addEventListener("close", () => this.lost(network));
-                clearInterval(this.timer);
-                this.timer = setInterval(() => void this.mergeCheck(), timing.rescan);
-                // a few of us lost the same lobby at once (its anchor reloaded), each made one: meet soon
-                for (const timer of this.early) clearTimeout(timer);
-                this.early = network.anchored ? timing.earlyMerge.map(ms => setTimeout(() => void this.mergeCheck(), ms)) : [];
-                for (const game of [...this.carried]) game.carry(network);
-                for (const watch of [...this.watchers]) watch(network);
+                this.use(network);
                 return network;
             }
             catch (error)
@@ -176,6 +170,21 @@ export class Lobby extends EventTarget {
             }
         }
         throw new Error("closed");
+    }
+
+    /** This is our lobby from now on: games are carried by it, watchers hear of it. */
+    private use(network: PeerNetwork) {
+        const { timing } = this.config;
+        this.network = network;
+        this.setStatus("ready");
+        network.addEventListener("close", () => this.lost(network));
+        clearInterval(this.timer);
+        this.timer = setInterval(() => void this.mergeCheck(), timing.rescan);
+        // a few of us lost the same lobby at once (its anchor reloaded), each made one: meet soon
+        for (const timer of this.early) clearTimeout(timer);
+        this.early = network.anchored ? timing.earlyMerge.map(ms => setTimeout(() => void this.mergeCheck(), ms)) : [];
+        for (const game of [...this.carried]) game.carry(network);
+        for (const watch of [...this.watchers]) watch(network);
     }
 
     private async track(bootstrap: ParentBootstrap, make: (bootstrap: ParentBootstrap) => Promise<PeerNetwork>) {
@@ -205,41 +214,67 @@ export class Lobby extends EventTarget {
     private async enter(prefer?: string) {
         await this.wake();
         const { app: name, meta, timing } = this.config;
-        const acceptMerge = (info: Info) => this.ours(info);
 
-        const listed = (await this.list()).filter(acceptMerge).sort(byId);
-        const first = listed.find(info => info.id === prefer) ?? listed[0];
-
-        if (first)
-        {
-            try
-            {
-                return await this.joinQuick(first.id, acceptMerge);
-            }
-            catch (error)
-            {
-                // a lobby we can't get into is as good as none, we don't wait for it
-                console.warn("lobby: could not join, making a new one", first.id, error);
-            }
-        }
-
-        return this.client.create({ name, topology: "chord", meta, anchors: ANCHORS, beacon: timing.beacon }, { acceptMerge });
+        const listed = (await this.candidates()).sort((a, b) => Number(b.id === prefer) - Number(a.id === prefer) || byId(a, b));
+        return await this.joinFirst(listed)
+            ?? this.client.create({ name, topology: "chord", meta, anchors: ANCHORS, beacon: timing.beacon }, { acceptMerge: this.acceptMerge });
     }
 
-    /** papit gives a join 15 s. A lobby that doesn't answer sooner is as good as gone: close the join under way. */
-    private async joinQuick(id: string, acceptMerge: (info: Info) => boolean) {
-        const before = new Set(this.client.networks);
+    private acceptMerge = (info: Info) => this.ours(info);
+
+    /** Our app's lobbies, without the ones that didn't answer a moment ago. */
+    private async candidates() {
+        const now = Date.now();
+        for (const [id, until] of this.asleep) if (until <= now) this.asleep.delete(id);
+        return (await this.list()).filter(info => this.ours(info) && !this.asleep.has(info.id)).sort(byId);
+    }
+
+    /**
+     * Into the first of these that answers, null when none does. The next one is tried when the one before
+     * failed or takes longer than `timing.lobbyNext`: one that's asleep doesn't hold us up.
+     */
+    private async joinFirst(lobbies: Info[]): Promise<PeerNetwork | null> {
+        const tries: Promise<PeerNetwork>[] = [];
+        let found = false;
+        for (const { id } of lobbies)
+        {
+            tries.push(this.joinQuick(id).then(network => {
+                if (!found)
+                {
+                    found = true;
+                    return network;
+                }
+                // two answered, we're in the other already
+                network.leave();
+                throw new Error("not needed");
+            }));
+            const network = await Promise.race([Promise.any(tries).catch(() => null), wait(this.config.timing.lobbyNext).then(() => null)]);
+            if (network) return network;
+        }
+        return Promise.any(tries).catch(() => null);
+    }
+
+    /** papit gives a join 15 s. A lobby that doesn't answer sooner is asleep: skipped for `timing.lobbySkip`, and left when it answers after all. */
+    private async joinQuick(id: string) {
+        const { lobbyJoin, lobbySkip } = this.config.timing;
+        let late = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const timeout = new Promise<never>((_, reject) => {
-            timer = setTimeout(() => reject(new Error("join timed out")), this.config.timing.lobbyJoin);
+            timer = setTimeout(() => {
+                late = true;
+                reject(new Error("join timed out"));
+            }, lobbyJoin);
         });
+        const join = this.client.join(id, {}, { acceptMerge: this.acceptMerge });
+        join.then(network => { if (late) network.leave(); }, () => undefined);
         try
         {
-            return await Promise.race([this.client.join(id, {}, { acceptMerge }), timeout]);
+            return await Promise.race([join, timeout]);
         }
         catch (error)
         {
-            for (const network of this.client.networks) if (!before.has(network)) network.close();
+            this.asleep.set(id, Date.now() + lobbySkip);
+            console.warn("lobby: no answer, skipping it for a while", id, error);
             throw error;
         }
         finally
@@ -270,7 +305,7 @@ export class Lobby extends EventTarget {
         return Array.isArray(all) ? all : [];
     }
 
-    /** Only an anchor can merge. Two lobbies of this app: the higher id goes into the lower. */
+    /** Only an anchor can merge. Two lobbies of this app: the higher id goes into the lowest that answers. */
     private async mergeCheck() {
         const network = this.network;
         if (this.merging || this.closed || !network?.anchored || !network.info) return;
@@ -279,22 +314,12 @@ export class Lobby extends EventTarget {
         try
         {
             const mine = network.info.id;
-            const lower = (await this.list())
-                .filter(info => this.ours(info) && info.id < mine)
-                .sort(byId)[0];
-            if (!lower) return;
-
-            // alone in ours: joining theirs is simpler and surer than a merge
-            if (!network.linked.size) return void await this.move(network, lower.id);
-
-            await network.merge(lower.id);
-            for (const merged of [...this.mergers]) merged();
-            // papit's chord can leave a node out of the ring after a merge (its own successor while
-            // linked to others, nobody retries): then it moves over by a plain join
-            await wait(4000);
-            const ring = network.topology as { successors?: string[] } | undefined;
-            if (this.network === network && !network.closed && network.linked.size && ring?.successors?.[0] === network.me)
-                await this.move(network, lower.id);
+            const lower = (await this.candidates()).filter(info => info.id < mine);
+            for (const { id } of lower)
+            {
+                if (this.network !== network || network.closed) return;
+                if (await this.mergeInto(network, id)) return;
+            }
         }
         catch (error)
         {
@@ -306,13 +331,44 @@ export class Lobby extends EventTarget {
         }
     }
 
-    /** Leaves this lobby for another, by a plain join. Games carried by us go along to the new one. */
-    private async move(network: PeerNetwork, to: string) {
-        this.network = null;
-        clearInterval(this.timer);
-        network.leave();
-        await this.start(to);
+    /** False when the other lobby doesn't answer, ours is as it was then. */
+    private async mergeInto(network: PeerNetwork, to: string) {
+        // alone in ours: joining theirs is simpler and surer than a merge
+        if (!network.linked.size) return this.move(network, to);
+
+        try
+        {
+            await network.merge(to);
+        }
+        catch (error)
+        {
+            this.asleep.set(to, Date.now() + this.config.timing.lobbySkip);
+            console.warn("lobby: merge failed", to, error);
+            return false;
+        }
         for (const merged of [...this.mergers]) merged();
+        // papit's chord can leave a node out of the ring after a merge (its own successor while
+        // linked to others, nobody retries): then it moves over by a plain join
+        await wait(4000);
+        const ring = network.topology as { successors?: string[] } | undefined;
+        if (this.network === network && !network.closed && network.linked.size && ring?.successors?.[0] === network.me)
+            await this.move(network, to);
+        return true;
+    }
+
+    /** Into another lobby by a plain join, and only then out of this one. Games carried by us go along. */
+    private async move(network: PeerNetwork, to: string) {
+        const other = await this.joinQuick(to).catch(() => null);
+        if (!other) return false;
+        if (this.closed || this.parked || this.network !== network)
+        {
+            other.leave();
+            return true;
+        }
+        this.use(other);
+        network.leave();
+        for (const merged of [...this.mergers]) merged();
+        return true;
     }
 
     /** The lobby closed under us, so find or make one again. */

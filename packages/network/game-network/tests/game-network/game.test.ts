@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { connect, host, join, log, logged, newApp, player, players } from "./helpers";
+import { connect, host, join, lobbyId, log, logged, newApp, player, players, sleep } from "./helpers";
 
 // real WebRTC between browser contexts, through a local signal server (playwright.config.ts starts it)
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
@@ -194,6 +194,47 @@ test("resume: nothing older than timing.resume, and cancel gives up", async ({ b
         return { during, reason: await trying, after: net.reconnecting, last: net.last };
     });
     expect(result).toEqual({ during: true, reason: "left", after: false, last: null });
+});
+
+test("a lobby that's asleep holds nobody up", async ({ browser }) => {
+    const app = newApp();
+    const zed = await player(browser, app, "zed");
+    // the lowest id is everyone's first choice: make sure it's the one asleep
+    for (let i = 0; i < 60 && await lobbyId(zed) >= "1"; i++)
+    {
+        await zed.evaluate(() => (window as any).net.close());
+        await connect(zed, { app, name: "zed", lobby: true });
+    }
+    await host(zed, { name: "asleep" });
+    const asleep = await lobbyId(zed);
+    await sleep(zed);
+
+    // nobody else is there: ada gives up on it and makes her own
+    const ada = await player(browser, app, "ada");
+    const { code } = await host(ada, { name: "awake" });
+    const made = await lobbyId(ada);
+    expect(made).not.toBe(asleep);
+
+    // bob finds hers, without waiting for the other to time out
+    const start = Date.now();
+    const bob = await player(browser, app, "bob");
+    expect(await lobbyId(bob)).toBe(made);
+    expect(await join(bob, code)).toMatchObject({ ok: true });
+    expect(Date.now() - start).toBeLessThan(5000);
+
+    // and looking for a lobby to merge into doesn't take her out of the one that works
+    await ada.evaluate(() => (window as any).net.lobby.mergeCheck());
+    expect(await lobbyId(ada)).toBe(made);
+});
+
+test("two lobbies made at once become one, past one that's asleep", async ({ browser }) => {
+    const app = newApp();
+    const zed = await player(browser, app, "zed");
+    await sleep(zed);
+    // both find only the sleeper, so each makes a lobby
+    const [ada, bob] = await Promise.all([player(browser, app, "ada"), player(browser, app, "bob")]);
+    const { code } = await host(ada, { name: "found" });
+    expect(await join(bob, code)).toMatchObject({ ok: true });
 });
 
 test("an unknown code is not-found", async ({ browser }) => {

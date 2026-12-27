@@ -78,6 +78,16 @@ export async function join(page: Page, code: string, options: Record<string, unk
     }, { code, options, watch: WATCH });
 }
 
+/** Stops a page's scripts, like a phone that's put away: its lobby stays listed but nobody answers. */
+export async function sleep(page: Page) {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Debugger.enable");
+    await session.send("Debugger.pause");
+    void page.evaluate(() => undefined).catch(() => undefined);
+}
+
+export const lobbyId = (page: Page) => page.evaluate(() => (window as any).net.lobby.id as string);
+
 export const log = (page: Page) => page.evaluate(() => (window as any).log as any[]);
 
 /** Waits until the page logged something like `match`. */

@@ -64,6 +64,7 @@ signal server ── sees one network: the lobby ("my-game")
 
 - **Lobby**: one public network per app (and `version`). The first player makes it, the others join it.
   If two get made at the same time, they merge. The signal server only sees this one network.
+  A lobby that doesn't answer (its last player's phone is asleep) is skipped for `timing.lobbySkip`, so it holds nobody up.
 - **Games**: mesh networks whose first contact goes _through the lobby_, so the server never sees them.
   Once connected, links are direct: **a game keeps playing when the lobby goes**.
 - **Directory**: a small key/value table living inside the lobby (no server). The host writes its game
