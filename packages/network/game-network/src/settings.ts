@@ -4,8 +4,12 @@ import type { Profile } from "@papit/peer-message";
 export type Timing = {
     /** A WebRTC handshake gives up, short so a join that can't connect fails fast. */
     handshake: number;
-    /** Joining a listed lobby gives up and makes its own. */
+    /** Joining a listed lobby gives up on it: it's asleep. */
     lobbyJoin: number;
+    /** A listed lobby that hasn't answered yet: the next one is tried too. */
+    lobbyNext: number;
+    /** A lobby that didn't answer is left alone for this long. */
+    lobbySkip: number;
     /** Lobby retries back off from `retryMin` to `retryMax`. */
     retryMin: number;
     retryMax: number;
@@ -44,6 +48,8 @@ export type Timing = {
 export const DEFAULT_TIMING: Timing = {
     handshake: 6000,
     lobbyJoin: 6000,
+    lobbyNext: 1000,
+    lobbySkip: 60_000,
     retryMin: 3000,
     retryMax: 30_000,
     beacon: 10_000,
