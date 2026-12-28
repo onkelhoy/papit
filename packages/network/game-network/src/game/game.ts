@@ -4,6 +4,7 @@ import type { Network as PeerNetwork } from "@papit/webrtc";
 import type { Directory } from "../lobby/directory";
 import type { Info, Lobby } from "../lobby/lobby";
 import { wait, type Config } from "../settings";
+import type { Trace } from "../trace";
 import { GameError, type Attempt, type EndReason, type GameInfo, type GameListing, type GameOptions, type JoinOptions, type Player, type Trying } from "../types";
 import { cleanCode, gameId, newCode } from "./code";
 import type { Memory } from "./memory";
@@ -18,6 +19,7 @@ export type GameRecord = GameListing & { invite: Info };
 export type GameContext = {
     config: Config;
     lobby: Lobby;
+    trace: Trace;
     /** Where games are found by code (and listed, with `lobby: true`). */
     games: Directory;
     memory: Memory;
@@ -157,6 +159,7 @@ export class Game {
             throw error;
         }
 
+        ctx.trace.game = 1;
         game.roster.set(game.me, { id: game.me, profile: ctx.profile(), host: true });
         game.startHosting();
         game.keepAlive();
@@ -632,7 +635,7 @@ export class Game {
      * fresh game under the same code is safe. Silence is not enough, that would make a second game.
      */
     private async reclaim(onTrying?: (trying: Trying) => void) {
-        const { lobby, games, config: { timing } } = this.ctx;
+        const { lobby, games, trace, config: { timing } } = this.ctx;
         const until = Date.now() + timing.reconnect;
         let tries = 0;
         let unknownSince = 0;
@@ -640,7 +643,7 @@ export class Game {
         while (!this.ended && Date.now() < until)
         {
             if (tries++) await wait(timing.joinGap);
-            onTrying?.({ tries, left: Math.max(0, until - Date.now()), heard });
+            onTrying?.({ tries, left: Math.max(0, until - Date.now()), heard, code: trace.code });
             const found = await games.find<GameRecord>(this.code);
             if (this.ended) break;
             if (found === "unknown")
@@ -685,10 +688,13 @@ export class Game {
             this.attach(found.network, found.host);
             try
             {
-                return await this.greet(password);
+                await this.greet(password);
+                this.ctx.trace.game = 1;
+                return;
             }
             catch (error)
             {
+                this.ctx.trace.game = 5;
                 // no welcome: the host may be reloading, try the whole way again
                 if (!(error instanceof GameError) || error.reason !== "gone" || this.ended || Date.now() > until) throw error;
                 this.detach?.();
@@ -723,12 +729,12 @@ export class Game {
      * the code for `timing.unknownFor` means the game is gone.
      */
     private async find(until: number, onTrying?: (trying: Trying) => void): Promise<{ network: PeerNetwork; host: string }> {
-        const { lobby, games, config: { timing } } = this.ctx;
+        const { lobby, games, trace, config: { timing } } = this.ctx;
         let tries = 0;
         let unknownSince = 0;
         let lobbyId: string | null = null;
         let heard: Trying["heard"] = "silent";
-        const say = () => onTrying?.({ tries, left: Math.max(0, until - Date.now()), heard });
+        const say = () => onTrying?.({ tries, left: Math.max(0, until - Date.now()), heard, code: trace.code });
 
         while (!this.ended && Date.now() < until)
         {
@@ -749,7 +755,11 @@ export class Game {
             {
                 unknownSince ||= Date.now();
                 heard = "unknown";
-                if (Date.now() - unknownSince >= timing.unknownFor) throw new GameError("not-found");
+                if (Date.now() - unknownSince >= timing.unknownFor)
+                {
+                    trace.heard(heard);
+                    throw new GameError("not-found");
+                }
             }
             else if (found === "silent") heard = "silent";
             else
@@ -768,6 +778,7 @@ export class Game {
                     heard = "failed";
                 }
             }
+            trace.heard(heard);
             say();
             await wait(timing.joinGap);
         }

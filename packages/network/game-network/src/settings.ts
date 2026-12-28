@@ -82,7 +82,7 @@ export type Settings = {
     profile?: Profile;
     /** Bump when your messages change, so old clients end up in a lobby of their own. */
     version?: string | number;
-    /** STUN/TURN. Defaults to Google's STUN only; add TURN for strict networks. */
+    /** STUN/TURN. Defaults to two STUN servers: with two, `Trace` can tell a strict network. */
     rtc?: RTCConfiguration;
     timing?: Partial<Timing>;
     /** Where the last game is remembered for a reload. Defaults to `sessionStorage`; `null` turns it off. */
@@ -104,7 +104,7 @@ export type Config = {
     storage: Storage | null;
 };
 
-export const DEFAULT_RTC: RTCConfiguration = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+export const DEFAULT_RTC: RTCConfiguration = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };
 
 export function resolve(settings: Settings): Config {
     if (!settings.app) throw new Error("network: `app` is required");

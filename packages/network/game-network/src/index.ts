@@ -2,6 +2,7 @@
 export * from "./network";
 export * from "./settings";
 export * from "./types";
+export * from "./trace";
 
 // the game
 export * from "./game/game";
