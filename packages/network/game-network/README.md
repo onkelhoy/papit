@@ -97,7 +97,7 @@ signal server ── sees one network: the lobby ("my-game")
 | `lobby`   | `false`              | `true` lists games and players. Off: games are joined by code only.                         |
 | `profile` | `{}`                 | Sent when joining, shown in the lobby. `setProfile()` to change it.                         |
 | `version` | `1`                  | Bump when your messages change: other versions get their own lobby.                         |
-| `rtc`     | Google STUN          | `RTCConfiguration`. Add TURN for strict networks.                                           |
+| `rtc`     | two STUN servers     | `RTCConfiguration`. Two, so a strict network can be told (see connection codes).             |
 | `timing`  | see `DEFAULT_TIMING` | Every wait and interval, in ms.                                                             |
 | `storage` | `sessionStorage`     | Where the last game is remembered. `null` turns resume off.                                 |
 
@@ -114,6 +114,22 @@ Events: `join`, `leave`, `update`, `reconnecting`, `reconnected`, `end`.
 
 `joinGame` rejects with a `GameError`; its `reason` is `not-found`, `full`, `locked`, `password`, `kicked` or `gone`.
 
+### Connection codes
+
+When connecting fails, show `error.code` (also `trying.code` while it still tries, and `net.trace.code` any time): four
+digits a player can read out. `explainCode(code)` puts them in words.
+
+| Digit  | 0         | 1  | 2             | 3                            | 4                              | 5                    |
+| ------ | --------- | -- | ------------- | ---------------------------- | ------------------------------ | -------------------- |
+| server | not tried | ok | device offline | no answer                   | answers, connecting to it fails |                     |
+| others | not tried | ok | nobody there  | there, but can't be reached  | only another `version`         |                      |
+| game   | not tried | ok | code unknown  | lookup got no answer         | found, can't be reached        | host doesn't answer  |
+
+The last digit adds up what this device's network offers: 1 local, 2 public, 4 strict (a symmetric NAT, common on mobile
+data). Two strict networks can't reach each other directly. `directTrouble(code)` says when that's the likely cause: tell
+players to use the same Wi-Fi or one phone's hotspot, and to turn off a VPN. `strictNetwork(code)` looks at this device's
+network alone, to warn a host who's still waiting.
+
 ## Files
 
 ```
@@ -121,6 +137,7 @@ src/
   network.ts        GameNetwork: the one class you use
   settings.ts       Settings → Config, defaults, timing
   types.ts          shared types, GameError
+  trace.ts          the connection code
   lobby/
     lobby.ts        finding / making / merging the one lobby
     directory.ts    key/value records kept inside the lobby

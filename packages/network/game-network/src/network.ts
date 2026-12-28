@@ -6,7 +6,9 @@ import { Game, type GameContext, type GameRecord } from "./game/game";
 import { Memory, type Remembered } from "./game/memory";
 import { Directory } from "./lobby/directory";
 import { Lobby } from "./lobby/lobby";
+import { GameError } from "./types";
 import { resolve, type Config, type Settings } from "./settings";
+import { Trace } from "./trace";
 import type { Attempt, GameListing, GameOptions, JoinOptions, LobbyPlayer, LobbyStatus, Profile, Trying } from "./types";
 
 /**
@@ -19,6 +21,8 @@ export class GameNetwork extends EventTarget {
 
     readonly config: Config;
     readonly lobby: Lobby;
+    /** How far connecting got. `trace.code` is four digits to show when it doesn't work. */
+    readonly trace: Trace;
     /** The game I'm in. */
     game: Game | null = null;
     /** Resolves once we're in a lobby the first time. */
@@ -43,14 +47,15 @@ export class GameNetwork extends EventTarget {
         this.profile = settings.profile ?? {};
         this.memory = new Memory(this.config.storage, this.config.app, this.config.timing.resume);
 
-        this.lobby = new Lobby(this.config);
+        this.trace = new Trace(this.config.rtc);
+        this.lobby = new Lobby(this.config, this.trace);
         this.lobby.addEventListener("status", event => {
             this.dispatchEvent(new CustomEvent("status", { detail: (event as CustomEvent).detail }));
         });
 
         this.games = new Directory(this.lobby, "games", this.config.timing);
         if (this.config.lobby) this.people = new Directory(this.lobby, "players", this.config.timing);
-        this.ctx = { config: this.config, lobby: this.lobby, games: this.games, memory: this.memory, profile: () => this.profile };
+        this.ctx = { config: this.config, trace: this.trace, lobby: this.lobby, games: this.games, memory: this.memory, profile: () => this.profile };
 
         this.unhook = this.hookPage();
         this.ready = this.connectLobby();
@@ -75,14 +80,14 @@ export class GameNetwork extends EventTarget {
     async createGame(options: GameOptions, attempt?: Attempt) {
         this.leaveGame();
         await this.closing;
-        return this.use(await Game.host(this.ctx, options, attempt));
+        return this.use(await this.traced(Game.host(this.ctx, options, attempt)));
     }
 
     /** Joins by code. Leaves the one I'm in. Rejects with a `GameError`, its `reason` says why. */
     async joinGame(code: string, options?: JoinOptions) {
         this.leaveGame();
         await this.closing;
-        return this.use(await Game.join(this.ctx, code, options));
+        return this.use(await this.traced(Game.join(this.ctx, code, options)));
     }
 
     leaveGame() {
@@ -188,6 +193,23 @@ export class GameNetwork extends EventTarget {
             });
         }
         await this.lobby.start();
+    }
+
+    /** Puts the code on what went wrong. */
+    private async traced(attempt: Promise<Game>) {
+        try
+        {
+            return await attempt;
+        }
+        catch (error)
+        {
+            if (error instanceof GameError)
+            {
+                if (error.reason === "gone" || error.reason === "not-found") await this.trace.probe();
+                error.code = this.trace.code;
+            }
+            throw error;
+        }
     }
 
     private needLobby() {

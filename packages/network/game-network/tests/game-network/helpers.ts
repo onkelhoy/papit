@@ -19,7 +19,7 @@ export const FAST = {
 export const newApp = () => `test-${Math.random().toString(36).slice(2, 10)}`;
 
 /** One player: its own browser context (own storage), with `window.net` in the lobby, and an event log. */
-export async function player(browser: Browser, app: string, name: string, lobby = true): Promise<Page> {
+export async function player(browser: Browser, app: string, name: string, lobby = true, rtc?: RTCConfiguration): Promise<Page> {
     const context = await browser.newContext();
     const page = await context.newPage();
     page.on("console", message => {
@@ -27,19 +27,19 @@ export async function player(browser: Browser, app: string, name: string, lobby 
     });
     await page.goto("tests/game-network/");
     await page.waitForFunction(() => document.body.dataset.ready === "true");
-    await connect(page, { app, name, lobby });
+    await connect(page, { app, name, lobby, rtc });
     return page;
 }
 
-export async function connect(page: Page, { app, name, lobby }: { app: string; name: string; lobby: boolean }) {
-    await page.evaluate(async ({ app, name, lobby, signal, timing, watch }) => {
+export async function connect(page: Page, { app, name, lobby, rtc }: { app: string; name: string; lobby: boolean; rtc?: RTCConfiguration }) {
+    await page.evaluate(async ({ app, name, lobby, rtc, signal, timing, watch }) => {
         eval(watch);
         const { GameNetwork } = (window as any).network;
         const w = window as any;
         w.log = [];
-        w.net = new GameNetwork({ signal, app, lobby, profile: { name }, timing });
+        w.net = new GameNetwork({ signal, app, lobby, rtc, profile: { name }, timing });
         await w.net.ready;
-    }, { app, name, lobby, signal: SIGNAL, timing: FAST, watch: WATCH });
+    }, { app, name, lobby, rtc, signal: SIGNAL, timing: FAST, watch: WATCH });
 }
 
 /** Wires a game's events and messages into `window.log`. */
@@ -69,11 +69,11 @@ export async function join(page: Page, code: string, options: Record<string, unk
         try
         {
             const game = w.watch(await w.net.joinGame(code, options));
-            return { ok: true as const, me: game.me as string, reason: "" };
+            return { ok: true as const, me: game.me as string, reason: "", code: "" };
         }
         catch (error: any)
         {
-            return { ok: false as const, me: "", reason: String(error?.reason ?? error) };
+            return { ok: false as const, me: "", reason: String(error?.reason ?? error), code: String(error?.code ?? "") };
         }
     }, { code, options, watch: WATCH });
 }

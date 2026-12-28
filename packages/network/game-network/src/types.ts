@@ -42,7 +42,7 @@ export type JoinOptions = Attempt & {
 };
 
 /** A try that's still going: how many so far, ms left, and what the last one heard. */
-export type Trying = { tries: number; left: number; heard: "silent" | "unknown" | "failed" };
+export type Trying = { tries: number; left: number; heard: "silent" | "unknown" | "failed"; /** See `Trace`. */ code: string };
 
 export type Player = { id: string; profile: Profile; host: boolean };
 
@@ -75,6 +75,9 @@ export type LobbyStatus = "connecting" | "waking" | "ready" | "failed";
 export type EndReason = "left" | "host-left" | "kicked" | "locked" | "full" | "password" | "not-found" | "gone";
 
 export class GameError extends Error {
+    /** Four digits that say how far connecting got, to show and read out. See `Trace`. */
+    code = "";
+
     constructor(readonly reason: EndReason) {
         super(reason);
         this.name = "GameError";

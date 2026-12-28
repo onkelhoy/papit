@@ -101,3 +101,35 @@ test.describe("memory", () => {
     });
 });
 
+
+test.describe("connection codes", () => {
+    test("a strict network shows another port to each STUN server", async ({ page }) => {
+        const codes = await page.evaluate(async () => {
+            const { Trace } = (window as any).network;
+            const code = async (ports: number[]) => {
+                (window as any).RTCPeerConnection = class extends EventTarget {
+                    createDataChannel() { }
+                    close() { }
+                    async setLocalDescription() {
+                        const found = [{ type: "host", candidate: "x" }, ...ports.map(port => ({ type: "srflx", candidate: "x", address: "203.0.113.5", port })), null];
+                        for (const candidate of found) this.dispatchEvent(Object.assign(new Event("icecandidate"), { candidate }));
+                    }
+                };
+                const trace = new Trace({});
+                await trace.probe();
+                return trace.code;
+            };
+            return [await code([]), await code([5000]), await code([5000, 5000]), await code([5000, 5001])];
+        });
+        expect(codes).toEqual(["0001", "0003", "0003", "0007"]);
+    });
+
+    test("directTrouble picks the codes a hotspot would help with", async ({ page }) => {
+        const result = await page.evaluate(() => {
+            const { directTrouble, strictNetwork } = (window as any).network;
+            const codes = ["1323", "1143", "1227", "1221", "1123", "3000"];
+            return [codes.map(directTrouble), codes.map(strictNetwork)];
+        });
+        expect(result).toEqual([[true, true, true, true, false, false], [false, false, true, true, false, false]]);
+    });
+});

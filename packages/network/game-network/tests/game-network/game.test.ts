@@ -243,3 +243,20 @@ test("an unknown code is not-found", async ({ browser }) => {
     expect(await join(ada, "K7QF2M")).toMatchObject({ ok: false, reason: "not-found" });
     expect(await join(ada, "nope")).toMatchObject({ ok: false, reason: "not-found" });
 });
+
+test("a join that can't connect says how far it got", async ({ browser }) => {
+    const app = newApp();
+    // only relays allowed, and there is none: what two strict networks look like
+    const strict: RTCConfiguration = { iceServers: [], iceTransportPolicy: "relay" };
+    const ada = await player(browser, app, "ada", false, strict);
+    const { code } = await host(ada, { name: "far away" });
+    const bob = await player(browser, app, "bob", false, strict);
+
+    // server fine, someone is there but out of reach, the code unknown on this side, no routes
+    expect(await join(bob, code)).toMatchObject({ ok: false, reason: "not-found", code: "1320" });
+});
+
+test("nobody there: the code says so, and which routes this device has", async ({ browser }) => {
+    const bob = await player(browser, newApp(), "bob", false, { iceServers: [] });
+    expect(await join(bob, "K7QF22")).toMatchObject({ ok: false, reason: "not-found", code: "1221" });
+});

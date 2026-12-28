@@ -1,6 +1,7 @@
 import { Client, ParentBootstrap, type Network as PeerNetwork } from "@papit/webrtc";
 
 import { wait, type Config } from "../settings";
+import type { Trace } from "../trace";
 import type { LobbyStatus } from "../types";
 
 /** A network as `GET /networks` and `network.invite()` give it. */
@@ -43,7 +44,7 @@ export class Lobby extends EventTarget {
     /** Lobbies that didn't answer, and until when they're skipped. */
     private asleep = new Map<string, number>();
 
-    constructor(private config: Config) {
+    constructor(private config: Config, private trace: Trace) {
         super();
         this.client = new Client({ url: config.signal, rtc: config.rtc, handshakeTimeout: config.timing.handshake });
     }
@@ -97,7 +98,8 @@ export class Lobby extends EventTarget {
     check() {
         if (this.closed || this.parked || this.starting) return;
         if (!this.ready) void this.start().catch(() => undefined);
-        else void this.keepListed();
+        // others may have met without us meanwhile: look for them now, not at the next rescan
+        else void this.keepListed().then(() => this.mergeCheck());
     }
 
     /** A network carried by the lobby, made here. The same `id` again makes old invites work again. */
@@ -164,6 +166,7 @@ export class Lobby extends EventTarget {
             {
                 if (this.closed || this.parked) break;
                 console.warn("lobby: trying again", error);
+                if (this.trace.server === 1) this.trace.server = 4;
                 this.setStatus("failed");
                 await wait(delay);
                 delay = Math.min(delay * 2, timing.retryMax);
@@ -176,6 +179,9 @@ export class Lobby extends EventTarget {
     private use(network: PeerNetwork) {
         const { timing } = this.config;
         this.network = network;
+        this.trace.server = 1;
+        // whoever finds us counts too
+        network.addEventListener("link", event => { if ((event as CustomEvent).detail.open) this.trace.others = 1; });
         this.setStatus("ready");
         network.addEventListener("close", () => this.lost(network));
         clearInterval(this.timer);
@@ -216,8 +222,15 @@ export class Lobby extends EventTarget {
         const { app: name, meta, timing } = this.config;
 
         const listed = (await this.candidates()).sort((a, b) => Number(b.id === prefer) - Number(a.id === prefer) || byId(a, b));
-        return await this.joinFirst(listed)
-            ?? this.client.create({ name, topology: "chord", meta, anchors: ANCHORS, beacon: timing.beacon }, { acceptMerge: this.acceptMerge });
+        const joined = await this.joinFirst(listed);
+        if (joined)
+        {
+            this.trace.others = 1;
+            return joined;
+        }
+        // others are there and none of them answers: what do I have to offer?
+        if (this.trace.others === 3) void this.trace.probe();
+        return this.client.create({ name, topology: "chord", meta, anchors: ANCHORS, beacon: timing.beacon }, { acceptMerge: this.acceptMerge });
     }
 
     private acceptMerge = (info: Info) => this.ours(info);
@@ -226,7 +239,10 @@ export class Lobby extends EventTarget {
     private async candidates() {
         const now = Date.now();
         for (const [id, until] of this.asleep) if (until <= now) this.asleep.delete(id);
-        return (await this.list()).filter(info => this.ours(info) && !this.asleep.has(info.id)).sort(byId);
+        const all = (await this.list()).filter(info => info.name === this.config.app && info.id !== this.id);
+        const ours = all.filter(info => this.ours(info));
+        if (!this.network?.linked.size) this.trace.others = ours.length ? 3 : all.length ? 4 : 2;
+        return ours.filter(info => !this.asleep.has(info.id)).sort(byId);
     }
 
     /**
@@ -290,9 +306,14 @@ export class Lobby extends EventTarget {
             try
             {
                 const response = await fetch(`${this.config.http}/health`, { signal: AbortSignal.timeout(10_000) });
-                if (response.ok) return;
+                if (response.ok)
+                {
+                    this.trace.server = 1;
+                    return;
+                }
             }
             catch { /* asleep, or not there */ }
+            this.trace.server = navigator.onLine === false ? 2 : 3;
             this.setStatus("waking");
             await wait(Math.min(2000 * (i + 1), 10_000));
         }
