@@ -370,6 +370,24 @@ test.describe("client-side creation", () => {
 
         expect(result).toEqual({ count: 2, slide: 1 });
     });
+
+    test("a scroll right after the slides are set up is not lost", async ({ page }) => {
+        const slide = await page.evaluate(async () => {
+            const el = document.createElement("pap-carousel") as any;
+            const gallery = document.createElement("pap-carousel-gallery") as any;
+            gallery.innerHTML = '<div class="slide">1</div><div class="slide">2</div><div class="slide">3</div>';
+            el.append(gallery);
+            document.body.append(el);
+            while (el.slidecount !== 3) await new Promise(r => setTimeout(r));
+
+            const target = gallery.querySelectorAll(':scope > [slot="slide"]')[1] as HTMLElement;
+            gallery.carousel.scrollLeft += target.getBoundingClientRect().left - gallery.carousel.getBoundingClientRect().left;
+            await new Promise(r => setTimeout(r, 300));
+            return el.slide;
+        });
+
+        expect(slide).toBe(1);
+    });
 });
 
 // ===========================================================================

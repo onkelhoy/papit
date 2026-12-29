@@ -74,5 +74,5 @@
         "main": "peer-message",
         "components": {}
     },
-    "remoteVersion": "0.1.1"
+    "remoteVersion": "0.1.2"
 }
