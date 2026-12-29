@@ -1,4 +1,4 @@
-import type { ShaderSource } from "./types";
+import type { ShaderSource } from "../types";
 
 /**
  * Compiles WGSL.

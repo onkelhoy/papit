@@ -1,5 +1,4 @@
-import { Camera, GameEngine, GameObject } from '@papit/game-engine';
-import { createPipeline, supported } from '@papit/webgpu';
+import { Camera, GameEngine, GameObject, createPipeline, supported } from '@papit/game-engine';
 
 const SHADER = `
 struct Draw { matrix: mat4x4f, color: vec4f }

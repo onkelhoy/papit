@@ -73,7 +73,7 @@ icon.layer = "models";
 A WebGPU layer gets its device asynchronously, so make pipelines and buffers in `setup`. It draws once that is done:
 
 ```typescript
-import { createPipeline } from "@papit/webgpu";
+import { GameEngine, GameObject, createPipeline } from "@papit/game-engine";
 
 const engine = new GameEngine({ name: "main", query: "canvas", type: "webgpu" });
 const layer = engine.layers.main;
@@ -160,7 +160,7 @@ One canvas each. A name you pass is typed, so `engine.layers.map` autocompletes.
 | `useProgram(name)`, `deleteProgram(name)` | `Layer3D`: by name                              |
 | `setup(create)`            | `LayerGPU`: runs when the device is there, and again after the GPU was lost |
 | `ready`, `drawable`        | `LayerGPU`: a promise for the device, and whether it draws now |
-| `device`, `pass`, `surface` | `LayerGPU`: the device, the render pass of this frame and the [`Surface`](https://www.npmjs.com/package/@papit/webgpu) |
+| `device`, `pass`, `surface` | `LayerGPU`: the device, the render pass of this frame and the [`Surface`](#surface) |
 | `encoder`                  | `LayerGPU`: for compute this frame, runs before `pass`         |
 | `createUniforms(length)`   | `LayerGPU`: uniforms that change per draw                      |
 
@@ -256,10 +256,120 @@ input.on("mouse-down", () => console.log("pressed at", input.position));
 | `Touches`     | Every active touch in `touches`, and `last-down`, `last-up`, `last-move` for the primary one |
 | `Keyboard`    | `key(name)` with lowercase names, and the events `<key>`, `<key>-down`, `<key>-up` |
 
+### WebGPU
+
+These work without a `GameEngine` too. Everything takes and returns the browser's own WebGPU objects, so you can mix in plain WebGPU anywhere. With TypeScript, add `@webgpu/types` as a dev dependency.
+
+Compute, and read the result back:
+
+```typescript
+import { compute, createBindGroup, createCompute, createStorage, readBuffer, requestDevice } from "@papit/game-engine";
+
+const device = await requestDevice();
+const values = createStorage(device, new Float32Array([1, 2, 3, 4]));
+const double = await createCompute(device, {
+  shader: `
+    @group(0) @binding(0) var<storage, read_write> values: array<f32>;
+    @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
+      if (id.x < arrayLength(&values)) { values[id.x] *= 2; }
+    }`,
+});
+
+compute(device, double, [createBindGroup(device, double.getBindGroupLayout(0), [values])], [1]);
+new Float32Array(await readBuffer(device, values)); // 2, 4, 6, 8
+```
+
+A value that changes per draw, like the matrix of each object:
+
+```typescript
+const uniforms = surface.createUniforms(16); // a mat4x4f
+const pipeline = await createPipeline(device, { shader, layout: [uniforms.layout] });
+
+uniforms.bind(surface.pass, 0, matrix.toFloat32()); // @group(0) @binding(0)
+surface.pass.draw(36);
+```
+
+#### Device
+
+| Function                  | Description                                                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `supported()`             | Whether this browser and machine can run WebGPU                                                |
+| `requestDevice(options?)` | The device of the page, the same one every time. After a loss the next call makes a new one     |
+
+Options are `powerPreference` and `features`, the ones you can't do without. Timestamps, `shader-f16`, subgroups, `indirect-first-instance` and filterable float textures are switched on when the GPU has them, check `device.features`. Buffer and compute limits are raised to what the GPU allows.
+
+#### Pipelines
+
+| Function                                | Description                                                        |
+| --------------------------------------- | ------------------------------------------------------------------ |
+| `createPipeline(device, options)`       | A render pipeline from one WGSL source, a string or `{ url }`      |
+| `createCompute(device, options)`        | A compute pipeline                                                 |
+| `createShader(device, source, label?)`  | Only the shader. Throws with line and message if it doesn't compile |
+
+| Render option  | Default                 | Description                                                                  |
+| -------------- | ----------------------- | ---------------------------------------------------------------------------- |
+| `buffers`      | `[]`                    | Vertex buffer layouts                                                        |
+| `layout`       | read from the shader    | Bind group layouts in order. Needed for `DrawUniforms`                       |
+| `constants`    |                         | Values for `override` in the shader                                          |
+| `blend`        | `"none"`                | `"alpha"` (premultiplied) or `"add"`                                         |
+| `cull`         | `"back"`                |                                                                              |
+| `depth`        | `"depth24plus"`         | `false` for a pass without depth                                             |
+| `depthWrite`, `depthCompare` | `true`, `"less"` |                                                                       |
+| `samples`      | `1`                     | The same as the surface                                                      |
+| `topology`, `format`, `label` |          | As in WebGPU                                                                 |
+
+Compute options are `shader`, `entry`, `layout`, `constants` and `label`.
+
+#### Buffers
+
+| Function                                          | Description                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| `createBuffer(device, data, usage, label?)`       | From a typed array, or empty with a size in bytes                 |
+| `createStorage(device, data, usage?, label?)`     | A storage buffer that can be read back                            |
+| `createIndirect(device, values)`                  | Arguments of an indirect draw, for a compute shader to fill in    |
+| `createBindGroup(device, layout, resources)`      | Buffers, textures and samplers in binding order                   |
+| `readBuffer(device, buffer)`                      | A copy on the CPU. Waits for the GPU, so not for every frame      |
+
+#### Compute
+
+| Function                                               | Description                                             |
+| ------------------------------------------------------ | ------------------------------------------------------- |
+| `dispatch(encoder, pipeline, groups, workgroups)`      | Records a compute pass, like on `surface.encoder`       |
+| `compute(device, pipeline, groups, workgroups)`        | Runs one right away                                     |
+
+`workgroups` is `[x, y?, z?]`, or a buffer another compute pass wrote.
+
+#### Textures
+
+| Function                                 | Description                                                 |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| `loadTexture(device, url, options?)`     | An image file with mipmaps                                  |
+| `createTexture(device, image, options?)` | From a bitmap or canvas                                     |
+| `createSampler(device, options?)`        | Linear and repeating                                        |
+| `generateMipmaps(device, texture)`       | Again, after the first level changed                        |
+
+Options are `mipmaps` (`true`), `format` (`"rgba8unorm-srgb"`, use `"rgba8unorm"` for data like normal maps) and `label`.
+
+#### Surface
+
+```typescript
+new Surface(device, canvas, { clear?, alpha?, samples? })
+```
+
+| Member                              | Description                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| `pass`                              | The render pass of this frame. The first use clears the canvas              |
+| `encoder`                           | For compute this frame, always run before `pass`                            |
+| `createUniforms(length, perPage?)`  | `DrawUniforms` that are sent along with `submit`                            |
+| `submit()`                          | Ends the frame                                                              |
+| `destroy()`                         | Frees its textures and uniforms                                             |
+
+`DrawUniforms` has `layout` for the pipeline and `bind(pass, group, values)` per draw.
+
 ## Design notes
 
 - **One engine, split by canvas.** A layer is 2D, WebGL or WebGPU, so one scene can mix them.
-- **No fallback from WebGPU to WebGL.** The shaders differ. Check `supported()` from `@papit/webgpu` and pick the layer type. A camera belongs to one of them, since their depth ranges differ.
+- **No fallback from WebGPU to WebGL.** The shaders differ. Check `supported()` and pick the layer type. A camera belongs to one of them, since their depth ranges differ: 0 to 1 on WebGPU, -1 to 1 on WebGL.
 - **One loop.** Layers can't drift. `dt` is capped at 0.1 s, so a backgrounded tab can't jump the game, and the fixed step catches up at most 5 steps per frame.
 - **Matrices are derived.** Moving an object allocates nothing. A `Vector3` can't report a change, so a read compares 9 numbers against the last ones used.
 - **Input in controllers is native.** Pan, zoom, orbit and fps use pointer, wheel and pointer lock events, on the parent of the canvas so they still work under a stacked layer.
@@ -281,6 +391,5 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 - [`@papit/vector`](https://www.npmjs.com/package/@papit/vector): the vectors in a transform
 - [`@papit/matrix`](https://www.npmjs.com/package/@papit/matrix): the matrices behind it
-- [`@papit/webgpu`](https://www.npmjs.com/package/@papit/webgpu): pipelines, buffers and compute for a WebGPU layer
 - [`@papit/pixels`](https://www.npmjs.com/package/@papit/pixels): reads images and canvases pixel by pixel
 - [`@papit/confetti`](https://www.npmjs.com/package/@papit/confetti): built on this engine

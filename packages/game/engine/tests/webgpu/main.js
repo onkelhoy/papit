@@ -1,4 +1,4 @@
-import * as gpu from '@papit/webgpu';
+import * as gpu from '@papit/game-engine';
 
 /** The color in the middle of a canvas, right after its frame was submitted. */
 function pixel(canvas) {

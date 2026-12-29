@@ -12,7 +12,7 @@
         "wrapper",
         "codegen"
     ],
-    "version": "0.0.5",
+    "version": "0.0.6",
     "scripts": {
         "build": "npx @papit/build --error",
         "watch": "tsc -w",
@@ -60,13 +60,13 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/analyse": "0.0.6",
+        "@papit/analyse": "0.0.7",
         "@papit/arguments": "0.0.2",
-        "@papit/information": "0.0.11",
+        "@papit/information": "0.0.12",
         "@papit/terminal": "0.0.3"
     },
     "devDependencies": {
-        "@papit/bundle-ts": "0.0.3",
+        "@papit/bundle-ts": "0.0.4",
         "@types/node": "22.10.2",
         "@types/react": "19.3.0",
         "react": "19.3.0",

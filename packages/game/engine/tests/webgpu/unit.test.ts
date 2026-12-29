@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
     test.skip(!await page.evaluate(() => window.test.supported), "no WebGPU adapter in this browser");
 });
 
-test.describe("@papit/webgpu device", () => {
+test.describe("@papit/game-engine WebGPU device", () => {
     test('every call gives the same device', async ({ page }) => {
         const same = await page.evaluate(async () => {
             const { requestDevice } = window.test.gpu;
@@ -44,7 +44,7 @@ test.describe("@papit/webgpu device", () => {
     });
 });
 
-test.describe("@papit/webgpu shaders", () => {
+test.describe("@papit/game-engine WebGPU shaders", () => {
     test('an error has its line', async ({ page }) => {
         const message = await page.evaluate(async () => {
             const { requestDevice, createShader } = window.test.gpu;
@@ -63,7 +63,7 @@ test.describe("@papit/webgpu shaders", () => {
     });
 });
 
-test.describe("@papit/webgpu buffers and compute", () => {
+test.describe("@papit/game-engine WebGPU buffers and compute", () => {
     test('a buffer of any byte length keeps its content', async ({ page }) => {
         const bytes = await page.evaluate(async () => {
             const { requestDevice, createStorage, readBuffer } = window.test.gpu;
@@ -96,7 +96,7 @@ test.describe("@papit/webgpu buffers and compute", () => {
     });
 });
 
-test.describe("@papit/webgpu surface", () => {
+test.describe("@papit/game-engine WebGPU surface", () => {
     test('draws, and the nearest one wins', async ({ page }) => {
         const color = await page.evaluate(async () => {
             const { gpu, COVER, pixel } = window.test;
@@ -196,7 +196,7 @@ test.describe("@papit/webgpu surface", () => {
     });
 });
 
-test('@papit/webgpu mipmaps average the level above', async ({ page }) => {
+test('@papit/game-engine WebGPU mipmaps average the level above', async ({ page }) => {
     const color = await page.evaluate(async () => {
         const { requestDevice, createTexture, readBuffer } = window.test.gpu;
         const device = await requestDevice();
@@ -219,7 +219,7 @@ test('@papit/webgpu mipmaps average the level above', async ({ page }) => {
     expect(color.pixel[3]).toBe(255);
 });
 
-test('@papit/webgpu loadTexture has the size of the image, and names a missing one', async ({ page }) => {
+test('@papit/game-engine WebGPU loadTexture has the size of the image, and names a missing one', async ({ page }) => {
     const result = await page.evaluate(async () => {
         const { requestDevice, loadTexture } = window.test.gpu;
         const device = await requestDevice();

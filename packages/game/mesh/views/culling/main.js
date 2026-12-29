@@ -1,6 +1,5 @@
-import { Camera, GameEngine, GameObject, fps } from '@papit/game-engine';
+import { Camera, GameEngine, GameObject, fps, createBindGroup, createBuffer, createCompute, createIndirect, createPipeline, createStorage, dispatch, readBuffer, supported } from '@papit/game-engine';
 import { MESH_LAYOUT, MeshBuilder, uploadGPU } from '@papit/game-mesh';
-import { createBindGroup, createBuffer, createCompute, createIndirect, createPipeline, createStorage, dispatch, readBuffer, supported } from '@papit/webgpu';
 
 // 100 000 spheres in one draw. A compute shader picks the visible ones, click to fly with WASD
 const COUNT = 100_000;

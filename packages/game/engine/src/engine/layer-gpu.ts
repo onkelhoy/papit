@@ -1,4 +1,4 @@
-import { DrawUniforms, requestDevice, Surface } from "@papit/webgpu";
+import { DrawUniforms, requestDevice, Surface } from "../webgpu";
 
 import { Layer } from "./layer";
 import type { WebGPUSetting } from "../types";

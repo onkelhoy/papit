@@ -6,4 +6,5 @@ export * from "./components/transform";
 export * from "./components/gameobject";
 export * from "./components/camera";
 export type { World } from "./components/world";
+export * from "./webgpu";
 export * from "./engine";

@@ -1,117 +1,117 @@
 {
-  "name": "@papit/showcase",
-  "description": "Storybook-like site shell for a papit workspace: a package tree, a floating pill menu, README pages, each package's own views, and generated API, assets and translations pages, all driven by one manifest.json.",
-  "keywords": [
-    "papit",
-    "web-component",
-    "typescript",
-    "showcase",
-    "documentation",
-    "storybook"
-  ],
-  "version": "0.0.1",
-  "scripts": {
-    "build": "npx @papit/build --error",
-    "analyse": "npx @papit/analyse",
-    "generate:react": "npx @papit/react",
-    "watch": "tsc -w",
-    "start": "npx @papit/server --info --live",
-    "test": "npx playwright test -c tests/playwright.config.ts",
-    "preversion": "papit-version",
-    "postversion": "papit-version",
-    "component": "npm create @papit -- --component",
-    "test:update-snapshots": "npx playwright test --update-snapshots -c tests/playwright.config.ts",
-    "test:chrome": "npm test -- --project=chromium"
-  },
-  "main": "./lib/bundle.js",
-  "types": "./lib/bundle.d.ts",
-  "type": "module",
-  "files": [
-    "asset/",
-    "lib/"
-  ],
-  "exports": {
-    ".": {
-      "import": "./lib/bundle.js",
-      "types": "./lib/bundle.d.ts"
+    "name": "@papit/showcase",
+    "description": "Storybook-like site shell for a papit workspace: a package tree, a floating pill menu, README pages, each package's own views, and generated API, assets and translations pages, all driven by one manifest.json.",
+    "keywords": [
+        "papit",
+        "web-component",
+        "typescript",
+        "showcase",
+        "documentation",
+        "storybook"
+    ],
+    "version": "0.0.1",
+    "scripts": {
+        "build": "npx @papit/build --error",
+        "analyse": "npx @papit/analyse",
+        "generate:react": "npx @papit/react",
+        "watch": "tsc -w",
+        "start": "npx @papit/server --info --live",
+        "test": "npx playwright test -c tests/playwright.config.ts",
+        "preversion": "papit-version",
+        "postversion": "papit-version",
+        "component": "npm create @papit -- --component",
+        "test:update-snapshots": "npx playwright test --update-snapshots -c tests/playwright.config.ts",
+        "test:chrome": "npm test -- --project=chromium"
     },
-    "./react": {
-      "import": "./lib/react-wrapper.js",
-      "types": "./lib/react-wrapper.d.ts"
-    }
-  },
-  "author": "henry",
-  "private": false,
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
-  "license": "LicenseRef-Papit-1.0",
-  "homepage": "https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/pages/showcase",
-  "bugs": {
-    "url": "https://github.com/onkelhoy/papit/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/onkelhoy/papit.git",
-    "directory": "packages/web/design-system/pages/showcase"
-  },
-  "sideEffects": true,
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "@papit/button": "0.1.10",
-    "@papit/checkbox": "0.0.9",
-    "@papit/codeblock": "0.1.18",
-    "@papit/icon": "0.1.13",
-    "@papit/input": "0.0.10",
-    "@papit/language-picker": "0.0.2",
-    "@papit/markdown": "0.0.9",
-    "@papit/router": "0.1.10",
-    "@papit/server": "1.0.15",
-    "@papit/sidebar": "0.0.13",
-    "@papit/switch": "0.1.13",
-    "@papit/theme-picker": "0.0.15",
-    "@papit/translator": "0.1.1",
-    "@papit/treeview": "0.0.14",
-    "@papit/web-component": "0.0.14"
-  },
-  "peerDependencies": {
-    "react": "^19"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    }
-  },
-  "devDependencies": {
-    "@papit/tabs": "0.1.10",
-    "@papit/theme": "0.0.3",
-    "@playwright/test": "1.64.1",
-    "playwright": "1.64.1",
-    "typescript": "5.9.3"
-  },
-  "browserslist": [
-    "defaults",
-    "not IE 11",
-    "not dead"
-  ],
-  "papit": {
-    "publish": true,
-    "type": "web-component",
-    "main": "showcase",
-    "htmlprefix": "pap",
-    "components": {
-      "showcase": {
-        "className": "Showcase",
-        "htmlprefix": "pap"
-      }
+    "main": "./lib/bundle.js",
+    "types": "./lib/bundle.d.ts",
+    "type": "module",
+    "files": [
+        "asset/",
+        "lib/"
+    ],
+    "exports": {
+        ".": {
+            "import": "./lib/bundle.js",
+            "types": "./lib/bundle.d.ts"
+        },
+        "./react": {
+            "import": "./lib/react-wrapper.js",
+            "types": "./lib/react-wrapper.d.ts"
+        }
     },
-    "showcase": {
-      "variations": false,
-      "frame": true
-    }
-  },
-  "remoteVersion": ""
+    "author": "henry",
+    "private": false,
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
+    "license": "LicenseRef-Papit-1.0",
+    "homepage": "https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/pages/showcase",
+    "bugs": {
+        "url": "https://github.com/onkelhoy/papit/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/onkelhoy/papit.git",
+        "directory": "packages/web/design-system/pages/showcase"
+    },
+    "sideEffects": true,
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "@papit/button": "0.1.11",
+        "@papit/checkbox": "0.0.9",
+        "@papit/codeblock": "0.1.19",
+        "@papit/icon": "0.1.14",
+        "@papit/input": "0.0.11",
+        "@papit/language-picker": "0.0.3",
+        "@papit/markdown": "0.0.10",
+        "@papit/router": "0.1.11",
+        "@papit/server": "1.0.16",
+        "@papit/sidebar": "0.0.14",
+        "@papit/switch": "0.1.14",
+        "@papit/theme-picker": "0.0.16",
+        "@papit/translator": "0.1.2",
+        "@papit/treeview": "0.0.15",
+        "@papit/web-component": "0.0.14"
+    },
+    "peerDependencies": {
+        "react": "^19"
+    },
+    "peerDependenciesMeta": {
+        "react": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@papit/tabs": "0.1.11",
+        "@papit/theme": "0.0.3",
+        "@playwright/test": "1.64.1",
+        "playwright": "1.64.1",
+        "typescript": "5.9.3"
+    },
+    "browserslist": [
+        "defaults",
+        "not IE 11",
+        "not dead"
+    ],
+    "papit": {
+        "publish": true,
+        "type": "web-component",
+        "main": "showcase",
+        "htmlprefix": "pap",
+        "components": {
+            "showcase": {
+                "className": "Showcase",
+                "htmlprefix": "pap"
+            }
+        },
+        "showcase": {
+            "variations": false,
+            "frame": true
+        }
+    },
+    "remoteVersion": ""
 }

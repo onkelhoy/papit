@@ -1,5 +1,5 @@
 import { createShader } from "./shader";
-import type { ShaderSource } from "./types";
+import type { ShaderSource } from "../types";
 
 /** The depth format of a `Surface`, and what a pipeline expects by default. */
 export const DEPTH_FORMAT: GPUTextureFormat = "depth24plus";

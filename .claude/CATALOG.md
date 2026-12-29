@@ -114,8 +114,7 @@ Before building, look here. If a part looks or behaves like an existing one, com
 
 ## game
 
-- `engine`: 2D and 3D game engine, layers on canvas 2D, WebGL or WebGPU
-- `webgpu`: device, WGSL pipelines, buffers, compute, indirect draws, textures and a canvas surface, usable without the engine
+- `engine`: 2D and 3D game engine, layers on canvas 2D, WebGL or WebGPU. Its WebGPU part (device, WGSL pipelines, buffers, compute, indirect draws, textures, canvas surface) works without a `GameEngine`
 - `game-shape`: circle, rectangle, line, polygon with draw and `support` (fits `@papit/gjk`)
 - `confetti`: confetti web component
 - `joystick`: touch joystick + buttons web component, fixed/floating, player-editable layout, values read per frame
