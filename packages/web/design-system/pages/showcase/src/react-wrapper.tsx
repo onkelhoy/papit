@@ -3,7 +3,7 @@
 // Regenerate with `npx @papit/react`. Delete the line above to take this file over by hand.
 import { useCallback, useEffect, useRef } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from "react";
-import type { Showcase as ShowcaseElement, ShowcaseAssets as ShowcaseAssetsElement, ShowcaseInteractive as ShowcaseInteractiveElement, ShowcaseOverview as ShowcaseOverviewElement, ShowcaseTranslations as ShowcaseTranslationsElement, ShowcaseVariations as ShowcaseVariationsElement } from "@papit/showcase";
+import type { Showcase as ShowcaseElement, ShowcaseAssets as ShowcaseAssetsElement, ShowcaseInteractive as ShowcaseInteractiveElement, ShowcaseOverview as ShowcaseOverviewElement, ShowcaseTranslations as ShowcaseTranslationsElement, ShowcaseLanding as ShowcaseLandingElement } from "@papit/showcase";
 
 // the package defines its elements on import and needs the DOM, so it only loads in the browser
 if (typeof window !== "undefined")
@@ -11,7 +11,7 @@ if (typeof window !== "undefined")
     void import("@papit/showcase");
 }
 
-export interface ShowcaseProps extends Omit<HTMLAttributes<ShowcaseElement>, "manifest" | "data" | "route" | "pillopen" | "onLoad" | "onRoute"> {
+export interface ShowcaseProps extends Omit<HTMLAttributes<ShowcaseElement>, "manifest" | "data" | "route" | "pillopen" | "query" | "onLoad" | "onRoute"> {
     /** URL of the manifest; package files resolve against it. */
     manifest?: ShowcaseElement["manifest"];
     /** The loaded manifest, can also be set directly. */
@@ -20,6 +20,8 @@ export interface ShowcaseProps extends Omit<HTMLAttributes<ShowcaseElement>, "ma
     route?: ShowcaseElement["route"];
     /** The pill is pinned open, for touch; hover and focus open it too. */
     pillopen?: ShowcaseElement["pillopen"];
+    /** Filters the sidebar to packages with this in their name or description. */
+    query?: ShowcaseElement["query"];
     /** when the manifest has loaded */
     onLoad?: (event: Event) => void;
     /** when the hash resolves to a new route; `detail` is the route */
@@ -29,7 +31,7 @@ export interface ShowcaseProps extends Omit<HTMLAttributes<ShowcaseElement>, "ma
 }
 
 /** React wrapper for the `pap-showcase` element. */
-export function Showcase({ ref, onLoad, onRoute, data, route, pillopen, ...props }: ShowcaseProps): ReactElement {
+export function Showcase({ ref, onLoad, onRoute, data, route, pillopen, query, ...props }: ShowcaseProps): ReactElement {
     const element = useRef<ShowcaseElement | null>(null);
 
     const setRef = useCallback((node: ShowcaseElement | null) => {
@@ -72,11 +74,12 @@ export function Showcase({ ref, onLoad, onRoute, data, route, pillopen, ...props
             if (data !== undefined) node.data = data;
             if (route !== undefined) node.route = route;
             if (pillopen !== undefined) node.pillopen = pillopen;
+            if (query !== undefined) node.query = query;
         });
         return () => {
             current = false;
         };
-    }, [data, route, pillopen]);
+    }, [data, route, pillopen, query]);
 
     return <pap-showcase suppressHydrationWarning {...props} ref={setRef} />;
 }
@@ -223,13 +226,15 @@ export function ShowcaseOverview({ ref, nodes, packages, ...props }: ShowcaseOve
     return <pap-showcase-overview suppressHydrationWarning {...props} ref={setRef} />;
 }
 
-export interface ShowcaseTranslationsProps extends Omit<HTMLAttributes<ShowcaseTranslationsElement>, "entry" | "packages" | "base" | "dependencies" | "rows" | "added" | "message"> {
+export interface ShowcaseTranslationsProps extends Omit<HTMLAttributes<ShowcaseTranslationsElement>, "entry" | "packages" | "base" | "all" | "dependencies" | "rows" | "added" | "message"> {
     /** The package whose translations are shown. */
     entry?: ShowcaseTranslationsElement["entry"];
     /** Every package in the manifest, used to follow dependencies. */
     packages?: ShowcaseTranslationsElement["packages"];
     /** Site base URL the package files resolve against. */
     base?: ShowcaseTranslationsElement["base"];
+    /** Lists every package there is instead of one. */
+    all?: ShowcaseTranslationsElement["all"];
     /** Also list every package this one depends on. */
     dependencies?: ShowcaseTranslationsElement["dependencies"];
     rows?: ShowcaseTranslationsElement["rows"];
@@ -281,21 +286,24 @@ export function ShowcaseTranslations({ ref, entry, packages, rows, added, messag
     return <pap-showcase-translations suppressHydrationWarning {...props} ref={setRef} />;
 }
 
-export interface ShowcaseVariationsProps extends Omit<HTMLAttributes<ShowcaseVariationsElement>, "entry" | "base" | "elements"> {
+export interface ShowcaseLandingProps extends Omit<HTMLAttributes<ShowcaseLandingElement>, "entry" | "packages" | "base" | "elements" | "story"> {
     /** The package to show. */
-    entry?: ShowcaseVariationsElement["entry"];
+    entry?: ShowcaseLandingElement["entry"];
+    /** Every package, for the related ones and the elements a sample uses. */
+    packages?: ShowcaseLandingElement["packages"];
     /** Site base URL the package files resolve against. */
-    base?: ShowcaseVariationsElement["base"];
-    elements?: ShowcaseVariationsElement["elements"];
-    ref?: Ref<ShowcaseVariationsElement>;
+    base?: ShowcaseLandingElement["base"];
+    elements?: ShowcaseLandingElement["elements"];
+    story?: ShowcaseLandingElement["story"];
+    ref?: Ref<ShowcaseLandingElement>;
     children?: ReactNode;
 }
 
-/** React wrapper for the `pap-showcase-variations` element. */
-export function ShowcaseVariations({ ref, entry, elements, ...props }: ShowcaseVariationsProps): ReactElement {
-    const element = useRef<ShowcaseVariationsElement | null>(null);
+/** React wrapper for the `pap-showcase-landing` element. */
+export function ShowcaseLanding({ ref, entry, packages, elements, story, ...props }: ShowcaseLandingProps): ReactElement {
+    const element = useRef<ShowcaseLandingElement | null>(null);
 
-    const setRef = useCallback((node: ShowcaseVariationsElement | null) => {
+    const setRef = useCallback((node: ShowcaseLandingElement | null) => {
         element.current = node;
         let cleanup: void | (() => void) = undefined;
         if (typeof ref === "function") cleanup = ref(node);
@@ -309,34 +317,36 @@ export function ShowcaseVariations({ ref, entry, elements, ...props }: ShowcaseV
         };
     }, [ref]);
 
-    // objects, and props without an attribute, are set once <pap-showcase-variations> is defined:
+    // objects, and props without an attribute, are set once <pap-showcase-landing> is defined:
     // as JSX props, React would first write them as attributes the element doesn't read
     useEffect(() => {
         const node = element.current;
         if (!node) return;
         let current = true;
-        void customElements.whenDefined("pap-showcase-variations").then(() => {
+        void customElements.whenDefined("pap-showcase-landing").then(() => {
             if (!current) return;
             if (entry !== undefined) node.entry = entry;
+            if (packages !== undefined) node.packages = packages;
             if (elements !== undefined) node.elements = elements;
+            if (story !== undefined) node.story = story;
         });
         return () => {
             current = false;
         };
-    }, [entry, elements]);
+    }, [entry, packages, elements, story]);
 
-    return <pap-showcase-variations suppressHydrationWarning {...props} ref={setRef} />;
+    return <pap-showcase-landing suppressHydrationWarning {...props} ref={setRef} />;
 }
 
 declare module "react" {
     namespace JSX {
         interface IntrinsicElements {
-            "pap-showcase": Omit<ShowcaseProps, "onLoad" | "onRoute" | "data" | "route" | "pillopen">;
+            "pap-showcase": Omit<ShowcaseProps, "onLoad" | "onRoute" | "data" | "route" | "pillopen" | "query">;
             "pap-showcase-assets": Omit<ShowcaseAssetsProps, "entry" | "packages">;
             "pap-showcase-interactive": Omit<ShowcaseInteractiveProps, "entry" | "elements" | "error">;
             "pap-showcase-overview": Omit<ShowcaseOverviewProps, "nodes" | "packages">;
             "pap-showcase-translations": Omit<ShowcaseTranslationsProps, "entry" | "packages" | "rows" | "added" | "message">;
-            "pap-showcase-variations": Omit<ShowcaseVariationsProps, "entry" | "elements">;
+            "pap-showcase-landing": Omit<ShowcaseLandingProps, "entry" | "packages" | "elements" | "story">;
         }
     }
 }

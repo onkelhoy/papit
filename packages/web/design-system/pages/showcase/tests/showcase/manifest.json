@@ -2,6 +2,8 @@
     "name": "papit",
     "version": "1.0.0",
     "repository": "https://github.com/x/papit",
+    "color": "#efa527",
+    "featured": ["ui"],
     "readme": true,
     "languages": ["en"],
     "docs": [
@@ -14,11 +16,15 @@
             { "name": "lexer", "path": "runtime/lexer", "package": "@papit/lexer", "children": [] }
         ] },
         { "name": "ui", "path": "ui", "children": [
-            { "name": "input", "path": "ui/input", "package": "@papit/input", "children": [] }
+            { "name": "atoms", "path": "ui/atoms", "children": [
+                { "name": "input", "path": "ui/input", "package": "@papit/input", "children": [] },
+                { "name": "switch", "path": "ui/switch", "package": "@papit/switch", "children": [] }
+            ] }
         ] }
     ],
     "packages": [
         { "name": "@papit/lexer", "version": "1.0.0", "description": "lexer", "type": ["node"], "path": "runtime/lexer", "url": "runtime/lexer", "tabs": ["docs"], "views": [], "frames": [], "variations": false, "readme": false, "analyse": false, "assets": [], "translations": [], "dependencies": [] },
-        { "name": "@papit/input", "version": "1.0.0", "description": "text input", "type": ["web-component"], "path": "web/atoms/input", "url": "ui/input", "tabs": ["showcase", "docs", "interactive", "assets"], "views": ["showcase", "extra"], "frames": ["extra"], "variations": false, "readme": true, "analyse": true, "assets": ["translations/en.json"], "translations": ["en"], "dependencies": ["@papit/lexer"] }
+        { "name": "@papit/input", "version": "1.0.0", "description": "text input", "type": ["web-component"], "path": "web/atoms/input", "url": "ui/input", "tabs": ["showcase", "docs", "interactive", "assets"], "views": ["showcase", "extra"], "frames": ["extra"], "variations": false, "readme": true, "analyse": true, "assets": ["translations/en.json"], "translations": ["en"], "dependencies": ["@papit/lexer"] },
+        { "name": "@papit/switch", "version": "1.0.0", "description": "on or off", "type": ["web-component"], "path": "web/atoms/switch", "url": "ui/switch", "group": "ui/atoms", "tabs": ["showcase", "docs"], "views": [], "frames": [], "variations": true, "story": true, "readme": false, "analyse": true, "assets": [], "translations": [], "dependencies": [] }
     ]
 }

@@ -123,11 +123,14 @@ document.querySelector("pap-treeitem").addEventListener("enter", e => {
 | Element        | Part      | Description                                  |
 | -------------- | --------- | -------------------------------------------- |
 | `pap-treeitem` | `content` | The row: caret and label                     |
+| `pap-treeitem` | `caret`   | The arrow of an item with children          |
 | `pap-treeitem` | `group`   | The `role="group"` wrapper of child items    |
 
 | Custom property | Default     | Description                                          |
 | --------------- | ----------- | ---------------------------------------------------- |
 | `--depth`       | `0rem`      | Left padding of the row; grows by `--space-4` per level |
+| `--treeitem-hover` | 7% of the text color | Background of the hovered row |
+| `--treeitem-selected` | 12% of the text color | Background of the selected row |
 
 The focused `pap-treeitem` row gets a `2px` `--focus-color` outline.
 

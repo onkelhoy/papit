@@ -153,7 +153,8 @@ export class Icon extends CustomElement {
     /** Two-letter country code rendered as a flag emoji; wins over `name`. */
     @property({
         rerender: true,
-        set(value: string) {
+        set(value: string | null) {
+            if (!value) return "";
             let final = "";
             for (let letter of value.toUpperCase())
             {

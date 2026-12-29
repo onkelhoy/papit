@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { packagePath, packageTypes } from "./select";
-import { packageUrl } from "./url";
+import { packageGroup, packageUrl } from "./url";
 import type { ShowcaseEntry, ShowcaseSource } from "./types";
 
 export const TABS = ["showcase", "docs", "interactive", "assets"];
@@ -53,10 +53,11 @@ export function listFiles(folder: string): string[] {
     return files.sort();
 }
 
-/** A scaffolded translation file says nothing: no keys, or a key that only repeats itself (`"button": "button"`). */
+/** A scaffolded translation file says nothing: no keys, or a single one that repeats itself (`"button": "button"`). */
 function isScaffold(file: string) {
     const { meta, ...keys } = readJSON(file) ?? {};
-    return Object.keys(keys).every(key => keys[key] === key);
+    const names = Object.keys(keys);
+    return names.length === 0 || names.length === 1 && keys[names[0]] === names[0];
 }
 
 function readJSON(file: string): Record<string, any> | null {
@@ -70,10 +71,12 @@ export type DescribeOptions = {
     viewFilter?: string[];
     /** The root's `papit.showcase.urls`. */
     urls?: Record<string, string>;
+    /** The root's `papit.showcase.groups`. */
+    groups?: Record<string, string>;
 };
 
 /** The manifest entry for one package. */
-export function describePackage(root: string, source: ShowcaseSource, { workspace, viewFilter, urls }: DescribeOptions): ShowcaseEntry {
+export function describePackage(root: string, source: ShowcaseSource, { workspace, viewFilter, urls, groups }: DescribeOptions): ShowcaseEntry {
     const json = source.packageJSON;
     const config = json.papit?.showcase ?? {};
     const type = packageTypes(source);
@@ -90,8 +93,11 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         || Object.keys({ ...json.dependencies, ...json.devDependencies }).some(name => workspace.get(name)?.includes("game"));
     const frame = config.frame ?? isgame;
 
+    const story = fs.existsSync(path.join(source.location, "views", "showcase.md"));
+    const variations = analyse && !views.includes("showcase") && (config.variations ?? true);
+
     const available: Record<string, boolean> = {
-        showcase: views.length > 0 || (analyse && config.variations !== false),
+        showcase: views.length > 0 || story || !!variations,
         docs: true,
         interactive: analyse,
         assets: assets.length > 0,
@@ -108,7 +114,9 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         tabs: (config.tabs ?? TABS).filter(tab => available[tab] ?? views.includes(tab)),
         views,
         frames: Array.isArray(frame) ? views.filter(view => frame.includes(view)) : frame ? views : [],
-        variations: analyse && !views.includes("showcase") && config.variations !== false,
+        variations,
+        story,
+        group: packageGroup(packagepath, groups),
         readme: fs.existsSync(path.join(source.location, "README.md")),
         analyse,
         assets,

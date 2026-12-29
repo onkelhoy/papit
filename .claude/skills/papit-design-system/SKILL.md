@@ -45,7 +45,7 @@ Use tokens, never raw values:
 - radius: `--radius-small|medium|large|full`
 
 Per-component overrides follow `--<component>-<thing>` falling back to the token, e.g. `var(--button-primary, var(--primary))`. Light/dark follows `color-scheme`, with `data-theme="light|dark|opposite"` to force it. Check both modes by eye in `views/` (no CSS tests).
-- Name tokens exactly (`tertiary`, not `tiertery`).
+- Name tokens exactly as `@papit/theme` spells them.
 - Modern CSS needs a fallback for Chromium < latest, Firefox and Safari: declare a plain value before `contrast-color()`, and always give `color-mix()` an interpolation space (`color-mix(in srgb, …)`).
 - Undefined elements stay hidden (`*:not(:defined) { visibility: hidden }` in theme). An element that never upgrades is invisible, not an error, so test the upgrade explicitly.
 

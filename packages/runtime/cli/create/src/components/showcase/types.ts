@@ -19,14 +19,22 @@ export type PackageShowcase = {
     tabs?: string[];
     /** Views shown in an iframe instead of through the router: all, or by name. Default: every view of a game package. */
     frame?: boolean | string[];
-    /** `false` shows the first view on the showcase tab instead of generated variations. */
-    variations?: boolean;
+    /** What the showcase tab generates: a sample per option, only the `"example"`, or `false` for the first view. */
+    variations?: boolean | "example";
 };
 
 /** `papit.showcase` in the root package.json. */
 export type RootShowcase = {
     /** Path prefix (relative to `packages/`, `*` is one folder) → url prefix, e.g. `{ "web/design-system/*": "ui" }`. */
     urls?: Record<string, string>;
+    /** Path prefix → sidebar folder, in the order they're listed, e.g. `{ "web/design-system/atoms": "ui/atoms" }`. Urls stay as they are. */
+    groups?: Record<string, string>;
+    /** Top folders that come first, each as a sidebar section of its own. */
+    featured?: string[];
+    /** Brand color of the banners and the active sidebar row. */
+    color?: string;
+    /** Logo image, relative to the root. */
+    logo?: string;
 };
 
 /** Which packages end up in the showcase. */
@@ -68,8 +76,12 @@ export type ShowcaseEntry = {
     views: string[];
     /** The views shown in an iframe. */
     frames: string[];
-    /** The showcase tab is generated from `analyse.json`: no `showcase` view, but elements with options. */
-    variations: boolean;
+    /** The showcase tab is generated from `analyse.json`: a sample per option, or only the example. */
+    variations: boolean | "example";
+    /** `views/showcase.md` exists: texts and samples for the showcase tab. */
+    story: boolean;
+    /** Sidebar folder, when it isn't the url's. */
+    group?: string;
     readme: boolean;
     /** `analyse.json` exists and describes at least one element. */
     analyse: boolean;
@@ -90,6 +102,11 @@ export type ShowcaseManifest = {
     /** Repository web URL, e.g. `https://github.com/acc/repo`. */
     repository?: string;
     license?: string;
+    /** From the root's `papit.showcase`. */
+    color?: string;
+    /** The logo's file name in the site. */
+    logo?: string;
+    featured: string[];
     readme: boolean;
     /** Every language id a package ships, `en` first. */
     languages: string[];

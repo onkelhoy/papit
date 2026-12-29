@@ -61,7 +61,19 @@
         "runtime/cli": "cli",
         "algorithms/math/*": "math",
         "algorithms/math/intersection": "math/collision"
-      }
+      },
+      "groups": {
+        "web/design-system/1-foundations": "ui/foundations",
+        "web/design-system/atoms": "ui/atoms",
+        "web/design-system/molecules": "ui/molecules",
+        "web/design-system/pages": "ui/pages",
+        "web/themes": "ui/themes"
+      },
+      "featured": [
+        "ui"
+      ],
+      "color": "#efa527",
+      "logo": "asset/logo.svg"
     }
   },
   "dependencies": {

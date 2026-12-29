@@ -23,6 +23,14 @@ export function packageUrl(packagePath: string, urls: Record<string, string> = {
     return [...best.url.split("/").filter(Boolean), ...segments.slice(best.length)].join("/");
 }
 
+/** The sidebar folder of a package: that of the longest prefix in `groups` it's in. */
+export function packageGroup(packagePath: string, groups: Record<string, string> = {}) {
+    const prefix = Object.keys(groups)
+        .filter(prefix => packagePath.startsWith(prefix + "/"))
+        .sort((a, b) => b.length - a.length)[0];
+    return prefix && groups[prefix];
+}
+
 /** @throws Error when two packages end up on the same url */
 export function checkUrls(entries: Pick<ShowcaseEntry, "name" | "url">[]) {
     const taken = new Map<string, string>();

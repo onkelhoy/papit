@@ -169,7 +169,7 @@ export class ShowcaseInteractive extends CustomElement {
 
                 ${isStandalone(element, this.entry) ? html`<div part="playground">
                     <div part="preview" data-preview="${element.tagName}">
-                        ${unsafeHTML(`<pap-codeblock>${sampleOf(element).innerHTML}</pap-codeblock>`)}
+                        ${unsafeHTML(`<pap-codeblock color="background">${sampleOf(element).innerHTML}</pap-codeblock>`)}
                     </div>
                     <form part="controls" aria-label="${this.t("controls")}" @submit="${(e: Event) => e.preventDefault()}">
                         ${this.renderContent(element.tagName)}

@@ -21,7 +21,8 @@ ul[part="uses"] {
     a {
         display: block;
         padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
-        border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+        border: 1px solid var(--line);
+    background-color: var(--island);
         border-radius: var(--radius-full, 999px);
         text-decoration: none;
     }
@@ -38,8 +39,9 @@ figure {
     align-items: center;
     gap: var(--space-2, 0.5rem);
     padding: var(--space-3, 0.75rem);
-    border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
-    border-radius: var(--radius-medium, 8px);
+    border: 1px solid var(--line);
+    background-color: var(--island);
+    border-radius: var(--island-radius);
 }
 
 ul[part="icon"] img {

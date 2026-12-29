@@ -82,7 +82,7 @@ import "@papit/button";
 
 | Attribute  | Type                                                                             | Default   | Description                                            |
 | ---------- | -------------------------------------------------------------------------------- | --------- | ------------------------------------------------------ |
-| `color`    | `primary \| secondary \| tertiary \| success \| warning \| error \| information` | `primary` | Button color (`tiertery` still works, deprecated)      |
+| `color`    | `primary \| secondary \| tertiary \| success \| warning \| error \| information` | `primary` | Button color                                           |
 | `variant`  | `filled \| outline \| clear`                                                     | `filled`  | Button style variant                                   |
 | `size`     | `small \| medium \| large \| icon`                                               | `medium`  | Button size                                            |
 | `type`     | `button \| submit \| reset`                                                      | —         | Form button type (attribute or property)               |

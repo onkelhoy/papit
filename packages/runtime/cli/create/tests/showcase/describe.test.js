@@ -25,6 +25,8 @@ before(() => {
     write("asset/translations/en.json", '{ "clear": "Clear" }');
     write("asset/translations/sv.json", '{ "clear": "Rensa" }');
     write("asset/translations/de.json", '{ "meta": {}, "input": "input" }');
+    // the text itself as the key is a real translation
+    write("asset/translations/hu.json", '{ "input": "input", "Copy": "Copy" }');
     write("asset/templates/main.js");
     write("asset/icons/eye.svg", "<svg/>");
     write("asset/.gitkeep");
@@ -47,7 +49,7 @@ describe("listViews", () => {
 
 describe("listFiles", () => {
     it("walks recursively, skips dotfiles", () => {
-        assert.deepStrictEqual(listFiles(path.join(location, "asset")), ["icons/eye.svg", "templates/main.js", "translations/de.json", "translations/en.json", "translations/sv.json"]);
+        assert.deepStrictEqual(listFiles(path.join(location, "asset")), ["icons/eye.svg", "templates/main.js", "translations/de.json", "translations/en.json", "translations/hu.json", "translations/sv.json"]);
     });
 });
 
@@ -71,10 +73,12 @@ describe("describePackage", () => {
             views: ["showcase", "experiment", "raw"],
             frames: [],
             variations: false,
+            story: false,
+            group: undefined,
             readme: true,
             analyse: false,
-            assets: ["icons/eye.svg", "translations/en.json", "translations/sv.json"],
-            translations: ["en", "sv"],
+            assets: ["icons/eye.svg", "translations/en.json", "translations/hu.json", "translations/sv.json"],
+            translations: ["en", "hu", "sv"],
             dependencies: ["@x/icon"],
         });
     });

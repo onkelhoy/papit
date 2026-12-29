@@ -46,7 +46,8 @@ export async function showcaseRunner(createPackageLocation: string) {
 
     const workspace = new Map(sources.map(source => [source.name, packageTypes(source)]));
     const rootJSON = Information.root.packageJSON as typeof Information.root.packageJSON & { description?: string; papit?: { showcase?: RootShowcase } };
-    const entries = selected.map(source => describePackage(root, source, { workspace, viewFilter: list("view-filter"), urls: rootJSON.papit?.showcase?.urls }));
+    const config = rootJSON.papit?.showcase;
+    const entries = selected.map(source => describePackage(root, source, { workspace, viewFilter: list("view-filter"), urls: config?.urls, groups: config?.groups }));
 
     const manifest = writeSite({
         root,
@@ -55,6 +56,7 @@ export async function showcaseRunner(createPackageLocation: string) {
         description: rootJSON.description,
         repository: repositoryURL(Information.root.packageJSON.repository?.url),
         license: Information.root.packageJSON.license,
+        config,
         sources: selected,
         entries,
         docs: Arguments.has("no-docs") ? undefined : path.resolve(root, Arguments.string("docs") ?? "docs"),

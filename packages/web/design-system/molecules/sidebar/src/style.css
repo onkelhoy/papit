@@ -1,4 +1,6 @@
 :host {
+    display: block;
+    flex-shrink: 0;
 
     [part="panel"] {
         display: block;
@@ -6,17 +8,16 @@
         top: 0;
         left: 0;
         height: 100vh;
+        height: 100dvh;
         z-index: 1000;
         width: 4rem;
+        box-sizing: border-box;
         transition: width var(--timing-fast, 80ms) ease-in-out;
         flex-shrink: 0;
     }
 
     [part="container"] {
-        position: fixed;
-        top: 0;
         height: 100%;
-        width: inherit;
         background-color: var(--shade-1, white);
         display: flex;
         flex-direction: column;

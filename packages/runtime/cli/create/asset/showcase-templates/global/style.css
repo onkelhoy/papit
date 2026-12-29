@@ -6,6 +6,11 @@ body {
     min-height: 100%;
 }
 
+/* on the root, so scrolling past the end shows the same color */
+html {
+    background-color: var(--background);
+}
+
 body {
     font-family: system-ui, sans-serif;
 }

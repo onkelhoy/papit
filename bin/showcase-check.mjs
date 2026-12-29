@@ -27,7 +27,7 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf-8"));
-const queue = ["", ...manifest.packages.flatMap(entry => [...new Set([...entry.tabs, ...entry.views])].map(page => `${entry.url}/${page}`))]
+const queue = ["", "docs", "translations", ...manifest.packages.flatMap(entry => [...new Set([...entry.tabs, ...entry.views])].map(page => `${entry.url}/${page}`))]
     .filter(url => !only || url.includes(only));
 const total = queue.length;
 const failed = [];
@@ -41,7 +41,7 @@ function hasContent(isTab) {
     const router = main.querySelector("pap-router");
     if (!router.hidden) return !!router.body?.childElementCount;
     const page = main.querySelector("[data-page], pap-markdown");
-    return page ? !!page.shadowRoot?.querySelector("h1, h2, li, section") : isTab;
+    return page ? !!page.shadowRoot?.querySelector("h1, h2, li, section, td") : isTab;
 }
 
 async function check(browser, url) {

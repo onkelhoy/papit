@@ -3,6 +3,9 @@ import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode }
 /** Hash prefix of documentation pages: `#/docs/<path>`. */
 export const DOCS = "docs";
 
+/** Hash of the page with every package's translations. */
+export const TRANSLATIONS = "translations";
+
 /** Tabs the showcase renders itself; any other tab is a `views/` folder. */
 export const TABS = ["showcase", "docs", "interactive", "assets"] as const;
 
@@ -35,6 +38,7 @@ export function resolveRoute(hash: string, manifest?: ShowcaseManifest): Showcas
     if (!manifest) return {};
     if (!path) return { group: "", page: "showcase" };
 
+    if (path === TRANSLATIONS && manifest.languages?.length) return { group: "", page: TRANSLATIONS };
     if (path === DOCS && manifest.readme) return { group: "", page: "docs" };
     if (path.startsWith(DOCS + "/") && manifest.docs)
     {
@@ -63,7 +67,7 @@ export function resolveRoute(hash: string, manifest?: ShowcaseManifest): Showcas
 /** The view a page shows, if any. The showcase tab falls back to the first view when it isn't generated. */
 export function viewOf({ entry, page }: ShowcaseRoute): string | undefined {
     if (!entry || !page) return undefined;
-    if (page === "showcase") return entry.variations ? undefined : entry.views[0];
+    if (page === "showcase") return entry.variations || entry.story ? undefined : entry.views[0];
     if (entry.tabs.includes(page) && TABS.includes(page as never)) return undefined;
     return entry.views.includes(page) ? page : undefined;
 }

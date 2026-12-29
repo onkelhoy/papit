@@ -24,8 +24,12 @@ export type ShowcaseEntry = {
     views: string[];
     /** Views shown in an iframe instead of through the router. */
     frames: string[];
-    /** The showcase tab is generated from `analyse.json`. */
-    variations: boolean;
+    /** The showcase tab is generated from `analyse.json`: a sample per option, or only the example. */
+    variations: boolean | "example";
+    /** `views/showcase.md` has texts and samples for the showcase tab. */
+    story?: boolean;
+    /** Sidebar folder, when it isn't the url's. */
+    group?: string;
     readme: boolean;
     analyse: boolean;
     assets: string[];
@@ -42,6 +46,12 @@ export type ShowcaseManifest = {
     /** Repository web URL, shown in the footer. */
     repository?: string;
     license?: string;
+    /** Brand color, `--primary` without one. */
+    color?: string;
+    /** Logo file, relative to the manifest. */
+    logo?: string;
+    /** Top folders with a sidebar section of their own, first. */
+    featured?: string[];
     readme: boolean;
     /** Every language id a package ships. */
     languages?: string[];

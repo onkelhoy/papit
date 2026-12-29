@@ -1,5 +1,9 @@
 :host {
     display: block;
+    padding: var(--space-5, 1.25rem);
+    border: 1px solid var(--line);
+    border-radius: var(--island-radius);
+    background-color: var(--island);
 }
 
 [part="toolbar"] {

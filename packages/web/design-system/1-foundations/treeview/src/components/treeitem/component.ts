@@ -12,7 +12,10 @@ import sheet from "./style.css" with { type: "css" };
  * @slot - the label; nested treeitems are moved to `group`
  * @slot group - child items
  * @csspart content - the row with caret and label
+ * @csspart caret - the arrow of an item with children
  * @csspart group - the `role="group"` wrapper of child items
+ * @cssprop --treeitem-hover - background of the hovered row
+ * @cssprop --treeitem-selected - background of the selected row
  * @cssprop [--depth=0rem] - left padding of the row, grows per level
  */
 export class Treeitem extends CustomElement {
@@ -38,7 +41,7 @@ export class Treeitem extends CustomElement {
     render() {
         return html`
             <div part="content">
-                ${this.haschildren && html`<pap-icon name="caret-down"></pap-icon>`}
+                ${this.haschildren && html`<pap-icon part="caret" name="caret-down"></pap-icon>`}
                 <slot @slotchange="${this.handleslotchange}"></slot>
             </div>
             <div role="group" part="group">

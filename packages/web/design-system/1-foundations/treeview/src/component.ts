@@ -496,9 +496,9 @@ export class Treeview extends CustomElement {
     private getLabel(node: HTMLElement): string {
         if (node instanceof Treeitem)
         {
-            // only direct text nodes, not descendants
+            // the label can be a link or a span, the nested items are not part of it
             return Array.from(node.childNodes)
-                .filter(n => n.nodeType === Node.TEXT_NODE)
+                .filter(n => !(n instanceof Treeitem))
                 .map(n => n.textContent ?? "")
                 .join("")
                 .trim()

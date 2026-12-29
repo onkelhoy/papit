@@ -27,6 +27,17 @@ describe("buildTree", () => {
         assert.deepStrictEqual(tree[0].children.map(n => n.name), ["tools", "alpha", "zeta"]);
     });
 
+    it("puts a package in its group under its own path, in the given order", () => {
+        const tree = buildTree([
+            { name: "@x/button", path: "ui/button", group: "ui/foundations" },
+            { name: "@x/input", path: "ui/input", group: "ui/atoms" },
+            { name: "@x/lexer", path: "runtime/lexer" },
+        ], ["ui", "ui/foundations", "ui/atoms"]);
+        assert.deepStrictEqual(tree.map(n => n.name), ["ui", "runtime"]);
+        assert.deepStrictEqual(tree[0].children.map(n => n.path), ["ui/foundations", "ui/atoms"]);
+        assert.deepStrictEqual(tree[0].children[0].children[0], { name: "button", path: "ui/button", package: "@x/button", children: [] });
+    });
+
     it("ignores empty paths and returns [] for no packages", () => {
         assert.deepStrictEqual(buildTree([]), []);
         assert.deepStrictEqual(buildTree([{ name: "@x/root", path: "" }]), []);

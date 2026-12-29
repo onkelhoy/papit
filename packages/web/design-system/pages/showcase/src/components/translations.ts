@@ -141,9 +141,17 @@ export class ShowcaseTranslations extends CustomElement {
         }
     }) entry?: ShowcaseEntry;
     /** Every package in the manifest, used to follow dependencies. */
-    @property({ type: Array, attribute: false }) packages: ShowcaseEntry[] = [];
+    @property({
+        type: Array,
+        attribute: false,
+        after(this: ShowcaseTranslations) {
+            if (this.all) this.load();
+        }
+    }) packages: ShowcaseEntry[] = [];
     /** Site base URL the package files resolve against. */
     @property({ rerender: false }) base = "";
+    /** Lists every package there is instead of one. */
+    @property({ type: Boolean, rerender: true }) all = false;
     /** Also list every package this one depends on. */
     @property({
         type: Boolean,
@@ -173,10 +181,11 @@ export class ShowcaseTranslations extends CustomElement {
 
     private async load() {
         const entry = this.entry;
-        if (!entry) return;
+        if (!entry && !this.all) return;
         const run = ++this.loading;
 
-        const targets = this.dependencies ? withDependencies(entry, this.packages) : [entry];
+        const targets = !entry ? this.packages.filter(pkg => pkg.translations.length > 0)
+            : this.dependencies ? withDependencies(entry, this.packages) : [entry];
         const files = new Map<string, Json>();
         await Promise.all(targets.flatMap(pkg => pkg.translations.map(async language => {
             const response = await fetch(new URL(`packages/${pkg.path}/files/translations/${language}.json`, this.base || document.baseURI));
@@ -277,7 +286,7 @@ export class ShowcaseTranslations extends CustomElement {
 
     // event handlers
     private get filename() {
-        return `${this.entry?.name.replace(/^@/, "").replace(/\//g, "-") ?? "translations"}-translations`;
+        return `${this.entry?.name.replace(/^@/, "").replace(/\//g, "-") ?? "all"}-translations`;
     }
     @bind
     private handledependencies(e: Event) {
@@ -340,10 +349,10 @@ export class ShowcaseTranslations extends CustomElement {
 
         return html`
             <div part="toolbar">
-                <label>
+                ${this.all ? "" : html`<label>
                     <pap-switch aria-label="${this.t("dependencies")}" @change="${this.handledependencies}"></pap-switch>
                     <span aria-hidden="true">${this.t("dependencies")}</span>
-                </label>
+                </label>`}
                 <form @submit="${this.handleadd}">
                     <pap-input name="language" aria-label="${this.t("language")}" placeholder="${this.t("language")}, sv-SE"></pap-input>
                     <pap-button type="submit" variant="outline">${this.t("add")}</pap-button>

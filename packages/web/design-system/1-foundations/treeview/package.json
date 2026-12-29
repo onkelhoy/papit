@@ -99,6 +99,9 @@
         "className": "Treeview",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "variations": "example"
     }
   },
   "remoteVersion": "0.0.14"
