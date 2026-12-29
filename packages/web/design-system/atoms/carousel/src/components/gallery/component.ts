@@ -143,6 +143,7 @@ export class CarouselGallery extends CustomElement {
     private _programmatic = false;
     private _quiet = false;
     private _target: number | null = null; // where our own smooth scroll is heading
+    private _position = 0; // where our own instant scroll left the track
     private _resize: ResizeObserver | null = null;
 
     connectedCallback(): void {
@@ -287,7 +288,11 @@ export class CarouselGallery extends CustomElement {
     private handlescroll(e: Event) {
         if (!("onscrollend" in window)) this.scrollend();
         if (this._programmatic) return;
+        this.sync();
+    }
 
+    // make the slide the track is at the active one
+    private sync() {
         // the active slide is the one whose snap point (centre or start edge) is nearest the container's
         const start = this.align === "start";
         const containerRect = this.carousel.getBoundingClientRect();
@@ -428,11 +433,16 @@ export class CarouselGallery extends CustomElement {
         // clamp, a target past the end never scrolls and would leave _programmatic stuck
         const targetLeft = Math.max(0, Math.min(this.scrollTarget(element), this.maxScroll));
 
-        if (Math.round(targetLeft) === Math.round(this.carousel.scrollLeft)) return;
+        if (Math.round(targetLeft) === Math.round(this.carousel.scrollLeft))
+        {
+            this._position = this.carousel.scrollLeft;
+            return;
+        }
 
         if (behavior === "instant")
         {
             this.carousel.scrollLeft = targetLeft;
+            this._position = this.carousel.scrollLeft;
         }
         else
         {
@@ -494,10 +504,14 @@ export class CarouselGallery extends CustomElement {
         if (Math.round(offset) === 0) return;
         this._programmatic = true;
         this.carousel.scrollLeft += offset;
+        this._position = this.carousel.scrollLeft;
         // an instant scroll can end without a scrollend (WebKit): clear once its scroll event has run,
         // unless a smooth scroll took over meanwhile
         requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (this._target === null) this._programmatic = false;
+            if (this._target !== null) return;
+            this._programmatic = false;
+            // the user scrolled meanwhile, and that scroll event was ignored
+            if (Math.abs(this.carousel.scrollLeft - this._position) > 1) this.sync();
         }));
 
         this.requestUpdate();

@@ -8,6 +8,17 @@ import { Terminal } from "@papit/terminal";
 import { getNewPackages } from "./changed.mjs";
 import { BUILD_FAILED, Report, run, seconds } from "./report.mjs";
 
+// an earlier run got this version out, but the registry was slow to list it
+function alreadyPublished(output) {
+    return /cannot publish over/i.test(output);
+}
+
+// npm answers 404 when the package has no trusted publisher for this workflow
+function failureHint(name, output) {
+    if (!/npm error code E404/.test(output)) return "";
+    return ` · no publish access, add publish.yml as trusted publisher: https://www.npmjs.com/package/${name}/access`;
+}
+
 async function runner(node) {
     process.env.LOCATION = path.relative(Information.root.location, node.location);
 
@@ -62,10 +73,16 @@ async function runner(node) {
             continue;
         }
 
+        if (alreadyPublished(output))
+        {
+            report.add({ name: node.name, status: "skipped", detail: `${version} already on npm` });
+            continue;
+        }
+
         failed.add(node.name);
         // only print lines that look like actual errors
         const errors = output.split("\n").filter(line => line.includes("npm error") || line.includes("ERR!"));
-        report.add({ name: node.name, status: "failed", detail: `${version} · ${seconds(start)}`, output: errors.join("\n") || output });
+        report.add({ name: node.name, status: "failed", detail: `${version} · ${seconds(start)}${failureHint(node.name, output)}`, output: errors.join("\n") || output });
     }
 
     process.exit(report.finish() ? 0 : 1);
