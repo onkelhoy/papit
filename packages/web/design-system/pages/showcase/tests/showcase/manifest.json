@@ -5,6 +5,7 @@
     "color": "#efa527",
     "featured": ["ui"],
     "readme": true,
+    "introduction": true,
     "languages": ["en"],
     "docs": [
         { "name": "guides", "path": "guides", "children": [
@@ -24,7 +25,7 @@
     ],
     "packages": [
         { "name": "@papit/lexer", "version": "1.0.0", "description": "lexer", "type": ["node"], "path": "runtime/lexer", "url": "runtime/lexer", "tabs": ["docs"], "views": [], "frames": [], "variations": false, "readme": false, "analyse": false, "assets": [], "translations": [], "dependencies": [] },
-        { "name": "@papit/input", "version": "1.0.0", "description": "text input", "type": ["web-component"], "path": "web/atoms/input", "url": "ui/input", "tabs": ["showcase", "docs", "interactive", "assets"], "views": ["showcase", "extra"], "frames": ["extra"], "variations": false, "readme": true, "analyse": true, "assets": ["translations/en.json"], "translations": ["en"], "dependencies": ["@papit/lexer"] },
+        { "name": "@papit/input", "version": "1.0.0", "description": "text input", "type": ["web-component"], "path": "web/atoms/input", "url": "ui/input", "tabs": ["showcase", "docs", "interactive", "translations"], "views": ["showcase", "extra"], "frames": ["extra"], "variations": false, "readme": true, "analyse": true, "assets": ["translations/en.json"], "translations": ["en"], "dependencies": ["@papit/lexer"] },
         { "name": "@papit/switch", "version": "1.0.0", "description": "on or off", "type": ["web-component"], "path": "web/atoms/switch", "url": "ui/switch", "group": "ui/atoms", "tabs": ["showcase", "docs"], "views": [], "frames": [], "variations": true, "story": true, "readme": false, "analyse": true, "assets": [], "translations": [], "dependencies": [] }
     ]
 }

@@ -185,4 +185,5 @@ export async function setup() {
 export { decodePath, getURL } from "components/http/url";
 
 export { createInline } from "components/html/inline";
+export { createMarkdown, wantsPreview } from "components/html/markdown";
 export { rewriteCssImports } from "components/file/css";

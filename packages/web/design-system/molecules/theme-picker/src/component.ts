@@ -240,7 +240,6 @@ export class ThemePicker extends CustomElement {
                 @blur="${this.handletargetblur}" 
             >
                 <pap-icon aria-hidden="true" name="${"/icons/" + iconName + ".svg"}"></pap-icon>
-                ${this.value === "system" ? html`<span part="auto" aria-hidden="true">A</span>` : ""}
             </pap-button>
 
             <pap-menu 

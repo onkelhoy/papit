@@ -5,7 +5,7 @@ import { packagePath, packageTypes } from "./select";
 import { packageGroup, packageUrl } from "./url";
 import type { ShowcaseEntry, ShowcaseSource } from "./types";
 
-export const TABS = ["showcase", "docs", "interactive", "assets"];
+export const TABS = ["showcase", "docs", "interactive", "assets", "translations"];
 
 /** Files worth listing on the assets tab; packages can also ship templates and tooling in `asset/`. */
 const ASSET = /^translations\/[^/]+\.json$|\.(svg|png|jpe?g|gif|webp|avif|ico|mp3|wav|ogg|m4a|flac|mp4|webm|mov|glb|gltf|woff2?|ttf|otf|pdf)$/i;
@@ -85,6 +85,10 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         .filter(file => ASSET.test(file))
         .filter(file => !file.startsWith("translations/") || !isScaffold(path.join(source.location, "asset", file)));
 
+    const translations = assets
+        .filter(file => /^translations\/[^/]+\.json$/.test(file))
+        .map(file => path.basename(file, ".json"));
+
     const elements: any[] = readJSON(path.join(source.location, "analyse.json"))?.elements ?? [];
     const analyse = elements.some(element => element.tagName);
 
@@ -100,7 +104,8 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         showcase: views.length > 0 || story || !!variations,
         docs: true,
         interactive: analyse,
-        assets: assets.length > 0,
+        assets: assets.some(file => !file.startsWith("translations/")),
+        translations: translations.length > 0,
     };
     const packagepath = packagePath(root, source.location);
 
@@ -120,9 +125,7 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         readme: fs.existsSync(path.join(source.location, "README.md")),
         analyse,
         assets,
-        translations: assets
-            .filter(file => /^translations\/[^/]+\.json$/.test(file))
-            .map(file => path.basename(file, ".json")),
+        translations,
         dependencies: Object.keys(json.dependencies ?? {}).filter(name => workspace.has(name)),
     };
 }

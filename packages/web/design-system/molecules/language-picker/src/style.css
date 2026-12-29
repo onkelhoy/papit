@@ -3,6 +3,13 @@
     --language-picker-flag-size: var(--space-6, 24px);
 }
 
+pap-button {
+    width: var(--space-10, 40px);
+    height: var(--space-10, 40px);
+    padding: 0;
+    border-radius: var(--radius-full, 50%);
+}
+
 /* a flag emoji is wider than tall: zoom it and crop it to a circle */
 [part="flag"] {
     display: inline-grid;

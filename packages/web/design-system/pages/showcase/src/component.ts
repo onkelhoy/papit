@@ -22,7 +22,7 @@ import { translate, translator, useTranslator } from "@papit/translator";
 // local
 import sheet from "./style.css" with { type: "css" };
 import { iconOf, nameOf, titleOf } from "./label";
-import { DOCS, TABS, TRANSLATIONS, demosOf, hashPath, href, repositoryRoute, resolveRoute, viewOf } from "./route";
+import { ABOUT, DOCS, INTRODUCTION, OVERVIEW, TABS, TRANSLATIONS, demosOf, documentLink, hashPath, href, resolveRoute, viewOf } from "./route";
 import "./components";
 import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode } from "./types";
 
@@ -77,10 +77,17 @@ export class Showcase extends CustomElement {
     /** The route the hash resolves to. */
     @property({ type: Object, attribute: false, rerender: true }) route: ShowcaseRoute = {};
 
-    /** The pill is pinned open, for touch; hover and focus open it too. */
+    /** The pill is pinned open, for touch; hovering or focusing the tabs opens it too. */
     @property({ type: Boolean, attribute: false, rerender: true }) pillopen = false;
 
+    /** The pointer is on the pill and has been on its tabs. */
+    @property({ type: Boolean, attribute: false, rerender: true }) private pillhover = false;
+
+    // the pill rests below the page's banner, which can be in a page with a shadow root of its own
+    private pillObserver = new ResizeObserver(() => this.placePill());
+
     // an embedded view is a page of its own, so it's told about the theme
+    private frameObserver?: ResizeObserver;
     private themeObserver = new MutationObserver(() => this.syncFrame());
 
     /** Base URL of the site, the folder holding the manifest. */
@@ -92,13 +99,17 @@ export class Showcase extends CustomElement {
         super.connectedCallback();
         window.addEventListener("hashchange", this.handlehashchange);
         document.addEventListener("pointerdown", this.handleoutside);
+        document.addEventListener("keydown", this.handleescape);
         this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     }
     disconnectedCallback() {
         super.disconnectedCallback();
         window.removeEventListener("hashchange", this.handlehashchange);
         document.removeEventListener("pointerdown", this.handleoutside);
+        document.removeEventListener("keydown", this.handleescape);
         this.themeObserver.disconnect();
+        this.frameObserver?.disconnect();
+        this.pillObserver.disconnect();
     }
 
     private async load() {
@@ -143,15 +154,28 @@ export class Showcase extends CustomElement {
         const pill = this.shadowRoot?.querySelector("[part=pill]");
         if (this.pillopen && pill && !e.composedPath().includes(pill)) this.pillopen = false;
     }
-    /** Links to a package in the repository stay in the showcase. */
+    /** Points the links of a loaded markdown page at the pages of this site. */
     @bind
-    private handlemainclick(e: MouseEvent) {
-        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-        const link = e.composedPath().find((target): target is HTMLAnchorElement => target instanceof HTMLAnchorElement);
-        const route = link && repositoryRoute(link.href, this.data);
-        if (!route) return;
-        e.preventDefault();
-        window.location.hash = route;
+    private handledocument(e: Event) {
+        for (const link of (e.currentTarget as HTMLElement).shadowRoot!.querySelectorAll<HTMLAnchorElement>("a[href]"))
+        {
+            // a heading on the same page
+            if (link.getAttribute("href")!.startsWith("#")) continue;
+            const target = documentLink(link.href, this.data!, this.base);
+            if (!target) continue;
+
+            link.setAttribute("href", target);
+            link.target = target.startsWith("#") ? "" : "_blank";
+        }
+    }
+    /** The tabs unfold from the tabs, and stay until the pointer leaves the pill: opening moves the buttons next to them. */
+    @bind
+    private handletabsenter(e: PointerEvent) {
+        if (e.pointerType === "mouse") this.pillhover = true;
+    }
+    @bind
+    private handlepillleave() {
+        this.pillhover = false;
     }
 
     /** Renders, then hands the current package to the page. */
@@ -177,7 +201,24 @@ export class Showcase extends CustomElement {
                 if (page.nodes !== nodes) page.nodes = nodes;
             }
         }
+
+        this.pillObserver.disconnect();
+        for (const element of this.shadowRoot?.querySelectorAll("main [part~=heading], main [data-page]") ?? []) this.pillObserver.observe(element);
+        this.placePill();
         return undefined;
+    }
+    /** Tells the styles where the banner ends; without one the pill floats at the top. */
+    private placePill() {
+        const main = this.shadowRoot?.querySelector("main");
+        if (!main || !this.data) return;
+        const page = main.querySelector("pap-showcase-landing, pap-showcase-story");
+        const banner = main.querySelector("[part~=heading]") ?? page?.shadowRoot?.querySelector("[part=hero]");
+        // still loading: stay where it was, or out of sight on the first page
+        if (page && !banner) return;
+        this.shadowRoot!.querySelector("[part=header]")!.classList.add("placed");
+
+        if (banner) this.style.setProperty("--banner-end", banner.getBoundingClientRect().bottom - main.getBoundingClientRect().top + "px");
+        else this.style.removeProperty("--banner-end");
     }
 
     private nodesOf(group: string, nodes = this.data?.tree ?? []): ShowcaseTreeNode[] {
@@ -211,6 +252,31 @@ export class Showcase extends CustomElement {
             const url = `${this.route.entry!.path}/${this.view}`;
             if (router.url !== url) router.url = url;
         }
+    }
+    @bind
+    private handleframeload(e: Event) {
+        this.syncFrame();
+
+        // the page scrolls, not the frame: it grows with its content
+        const frame = e.currentTarget as HTMLIFrameElement;
+        this.frameObserver?.disconnect();
+        frame.style.height = "";
+        const body = frame.contentDocument?.body;
+        if (!body) return;
+        this.frameObserver = new ResizeObserver(() => this.fitFrame(frame));
+        this.frameObserver.observe(body);
+    }
+    private fitFrame(frame: HTMLIFrameElement) {
+        const root = frame.contentDocument?.documentElement;
+        if (!root || root.scrollHeight <= frame.clientHeight) return;
+
+        frame.style.height = root.scrollHeight + "px";
+        // sized by the frame itself (100vh and a bit more), it would grow forever
+        if (root.scrollHeight <= frame.clientHeight) return;
+        this.frameObserver?.disconnect();
+        frame.style.height = "";
+        // a full window canvas is a few pixels taller than the window, being inline
+        if (root.scrollHeight - frame.clientHeight < 8) root.style.overflow = "hidden";
     }
     @bind
     private syncFrame() {
@@ -313,9 +379,10 @@ export class Showcase extends CustomElement {
                 </pap-input>
                 ${this.query ? this.renderResults(data.packages) : html`
                     <ul part="quick">
-                        ${this.renderLink("#/", this.t("sidebar.home"), "home", group === "" && page === "showcase")}
+                        ${this.renderLink("#/", this.t("sidebar.home"), "home", group === "" && (page === "showcase" || page === INTRODUCTION))}
                         ${data.readme ? this.renderLink(href(DOCS), this.t("sidebar.docs"), "book", group === "" && page === DOCS) : ""}
-                        ${data.languages?.length ? this.renderLink(href(TRANSLATIONS), this.t("sidebar.translations"), "globe", page === TRANSLATIONS) : ""}
+                        ${data.languages?.length ? this.renderLink(href(TRANSLATIONS), this.t("sidebar.translations"), "globe", group === "" && page === TRANSLATIONS) : ""}
+                        ${data.about ? this.renderLink(href(ABOUT), this.t("sidebar.about"), "user", group === "" && page === ABOUT) : ""}
                         ${data.repository ? this.renderLink(data.repository, this.t("footer.repository"), "code") : ""}
                     </ul>
                     ${featured.map(node => this.renderSection(titleOf(node.name), this.renderItems(node.children)))}
@@ -354,7 +421,7 @@ export class Showcase extends CustomElement {
         const label = `${entry.name} ${page}`;
 
         if (page === "docs") return entry.readme
-            ? html`<pap-markdown part="readme" src="${new URL(`packages/${entry.path}/README.md`, this.base).href}"></pap-markdown>`
+            ? html`<pap-markdown @load="${this.handledocument}" part="readme" src="${new URL(`packages/${entry.path}/README.md`, this.base).href}"></pap-markdown>`
             : this.renderHeading(entry);
         if (page === "interactive") return html`
             <section part="package" aria-label="${label}">
@@ -366,6 +433,12 @@ export class Showcase extends CustomElement {
             <section part="package" aria-label="${label}">
                 ${this.renderHeading(entry)}
                 <pap-showcase-assets data-page base="${this.base}"></pap-showcase-assets>
+            </section>
+        `;
+        if (page === "translations") return html`
+            <section part="package" aria-label="${label}">
+                ${this.renderHeading(entry)}
+                <pap-showcase-translations data-page base="${this.base}"></pap-showcase-translations>
             </section>
         `;
         if (page === "showcase") return html`
@@ -380,7 +453,7 @@ export class Showcase extends CustomElement {
 
         if (!this.data) return null;
         if (unknown) return html`<p part="not-found">${this.t("notfound")} <code>${unknown}</code></p>`;
-        if (doc) return html`<pap-markdown part="readme doc" src="${new URL(`${DOCS}/${doc}`, this.base).href}"></pap-markdown>`;
+        if (doc) return html`<pap-markdown @load="${this.handledocument}" part="readme doc" src="${new URL(`${DOCS}/${doc}`, this.base).href}"></pap-markdown>`;
         if (entry) return this.renderPage(entry, page);
         if (page === TRANSLATIONS) return html`
             <section part="package" aria-label="${this.t("sidebar.translations")}">
@@ -391,14 +464,19 @@ export class Showcase extends CustomElement {
                 <pap-showcase-translations data-page all="true" base="${this.base}"></pap-showcase-translations>
             </section>
         `;
-        if (page === "docs") return html`<pap-markdown part="readme" src="${new URL("README.md", this.base).href}"></pap-markdown>`;
+        if (page === INTRODUCTION || page === ABOUT) return html`
+            <section part="package" aria-label="${this.t(`tabs.${page}`)}">
+                <pap-showcase-story data-page src="${new URL(`pages/${page}.md`, this.base).href}"></pap-showcase-story>
+            </section>
+        `;
+        if (page === "docs") return html`<pap-markdown @load="${this.handledocument}" part="readme" src="${new URL("README.md", this.base).href}"></pap-markdown>`;
 
         return html`
             <section part="package" aria-label="${group || this.data.name}">
                 <header part="${group ? "heading" : "heading welcome"}">
-                    ${!group && this.data.logo ? html`<img alt="" src="${new URL(this.data.logo, this.base).href}">` : ""}
                     <div>
                         <h1>${group ? titleOf(group.split("/").at(-1)!) : this.data.name}</h1>
+                        ${!group && this.data.slogan ? html`<p part="slogan">${this.data.slogan}</p>` : ""}
                         ${!group && this.data.description ? html`<p>${this.data.description}</p>` : ""}
                         ${group ? "" : html`<p part="count"><strong>${this.data.packages.length}</strong> ${this.t("sidebar.packages").toLowerCase()}</p>`}
                     </div>
@@ -415,7 +493,7 @@ export class Showcase extends CustomElement {
                 part="frame"
                 title="${entry.name} ${this.view}"
                 allow="autoplay; fullscreen; gamepad"
-                @load="${this.syncFrame}"
+                @load="${this.handleframeload}"
             ></iframe>
         `;
     }
@@ -437,20 +515,25 @@ export class Showcase extends CustomElement {
             return names.map((name, index) => tab(href(entry.url, index === 0 ? undefined : name), name, name === page));
         }
         if (group || !this.data) return [tab(href(group ?? ""), "showcase", true)];
-        const overview = tab("#/", "showcase", page === "showcase");
-        if (page === TRANSLATIONS) return [overview, tab(href(TRANSLATIONS), this.t("sidebar.translations").toLowerCase(), true)];
+        const overview = tab(this.data.introduction ? href(OVERVIEW) : "#/", this.t("tabs.overview"), page === "showcase");
+        if (page === "showcase" || page === INTRODUCTION) return this.data.introduction
+            ? [tab("#/", this.t("tabs.introduction"), page === INTRODUCTION), overview]
+            : [overview];
+        if (page === TRANSLATIONS || page === ABOUT) return [overview, tab(href(page), this.t(`tabs.${page}`), true)];
         return this.data.readme || doc ? [overview, tab(href(DOCS), DOCS, page === DOCS || !!doc)] : [overview];
     }
     private label(page: string) {
         return TABS.includes(page as never) ? this.t(`tabs.${page}`) : page;
     }
 
+    /** On the document: Safari doesn't focus a link that's tapped, so the pill wouldn't get the key. */
     @bind
-    private handlepillkeydown(e: KeyboardEvent) {
+    private handleescape(e: KeyboardEvent) {
         if (e.key !== "Escape") return;
         this.pillopen = false;
         // focus holds it open too
-        (this.shadowRoot?.activeElement as HTMLElement | null)?.blur();
+        const active = this.shadowRoot?.activeElement as HTMLElement | null;
+        if (active?.closest("[part=pill]")) active.blur();
     }
     /** The current tab goes nowhere, so tapping it opens the others on touch screens. */
     @bind
@@ -465,6 +548,7 @@ export class Showcase extends CustomElement {
         if (!data) return null;
         return html`
             <span>${data.name} v${data.version}</span>
+            ${data.about ? html`<a href="${href(ABOUT)}">${this.t("sidebar.about")}</a>` : ""}
             ${data.repository ? html`<a href="${data.repository}" rel="noopener noreferrer" target="_blank">${this.t("footer.repository")}</a>` : ""}
             ${data.license ? html`<span>${this.t("footer.license")} ${data.license.replace(/^LicenseRef-/, "")}</span>` : ""}
         `;
@@ -472,6 +556,8 @@ export class Showcase extends CustomElement {
 
     render() {
         const isrouted = !!this.view && !this.isframe;
+        // a demo without a banner, whose own controls shouldn't lie below the pill
+        const isbare = !!this.view && this.route.page !== "showcase";
 
         return html`
             <pap-sidebar part="sidebar" open="${this.startopen ? "true" : ""}">
@@ -482,8 +568,8 @@ export class Showcase extends CustomElement {
                 ${this.data ? this.renderSidebar(this.data) : ""}
             </pap-sidebar>
             <div part="header">
-                <div part="pill" class="${this.pillopen ? "open" : ""}" @keydown="${this.handlepillkeydown}">
-                    <nav aria-label="${this.t("tabs.label", { name: this.subject || this.data?.name })}">
+                <div part="pill" class="${this.pillopen || this.pillhover ? "open" : ""}" @pointerleave="${this.handlepillleave}">
+                    <nav @pointerenter="${this.handletabsenter}" aria-label="${this.t("tabs.label", { name: this.subject || this.data?.name })}">
                         <ul part="tabs">
                             ${this.tabs.map(({ url, page, current }) => html`
                                 <li class="${current ? "current" : ""}"><a
@@ -499,7 +585,7 @@ export class Showcase extends CustomElement {
                     <slot name="language"><pap-language-picker></pap-language-picker></slot>
                 </div>
             </div>
-            <main part="main" @click="${this.handlemainclick}">
+            <main part="main" class="${isbare ? "bare" : ""}">
                 ${this.renderMain()}
                 ${this.renderFrame()}
                 <pap-router part="view" update-url="false" update-title="false" hidden="${isrouted ? "" : "true"}"></pap-router>

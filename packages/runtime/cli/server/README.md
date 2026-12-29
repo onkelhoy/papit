@@ -77,7 +77,8 @@ A GET request is answered by the first of these that matches, using only its pat
 4. **Files**: an absolute path inside the workspace that exists on disk, else the path resolved against the current folder, the package, then the workspace root. A path that resolves outside the workspace root (e.g. through `../`) gets `403`, before anything is read.
 5. **Folders**: `index.html` if present, otherwise a file explorer page.
 6. **HTML**: merged into the server's page template, which adds the import map and the live reload client. A request with an `x-router` header gets the raw file instead.
-7. **TypeScript**: a `.ts` file requested as a script is bundled in memory with `@papit/bundle-js`.
+7. **Markdown**: a `.md` file opened in the browser is shown as a formatted page that reloads with `--live`. Its "Raw" link (`?raw`) shows the text, and a script fetching the file always gets the file itself.
+8. **TypeScript**: a `.ts` file requested as a script is bundled in memory with `@papit/bundle-js`.
 
 Responses carry `X-Cache: HIT` or `MISS`. `/favicon.ico` falls back to the server's `favicon.svg`.
 

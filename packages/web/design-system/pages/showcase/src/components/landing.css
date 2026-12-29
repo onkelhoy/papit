@@ -18,8 +18,9 @@ ul {
     padding: 0;
 }
 
-/* banner */
+/* banner, with room below for the floating pill */
 [part="hero"] {
+    margin-bottom: calc(var(--pill-row, 1.25rem) - var(--space-5, 1.25rem));
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: var(--space-8, 2rem);
@@ -213,6 +214,13 @@ ul {
         max-width: 50ch;
         line-height: 1.6;
         color: var(--text-secondary, inherit);
+    }
+
+    a {
+        color: var(--text, inherit);
+        text-decoration-color: var(--accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
     }
 }
 

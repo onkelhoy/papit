@@ -6,7 +6,6 @@ import { translate, useTranslator } from "@papit/translator";
 
 // local
 import sheet from "./assets.css" with { type: "css" };
-import "./translations";
 import { href, previewAssets } from "../route";
 import type { ShowcaseEntry } from "../types";
 
@@ -25,7 +24,7 @@ export function assetKind(file: string): "icon" | "image" | "audio" | "video" | 
 
 /**
  * What a package ships in `asset/`: icons and images in a grid, audio and video with native
- * players, other files as downloads, its translations, and links to the packages it uses.
+ * players, other files as downloads, and links to the packages it uses.
  *
  * @element pap-showcase-assets
  */
@@ -84,18 +83,6 @@ export class ShowcaseAssets extends CustomElement {
         `;
     }
 
-    /** Hands the packages to the translations table (the template has no property bindings). */
-    update() {
-        super.update();
-        const table = this.shadowRoot?.querySelector("pap-showcase-translations");
-        if (table && this.entry && table.entry !== this.entry)
-        {
-            table.packages = this.packages;
-            table.entry = this.entry;
-        }
-        return undefined;
-    }
-
     render() {
         if (!this.entry) return null;
 
@@ -104,12 +91,6 @@ export class ShowcaseAssets extends CustomElement {
 
         return html`
             ${Object.keys(groups).map(kind => this.renderGroup(kind, groups[kind]))}
-            ${this.entry.translations.length > 0 ? html`
-                <section aria-label="${this.t("translations")}">
-                    <h2>${this.t("translations")}</h2>
-                    <pap-showcase-translations base="${this.base}"></pap-showcase-translations>
-                </section>
-            ` : ""}
             ${this.renderUses()}
         `;
     }
