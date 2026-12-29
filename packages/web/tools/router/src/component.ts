@@ -41,6 +41,9 @@ export class Router extends CustomElement {
     /** The route currently rendered, or `null` when none matched. */
     public route: MappedRoute | null = null;
     public abortcontrollers: Set<AbortController> = new Set();
+    /** `window-load` has fired for the current page; later `load` listeners run at once. */
+    public loaded = false;
+    private navigation = 0; // a newer navigation cancels an older one still fetching
 
     // queries
     @query({
@@ -129,7 +132,7 @@ export class Router extends CustomElement {
     private handleslotchange(e: Event) {
         if (e.target instanceof HTMLSlotElement)
         {
-            const assignedElements = e.target.assignedElements();
+            const assignedElements = e.target.assignedElements({ flatten: true });
 
             for (let element of assignedElements)
             {
@@ -163,6 +166,7 @@ export class Router extends CustomElement {
             params: {},
             reroute: [route.url],
             ...route, // override the above if so 
+            url: tidy(route.url),
         };
 
         this.routes.push(mappedroute);
@@ -253,8 +257,9 @@ export class Router extends CustomElement {
         }
 
 
+        const navigation = ++this.navigation;
         this.route = null;
-        const route = intermediate(this.url, this.routes);
+        const route = intermediate(tidy(this.url), this.routes);
         if (!route) return;
 
         const gen = candidateGenerator(route, this.browser_url, this);
@@ -262,6 +267,7 @@ export class Router extends CustomElement {
         {
             if (candidate.params['no-fetch']) continue;
             const data = await fetchURL(candidate.request, candidate, this);
+            if (navigation !== this.navigation) return;
             if (!(data.response && data.response.ok)) continue;
 
             this.route = candidate;
@@ -276,13 +282,13 @@ export class Router extends CustomElement {
             }
             this.internalpopstate = false;
 
-            this.insertHTML(data.content, data.response);
+            await this.insertHTML(data.content, data.response, navigation);
             break;
         }
 
         if (this.route === null)
         {
-            console.log('no route could be determined');
+            console.warn('[router] no page found for', this.url);
         }
     }
     private cleanup() {
@@ -290,13 +296,16 @@ export class Router extends CustomElement {
         sources.forEach(element => this.head.removeChild(element));
         this.body.innerHTML = "";
     }
-    private async insertHTML(content: string, response: Response) {
+    private async insertHTML(content: string, response: Response, navigation: number) {
         const contenttype = response.headers.get('content-type');
 
-        if (contenttype !== "text/html")
+        // servers commonly add a charset: "text/html; charset=utf-8"
+        if (contenttype?.split(";")[0].trim().toLowerCase() !== "text/html")
         {
-            throw new Error("fetched something besides html..");
+            throw new Error(`[router] expected text/html, got "${contenttype}"`);
         }
+
+        this.loaded = false;
 
         // cleanup always scripts until smart solution can be made to reload window-load on already existing scripts
         const currentScripts = this.head.querySelectorAll("script[data-hash]");
@@ -325,14 +334,23 @@ export class Router extends CustomElement {
         links.forEach(elm => list.push({ elm, type: "style" }));
         styles.forEach(elm => list.push({ elm, type: "style" }));
 
-        // iterate sources 
-        for (const item of list)
-        {
-            await this.handlesource(item.elm, item.type);
+        // since we add the body we dont want the sources
+        for (const { elm } of list) elm.parentNode?.removeChild(elm);
 
-            // since we add the body we dont want the sources
-            item.elm.parentNode?.removeChild(item.elm);
+        for (const { elm, type } of list)
+        {
+            if (type === "style") await this.handlesource(elm, type);
         }
+        if (navigation !== this.navigation) return;
+
+        // scripts look up elements, so the body goes in before them
+        this.body.innerHTML = dom.querySelector("body")?.innerHTML ?? "";
+
+        for (const { elm, type } of list)
+        {
+            if (type === "script") await this.handlesource(elm, type);
+        }
+        if (navigation !== this.navigation) return;
 
         // cleanup existing sources (that was not just added)
         for (let i = 0; i < this.head.children.length; i++)
@@ -350,7 +368,6 @@ export class Router extends CustomElement {
 
         this.sources.clear();
 
-        const body = dom.querySelector("body");
         const headstuff = dom.querySelectorAll("head > *:not(title)");
         if (headstuff && this.updatetitle)
         {
@@ -363,8 +380,7 @@ export class Router extends CustomElement {
             }
         }
 
-        if (body) this.body.innerHTML = body.innerHTML;
-
+        this.loaded = true;
         this.dispatchEvent(new Event("window-clear"));
         this.dispatchEvent(new Event("window-load"));
     }

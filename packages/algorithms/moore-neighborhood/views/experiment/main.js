@@ -13,7 +13,7 @@ window.onload = () => {
     // check("case.small-1.png");
     document.querySelector('select').onchange = handlechange;
     setTimeout(() => {
-        handlechange("/case.big-1.png");
+        handlechange("public/images/case.big-1.png");
     }, 100)
 }
 

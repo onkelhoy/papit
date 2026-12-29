@@ -96,6 +96,9 @@
         "className": "JoystickButton",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "variations": false
     }
   }
 }

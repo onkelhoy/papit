@@ -47,6 +47,10 @@ import sheet from "./style.css" with { type: "css" };
  * Fired whenever the checked state changes.
  *
  * @see {@link https://www.w3.org/WAI/ARIA/apg/patterns/switch/ Switch Pattern}
+ * @example
+ * ```html
+ * <pap-switch aria-label="Notifications"></pap-switch>
+ * ```
  */
 export class Switch extends CustomElementInternals {
     static sheet = sheet;

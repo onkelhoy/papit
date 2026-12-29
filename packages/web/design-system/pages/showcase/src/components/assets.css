@@ -1,0 +1,84 @@
+:host {
+    display: block;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+}
+
+section + section {
+    margin-top: var(--space-10, 2.5rem);
+}
+
+ul[part="uses"] {
+    display: flex;
+    flex-wrap: wrap;
+
+    a {
+        display: block;
+        padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
+        border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+        border-radius: var(--radius-full, 999px);
+        text-decoration: none;
+    }
+}
+
+ul:is([part="icon"], [part="image"]) {
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+}
+
+figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    padding: var(--space-3, 0.75rem);
+    border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+    border-radius: var(--radius-medium, 8px);
+}
+
+ul[part="icon"] img {
+    height: 2rem;
+}
+
+/* icons are drawn in black, so they need a light sheet in dark mode */
+figure img {
+    padding: var(--space-2, 0.5rem);
+    box-sizing: content-box;
+    max-width: calc(100% - var(--space-4, 1rem));
+    border-radius: var(--radius-small, 4px);
+    background-color: white;
+}
+
+img {
+    width: 100%;
+    height: 5rem;
+    object-fit: contain;
+}
+
+figcaption {
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+a {
+    color: inherit;
+}
+
+ul[part="audio"] li,
+ul[part="video"] li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+}
+
+video {
+    max-width: 100%;
+}

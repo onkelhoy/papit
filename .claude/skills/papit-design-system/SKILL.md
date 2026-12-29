@@ -32,7 +32,7 @@ src/component.ts   class extends CustomElement | CustomElementInternals; `static
 src/style.css      imported as `import sheet from "./style.css" with { type: "css" }`
 src/index.ts       export * + guarded customElements.define("pap-<name>", Class)
 src/types.ts       exported types
-views/showcase/    demo used by the showcase package; views/experiment/ for scratch
+views/showcase/    optional, replaces the generated showcase page; views/experiment/ for scratch
 tests/<name>/      Playwright fixture + suites
 asset/translations/en.json
 ```

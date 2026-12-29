@@ -3,6 +3,7 @@ import path from "node:path";
 
 const TEMPLATE = "packages/runtime/cli/create/asset/project-template";
 const FILES = [
+    ".github/workflows/pages.yml",
     ".github/workflows/publish.yml",
     ".github/workflows/pull-request.yml",
     ".github/workflows/update-playwright-cache.yml",
@@ -12,6 +13,7 @@ const FILES = [
     "bin/clean.mjs",
     "bin/publish.mjs",
     "bin/report.mjs",
+    "bin/showcase.mjs",
     "bin/spawn-command.mjs",
     "bin/test.mjs",
 ];

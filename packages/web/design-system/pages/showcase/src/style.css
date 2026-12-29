@@ -1,43 +1,245 @@
 :host {
     position: relative;
     display: grid;
+    min-height: 100vh;
     grid-template-columns: auto 1fr;
-    grid-template-rows: 5rem 1fr 5rem;
-
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
         "sidebar header"
-        "sidebar article"
+        "sidebar main"
         "sidebar footer";
+    background-color: var(--background);
+    color: var(--text);
+}
 
-    header {
-        grid-area: header;
-        border-bottom: 1px solid var(--background-dark);
+pap-sidebar {
+    grid-area: sidebar;
+    border-right: 1px solid var(--shade-1, var(--background-dark));
 
+    a[slot="header"] {
         display: flex;
         align-items: center;
-        padding: var(--space-4, 1rem);
+        gap: var(--space-2, 0.5rem);
+        color: inherit;
+        text-decoration: none;
+    }
 
-        pap-theme-picker {
-            margin-left: auto;
+    pap-treeitem > a {
+        color: inherit;
+        text-decoration: none;
+    }
 
-            &::part(trigger) {
-                border-radius: 50%;
-            }
+    a[aria-current="page"] {
+        font-weight: 600;
+    }
+
+    [part="section-title"] {
+        margin: var(--space-4, 1rem) 0 var(--space-1, 0.25rem);
+        font-size: 0.75em;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-secondary, inherit);
+    }
+}
+
+[part="header"] {
+    grid-area: header;
+    position: sticky;
+    top: var(--space-3, 0.75rem);
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-3, 0.75rem) var(--space-2, 0.5rem) 0;
+    pointer-events: none;
+}
+
+/* the floating pill shows the current tab; hover, focus or a tap on it unfolds the others */
+[part="pill"] {
+    --pill-line: color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1, 0.25rem);
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+    border: 1px solid var(--pill-line);
+    border-radius: var(--radius-full, 999px);
+    background-color: color-mix(in srgb, var(--background, Canvas) 85%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 var(--space-1, 0.25rem) var(--space-5, 1.25rem) color-mix(in srgb, black 12%, transparent);
+
+    nav {
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    pap-theme-picker,
+    pap-language-picker {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+}
+
+[part="tabs"] {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    /* 0fr → 1fr animates to the label's own width */
+    li {
+        display: grid;
+        grid-template-columns: 0fr;
+        opacity: 0;
+        transition: grid-template-columns 250ms ease, opacity 200ms ease;
+    }
+
+    li.current,
+    [part="pill"]:is(:hover, :focus-within, .open) & li {
+        grid-template-columns: 1fr;
+        opacity: 1;
+    }
+
+    a {
+        min-width: 0;
+        overflow: hidden;
+        border-radius: var(--radius-full, 999px);
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &::before,
+        &::after {
+            content: "";
+            display: inline-block;
+            width: var(--space-3, 0.75rem);
+        }
+
+        line-height: 2;
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--text, currentColor) 8%, transparent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--focus-color, currentColor);
+            outline-offset: -2px;
         }
     }
 
-    pap-sidebar {
-        grid-area: sidebar;
-        border-right: 1px solid var(--background-dark);
+    [part="pill"]:is(:hover, :focus-within, .open) & a[aria-current="page"] {
+        background-color: var(--primary, CanvasText);
+        color: var(--text-inverse, Canvas);
+    }
+}
+
+[part="separator"] {
+    align-self: stretch;
+    width: 1px;
+    margin: var(--space-1, 0.25rem);
+    background-color: var(--pill-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [part="tabs"] li {
+        transition: none;
+    }
+}
+
+[part="heading"] {
+    margin-bottom: var(--space-6, 1.5rem);
+
+    h1 {
+        margin: 0;
     }
 
-    article {
-        grid-area: article;
-        background-color: var(--background-dark);
+    p {
+        max-width: 65ch;
+        margin: var(--space-2, 0.5rem) 0 0;
     }
+}
 
+[part="demos"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    margin-bottom: var(--space-6, 1.5rem);
+
+    a {
+        padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
+        border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+        border-radius: var(--radius-full, 999px);
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            border-color: currentColor;
+        }
+    }
+}
+
+[part="frame"] {
+    display: block;
+    width: 100%;
+    height: calc(100dvh - 12rem);
+    min-height: 24rem;
+    border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+    border-radius: var(--radius-large, 12px);
+}
+
+[part="view"][hidden] {
+    display: none;
+}
+
+main {
+    grid-area: main;
+    min-width: 0;
+    padding: var(--space-4, 1rem) var(--space-8, 2rem);
+}
+
+footer {
+    grid-area: footer;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem) var(--space-6, 1.5rem);
+    padding: var(--space-4, 1rem) var(--space-8, 2rem);
+    color: var(--text-secondary, inherit);
+    font-size: 0.875em;
+
+    a {
+        color: inherit;
+    }
+}
+
+[part="package-meta"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    color: var(--text-secondary, var(--text));
+}
+
+[part="tag"] {
+    padding-inline: var(--space-2, 0.5rem);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-full, 999px);
+    font-size: 0.875em;
+}
+
+/* the collapsed sidebar is a narrow strip, half a tree in it is just noise */
+pap-sidebar:not([open]) > :not([slot]) {
+    visibility: hidden;
+}
+
+@media (max-width: 60rem) {
+    main,
     footer {
-        grid-area: footer;
-        border-top: 1px solid var(--background-dark);
+        padding-inline: var(--space-4, 1rem);
     }
 }

@@ -1,0 +1,77 @@
+name: pages
+
+# Builds the showcase site (npm run showcase) and deploys it to GitHub Pages.
+# Needs Settings → Pages → Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare tools
+        env:
+          CI: true
+        run: npm run prebuild --if-present
+
+      - name: Build
+        env:
+          CI: true
+        run: npm run build
+
+      # knows the base path: /<repo>/ for a project page, / for a user page or a custom domain
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Build the showcase
+        env:
+          CI: true
+        run: npm run showcase -- --base=${{ steps.pages.outputs.base_path }}/
+
+      - name: Check every page
+        if: hashFiles('bin/showcase-check.mjs') != ''
+        run: |
+          npx playwright install --with-deps chromium
+          npm run showcase:check -- --base=${{ steps.pages.outputs.base_path }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: showcase
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

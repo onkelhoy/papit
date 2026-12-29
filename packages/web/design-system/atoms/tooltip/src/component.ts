@@ -15,6 +15,11 @@ import sheet from "./style.css" with { type: "css" };
  * @cssprop [--max-tooltip-width=30rem] - maximum bubble width
  * @cssprop --bg - bubble and marker colour
  * @see https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/
+ * @example
+ * ```html
+ * <button popovertarget="tooltip">Save</button>
+ * <pap-tooltip id="tooltip">Save your changes (Ctrl+S)</pap-tooltip>
+ * ```
  */
 export class Tooltip extends Popover {
     static sheets = [Popover.sheet, sheet];

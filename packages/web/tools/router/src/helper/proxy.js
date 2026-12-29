@@ -1,3 +1,11 @@
+// native methods (createElement, setTimeout, ...) throw "Illegal invocation" when called on a proxy;
+// anything with a prototype is a class or a plain function and is handed over as is
+function bound(target, key) {
+    const value = target[key];
+    if (typeof value === "function" && !Object.hasOwn(value, "prototype")) return value.bind(target);
+    return value;
+}
+
 export function proxy(router) {
     let _document = null;
 
@@ -5,6 +13,13 @@ export function proxy(router) {
         load_document();
         if (router) // allow fallback
         {
+            if (router.loaded)
+            {
+                // a module script can run after the page's window-load already fired
+                queueMicrotask(() => value.call(window, new Event("load")));
+                return true;
+            }
+
             function _load_event(e) {
                 value(e);
                 // apply clear after loaded
@@ -74,15 +89,19 @@ export function proxy(router) {
                 case "getElementsByTagName":
                 case "getElementsByTagNameNS":
                     load_document();
-                    return _document[key].bind(_document);
+                    // a shadow root only has getElementById, the rest exist on elements
+                    if (key in _document) return _document[key].bind(_document);
+                    if (key in router.body) return router.body[key].bind(router.body);
+                    return bound(target, key);
 
                 case "body":
+                    return router.body;
                 case "documentElement":
                     load_document();
                     return _document;
 
                 default:
-                    return target[key];
+                    return bound(target, key);
             }
         }
     });
@@ -109,7 +128,7 @@ export function proxy(router) {
                     }
 
                 default:
-                    return target[key];
+                    return bound(target, key);
             }
         },
         set(target, key, value) {

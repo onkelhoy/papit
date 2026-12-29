@@ -71,7 +71,7 @@ Every other attribute on a route element sets a default for a path variable. `<n
 
 Scripts from routed pages are rewritten to run against the router:
 
-- `document.body`, `document.querySelector(...)` and friends resolve inside the router's shadow root.
+- `document.querySelector(...)` and friends resolve inside the router's shadow root, and `document.body` is the routed body.
 - `window.addEventListener("load", …)` and `window.onload` fire on each navigation (the router's `window-load` event).
 - `window.location.params` (or `location.route`) holds the resolved path variables.
 - In styles, `body` selectors are rewritten to the routed body.
@@ -131,7 +131,7 @@ Any slotted element with one of these attributes becomes a route:
 router.addRoute(route: AddRoute): void
 ```
 
-Registers a route from code, the same as a route element.
+Registers a route from code, the same as a route element. Variables in `url` don't have to be listed in `params`.
 
 ```javascript
 router.addRoute({
@@ -155,7 +155,8 @@ router.addRoute({
 
 # Limits
 
-- Pages must be served with `content-type: text/html` exactly; anything else throws.
+- Pages must be served as `text/html` (a charset is fine); anything else throws.
+- Only the page's own scripts see the routed `document`. A library it imports gets the real one, so code that looks elements up itself (a game engine) needs an iframe.
 - Requests carry an `x-router: 1` header, so a server can return a partial page.
 - `cache` stores pages in `localStorage` whichever value you set.
 

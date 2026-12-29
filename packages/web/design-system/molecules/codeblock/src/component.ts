@@ -19,10 +19,22 @@ import { useTranslator, translator, TransalatorFn, translate } from "@papit/tran
 import sheet from "./style.css" with { type: "css" };
 import { html as formatHTML } from "formatters/html";
 
+/** The host of the shadow root `node` sits in. */
+function hostOf(node: Element) {
+    const root = node.getRootNode();
+    return root instanceof ShadowRoot ? root.host : null;
+}
+
 /**
  * Displays formatted, syntax-highlighted code with a live preview.
  * Supports light/dark scheme toggling relative to the ambient color scheme.
  * @element pap-codeblock
+ * @example
+ * ```html
+ * <pap-codeblock>
+ *     <p>Hello world</p>
+ * </pap-codeblock>
+ * ```
  */
 export class Codeblock extends CustomElement {
     static sheet = sheet;
@@ -40,6 +52,17 @@ export class Codeblock extends CustomElement {
      */
     @property color: "canvas" | "background" | "checker" = "checker";
     @property display: "both" | "code" | "raw" = "both";
+
+    /** Markup shown instead of the slotted content's, for a preview that changes after it was created. */
+    @property({
+        attribute: false,
+        rerender: true,
+        after(this: Codeblock) {
+            if (this.code === undefined) return;
+            this.orignalHTML = this.code;
+            this.content = formatHTML(this.code);
+        }
+    }) code?: string;
 
     private content = "";
     private timer: NodeJS.Timeout | null = null;
@@ -89,11 +112,11 @@ export class Codeblock extends CustomElement {
         this.mediaQuery.addEventListener("change", this.handleschemechange);
 
         // watch ancestors for style/class changes that could affect color-scheme
-        let node: Element | null = this.parentElement;
+        let node: Element | null = this.parentElement ?? hostOf(this);
         while (node)
         {
-            this.observer.observe(node, { attributes: true, attributeFilter: ["style", "class"] });
-            node = node.parentElement;
+            this.observer.observe(node, { attributes: true, attributeFilter: ["style", "class", "data-theme"] });
+            node = node.parentElement ?? hostOf(node);
         }
 
         this.updateAmbient();

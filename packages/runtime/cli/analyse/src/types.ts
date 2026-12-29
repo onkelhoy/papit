@@ -74,6 +74,8 @@ export type Core = {
   tagName?: string;
   className: string;
   description?: string;
+  /** Markup from an `@example` tag (code fence removed), e.g. for a playground. */
+  example?: string;
   source: Source;
   properties: Property[];
   methods: Method[];

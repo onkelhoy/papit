@@ -1,0 +1,16 @@
+:host {
+    display: block;
+}
+
+section + section {
+    margin-top: var(--space-12, 3rem);
+}
+
+h3 {
+    margin: var(--space-6, 1.5rem) 0 var(--space-2, 0.5rem);
+}
+
+p {
+    max-width: 65ch;
+    color: var(--text-secondary, inherit);
+}

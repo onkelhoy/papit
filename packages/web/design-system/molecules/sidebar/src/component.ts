@@ -58,6 +58,8 @@ export class Sidebar extends CustomElementInternals {
     @property({
         type: Boolean,
         rerender: true,
+        reflect: true,
+        removeAttribute: true,
         after(this: Sidebar) {
             this._internals.states.delete("hover");
         }

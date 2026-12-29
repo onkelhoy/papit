@@ -97,6 +97,9 @@
         "className": "Popover",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "variations": false
     }
   },
   "remoteVersion": "0.1.7"

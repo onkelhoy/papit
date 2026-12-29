@@ -289,7 +289,11 @@ function parseDoc(comment: string) {
 
     return {
         description: description.join("\n").trim() || undefined,
-        tags: tags.map(({ tag, lines }) => ({ tag, text: lines.map(line => line.trim()).join("\n").trim() })),
+        tags: tags.map(({ tag, lines }) => ({
+            tag,
+            // an example keeps its indentation
+            text: (tag === "example" ? lines : lines.map(line => line.trim())).join("\n").trim(),
+        })),
     };
 }
 
@@ -297,6 +301,13 @@ function parseDoc(comment: string) {
 function mergeTags(core: Core, docs: Docs) {
     for (const { tag, text } of docs.tags)
     {
+        if (tag === "example")
+        {
+            // the fenced block when there is one, a caption may come before it
+            core.example ??= (text.match(/```\w*\n([\s\S]*?)\n?```/)?.[1] ?? text).trim() || undefined;
+            continue;
+        }
+
         // `{type} [name=default] - description`, type and brackets optional
         const { type, rest } = splitType(text);
         const match = rest.match(/^(?:\[([^\]=]+)(?:=([^\]]*))?\]|(\S+))\s*(?:-\s*)?([\s\S]*)$/);

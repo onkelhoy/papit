@@ -1,0 +1,17 @@
+{
+    "meta": {
+        "region": "SE",
+        "language": "sv"
+    },
+    "carousel": "karusell",
+    "aria": {
+        "prev": "föregående bild",
+        "next": "nästa bild",
+        "slide": "{index} av {size}",
+        "dots": "Välj bild att visa",
+        "lastclone": "Kopia av sista bilden",
+        "firstclone": "Kopia av första bilden",
+        "play": "Starta bildspel",
+        "pause": "Stoppa bildspel"
+    }
+}

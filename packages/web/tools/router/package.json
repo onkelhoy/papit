@@ -97,6 +97,10 @@
         "className": "Router",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "frame": true,
+      "variations": false
     }
   },
   "remoteVersion": "0.1.10"

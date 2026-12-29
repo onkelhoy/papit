@@ -1,10 +1,66 @@
 {
     "meta": {
         "region": "GB",
-        "language": "en-UK"
+        "language": "en"
     },
-    "showcase": "showcase",
-    "sidebar": {
-        "title": "Sidebar title"
+    "showcase": {
+        "notfound": "Nothing here:",
+        "demos": "Demos",
+        "tabs": {
+            "label": "Pages of {name}",
+            "showcase": "showcase",
+            "docs": "docs",
+            "interactive": "interactive",
+            "assets": "assets"
+        },
+        "sidebar": {
+            "packages": "Packages",
+            "docs": "Documentation"
+        },
+        "footer": {
+            "repository": "Repository",
+            "license": "Licence"
+        },
+        "variations": {
+            "states": "States"
+        },
+        "interactive": {
+            "controls": "Controls",
+            "content": "content",
+            "properties": "Properties",
+            "events": "Events",
+            "slots": "Slots",
+            "parts": "CSS parts",
+            "states": "States",
+            "variables": "CSS variables",
+            "name": "Name",
+            "unnamed": "(default)",
+            "attribute": "Attribute",
+            "type": "Type",
+            "default": "Default",
+            "kind": "Kind",
+            "description": "Description",
+            "error": "Could not load the API:"
+        },
+        "assets": {
+            "icon": "Icons",
+            "image": "Images",
+            "audio": "Audio",
+            "video": "Video",
+            "file": "Other files",
+            "translations": "Translations",
+            "uses": "Built on"
+        },
+        "translations": {
+            "dependencies": "Include dependencies",
+            "language": "Language",
+            "add": "Add",
+            "import": "Import CSV",
+            "export": "Export CSV",
+            "download": "Download JSON",
+            "key": "Key",
+            "imported": "{changes} values changed, {skipped} rows skipped.",
+            "invalid": "This CSV has no key column."
+        }
     }
 }

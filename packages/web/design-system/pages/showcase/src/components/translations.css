@@ -1,0 +1,65 @@
+:host {
+    display: block;
+}
+
+[part="toolbar"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem) var(--space-6, 1.5rem);
+
+    label,
+    form,
+    [part="files"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2, 0.5rem);
+    }
+
+    [part="files"] {
+        margin-inline-start: auto;
+    }
+}
+
+[part="message"] {
+    min-height: 1.5em;
+    margin: var(--space-2, 0.5rem) 0;
+    color: var(--text-secondary, inherit);
+}
+
+[part="scroll"] {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    text-align: start;
+    vertical-align: top;
+    padding: var(--space-2, 0.5rem);
+    border-bottom: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+}
+
+th[scope="row"] {
+    font-weight: normal;
+}
+
+tr[part="group"] th {
+    padding-top: var(--space-6, 1.5rem);
+    border-bottom-width: 2px;
+}
+
+td pap-input {
+    display: block;
+    width: 100%;
+    min-width: 10rem;
+}
+
+td.changed {
+    background-color: color-mix(in srgb, var(--success, green) 15%, transparent);
+}

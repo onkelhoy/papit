@@ -139,4 +139,12 @@ test.describe("@papit/codeblock", () => {
             });
         }
     });
+
+    test("code replaces the shown markup and leaves the slotted content alone", async ({ page }) => {
+        const block = page.locator("pap-codeblock").first();
+        const before = await block.evaluate(el => el.innerHTML);
+        await block.evaluate((el: any) => { el.code = "<mark>changed</mark>"; });
+        await expect(block.locator("pre code")).toContainText("changed");
+        expect(await block.evaluate(el => el.innerHTML)).toBe(before);
+    });
 });

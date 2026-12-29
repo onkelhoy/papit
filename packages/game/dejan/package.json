@@ -92,6 +92,9 @@
         "className": "Dejan",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "variations": false
     }
   }
 }

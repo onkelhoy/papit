@@ -3,7 +3,7 @@ import type { Route, Param, MappedRoute } from "types";
 
 import { deepClone } from "./utils";
 import { assign, extract as extract_params, ParamRegex } from "./param";
-import { join, format } from "./url";
+import { join, format, tidy } from "./url";
 
 
 /**
@@ -68,11 +68,8 @@ export function intermediate(url: string | undefined, routes: Route[]): Route | 
 
         for (let name in urlparam)
         {
-            const p = route.params[name];
-            if (!p)
-            {
-                continue;
-            }
+            // a route added from code may leave its url params undeclared
+            const p = route.params[name] ??= { default: undefined, fallback: [] };
             if (p.default)
             {
                 p.fallback = [p.default].concat(p.fallback);
@@ -80,7 +77,6 @@ export function intermediate(url: string | undefined, routes: Route[]): Route | 
             p.default = urlparam[name];
         }
     }
-    else console.log('no target rute')
 
     return route;
 }
@@ -144,8 +140,6 @@ export function* candidateGenerator(route: Route, browser_url: string, router: R
                 request: format(join(browser_url, assign(copy, params)), true),
                 params, // assign will also affect param to its latest value (if param-value is dynamic aka another variable)
             };
-            console.log({ candiate, output, copy, browser, browser_url, route, variablemap })
-
             yield candiate;
         }
     }
@@ -180,7 +174,7 @@ type ExtractRoute = {
 }
 
 export function extract(element: Element): Route | null {
-    const url = element.getAttribute("url") || element.getAttribute("path") || element.getAttribute("route");
+    const url = tidy(element.getAttribute("url") || element.getAttribute("path") || element.getAttribute("route") || "");
     if (!url) return null;
 
     const reroutes_attr = element.getAttribute("reroute") || element.getAttribute("realpath");

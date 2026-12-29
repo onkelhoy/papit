@@ -1,0 +1,9 @@
+{
+    "meta": {
+        "region": "SE",
+        "language": "sv"
+    },
+    "language-picker": {
+        "label": "Språk: {language}"
+    }
+}

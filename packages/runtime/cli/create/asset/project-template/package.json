@@ -10,6 +10,7 @@
         "build": "npx @papit/build",
         "test": "node bin/test.mjs",
         "create": "npm create @papit -- --package",
+        "showcase": "node bin/showcase.mjs",
         "start": "npx @papit/server --serve --info",
         "version:reset": "npx @papit/version --reset",
         "version:sync": "npx @papit/version --sync"
@@ -43,10 +44,16 @@
         "@papit/information": "*",
         "@papit/build": "*",
         "@papit/server": "*",
+        "@papit/static": "*",
         "@papit/create": "*",
         "@papit/version": "*",
         "@papit/analyse": "*",
         "@papit/react": "*"
+    },
+    "dependencies": {
+        "@papit/showcase": "*",
+        "@papit/theme": "*",
+        "@papit/translator": "*"
     },
     "papit": {}
 }

@@ -1,17 +1,17 @@
-// core
-import '@papit/web-component';
-import { translator } from '@papit/translator';
-import "@papit/typography";
-import "@papit/card";
-import "@papit/codeblock";
+import { CustomElement, html, property } from "@papit/web-component";
 
-// component
-import '@papit/web-component';
-
-window.onload = () => {
-    console.log('[demo]: window loaded');
-
-    translator.add({ id: "en", url: "/en.json" });
-    translator.change("en");
+class Counter extends CustomElement {
+    render() {
+        return html`
+            <button @click="${() => this.value -= this.step}" aria-label="decrease">-</button>
+            <output>${this.value}</output>
+            <button @click="${() => this.value += this.step}" aria-label="increase">+</button>
+        `;
+    }
 }
 
+// without a build step the decorators are called by hand, in TypeScript it's `@property({ type: Number }) value = 0`
+property({ type: Number, rerender: true })(Counter.prototype, "value");
+property({ type: Number })(Counter.prototype, "step");
+
+if (!customElements.get("demo-counter")) customElements.define("demo-counter", Counter);

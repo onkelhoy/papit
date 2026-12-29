@@ -74,6 +74,10 @@ Slot any HTML content directly — the component captures the raw HTML, formats 
 | `display` | `"both" \| "code" \| "raw"` | — | `both` adds the live preview panel above the code, `raw` shows the full code with no preview. Anything else (including a bare `display`) shows only the code |
 | `color` | `"checker" \| "canvas" \| "background"` | `"checker"` | Background style for the preview area |
 
+| Property | Type | Description |
+|----------|------|-------------|
+| `code` | `string` | Markup to show and copy instead of the slotted content's, for a preview that changes after it was created |
+
 ### `color` values
 
 - `checker` — checkerboard pattern, useful for spotting transparency

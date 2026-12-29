@@ -1,0 +1,100 @@
+/** The slice of a workspace package the showcase generator reads. */
+export type ShowcaseSource = {
+    name: string;
+    /** Absolute folder of the package. */
+    location: string;
+    packageJSON: {
+        version?: string;
+        description?: string;
+        scripts?: Record<string, string>;
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+        papit?: { type?: string | Record<string, string>; skip?: boolean; showcase?: PackageShowcase };
+    };
+};
+
+/** `papit.showcase` in a package's package.json. */
+export type PackageShowcase = {
+    /** Tabs in order. `showcase`, `docs`, `interactive` and `assets` are built in, any other name is a `views/` folder. */
+    tabs?: string[];
+    /** Views shown in an iframe instead of through the router: all, or by name. Default: every view of a game package. */
+    frame?: boolean | string[];
+    /** `false` shows the first view on the showcase tab instead of generated variations. */
+    variations?: boolean;
+};
+
+/** `papit.showcase` in the root package.json. */
+export type RootShowcase = {
+    /** Path prefix (relative to `packages/`, `*` is one folder) → url prefix, e.g. `{ "web/design-system/*": "ui" }`. */
+    urls?: Record<string, string>;
+};
+
+/** Which packages end up in the showcase. */
+export type SelectOptions = {
+    /** Keep only these `papit.type`s. Empty keeps every type. */
+    types?: string[];
+    /** Skip packages without a `views/` folder. */
+    viewsOnly?: boolean;
+    /** Path globs relative to `packages/`; a package must match one. Empty keeps all. */
+    include?: string[];
+    /** Path globs relative to `packages/`; a matching package is dropped. */
+    exclude?: string[];
+};
+
+/** A folder (group) or package (leaf) in the sidebar tree. */
+export type TreeNode = {
+    /** Folder or package folder name. */
+    name: string;
+    /** The route: a package's `url`, or the url prefix of a group. */
+    path: string;
+    /** Package name on package leaves; the markdown file (relative to the docs folder) on doc leaves. */
+    package?: string;
+    children: TreeNode[];
+};
+
+/** Everything the showcase page knows about one package. */
+export type ShowcaseEntry = {
+    name: string;
+    version: string;
+    description: string;
+    type: string[];
+    /** Path relative to `packages/`; also the folder in the site output. */
+    path: string;
+    /** The route, `path` shortened by the root's `papit.showcase.urls`. */
+    url: string;
+    /** Tabs with something to show, in order. */
+    tabs: string[];
+    /** View folder names, ordered by the view filter. */
+    views: string[];
+    /** The views shown in an iframe. */
+    frames: string[];
+    /** The showcase tab is generated from `analyse.json`: no `showcase` view, but elements with options. */
+    variations: boolean;
+    readme: boolean;
+    /** `analyse.json` exists and describes at least one element. */
+    analyse: boolean;
+    /** Files under `asset/`, relative to it. */
+    assets: string[];
+    /** Language ids from `asset/translations/*.json`. */
+    translations: string[];
+    /** Workspace package names this package depends on. */
+    dependencies: string[];
+};
+
+/** The `manifest.json` written next to the site's index.html. */
+export type ShowcaseManifest = {
+    name: string;
+    version: string;
+    /** The root package.json's description. */
+    description?: string;
+    /** Repository web URL, e.g. `https://github.com/acc/repo`. */
+    repository?: string;
+    license?: string;
+    readme: boolean;
+    /** Every language id a package ships, `en` first. */
+    languages: string[];
+    /** Markdown files from the docs folder, as a tree; paths drop `.md`. */
+    docs: TreeNode[];
+    tree: TreeNode[];
+    packages: ShowcaseEntry[];
+};

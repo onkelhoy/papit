@@ -10,6 +10,9 @@ isolated/
 temp/
 .papit/
 
+# showcase site output (npm run showcase)
+/showcase/
+
 bin/version/.config
 
 # Ignore OS-specific files

@@ -15,6 +15,10 @@ describe("analyseFile", () => {
         assert.ok(get(), "Fixture class not found");
     });
 
+    it("reads @example without its code fence, indentation kept", () => {
+        assert.strictEqual(get().example, '<pap-fixture>\n    <b slot="icon">!</b>\n</pap-fixture>');
+    });
+
     it("records extends as the class name and its import source", () => {
         assert.deepStrictEqual(get().extends, { className: "CustomElementInternals", import: "@papit/web-component" });
     });

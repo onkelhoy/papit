@@ -1,0 +1,24 @@
+{
+    "name": "papit",
+    "version": "1.0.0",
+    "repository": "https://github.com/x/papit",
+    "readme": true,
+    "languages": ["en"],
+    "docs": [
+        { "name": "guides", "path": "guides", "children": [
+            { "name": "start.md", "path": "guides/start", "package": "guides/start.md", "children": [] }
+        ] }
+    ],
+    "tree": [
+        { "name": "runtime", "path": "runtime", "children": [
+            { "name": "lexer", "path": "runtime/lexer", "package": "@papit/lexer", "children": [] }
+        ] },
+        { "name": "ui", "path": "ui", "children": [
+            { "name": "input", "path": "ui/input", "package": "@papit/input", "children": [] }
+        ] }
+    ],
+    "packages": [
+        { "name": "@papit/lexer", "version": "1.0.0", "description": "lexer", "type": ["node"], "path": "runtime/lexer", "url": "runtime/lexer", "tabs": ["docs"], "views": [], "frames": [], "variations": false, "readme": false, "analyse": false, "assets": [], "translations": [], "dependencies": [] },
+        { "name": "@papit/input", "version": "1.0.0", "description": "text input", "type": ["web-component"], "path": "web/atoms/input", "url": "ui/input", "tabs": ["showcase", "docs", "interactive", "assets"], "views": ["showcase", "extra"], "frames": ["extra"], "variations": false, "readme": true, "analyse": true, "assets": ["translations/en.json"], "translations": ["en"], "dependencies": ["@papit/lexer"] }
+    ]
+}

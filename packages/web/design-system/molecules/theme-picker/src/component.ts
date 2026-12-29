@@ -29,6 +29,7 @@ export class ThemePicker extends CustomElement {
     private targetElement: HTMLElement | null = null;
     private targetElementObserver: MutationObserver | null = null;
     private internal = false;
+    private animated = false;
     // "system" shows the theme in effect, so follow the OS preference
     private darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -121,10 +122,12 @@ export class ThemePicker extends CustomElement {
         {
             this.value = stored;
         }
+        this.animated = true;
     }
 
     disconnectedCallback() {
         super.disconnectedCallback?.();
+        this.animated = false;
         this.darkQuery.removeEventListener("change", this.handleschemechange);
     }
 
@@ -143,15 +146,18 @@ export class ThemePicker extends CustomElement {
             window.sessionStorage.setItem("pap-theme", this.value);
         }
 
-        if (!document.startViewTransition)
+        // only a change made by someone animates, not setting up the element
+        if (!document.startViewTransition || !this.animated)
         {
             this.toggleTheme();
         }
         else 
         {
-            document.startViewTransition(() => {
+            const transition = document.startViewTransition(() => {
                 this.toggleTheme();
-            })
+            });
+            // rejects when a newer transition replaces it
+            transition.ready.catch(() => { });
         }
 
         this.dispatchEvent(new Event("change"));
