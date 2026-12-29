@@ -15,8 +15,14 @@ div[part="content"] {
     display: flex;
     align-items: center;
     gap: var(--space-1, 4px);
-    height: var(--space-6, 24px);
+    min-height: var(--space-6, 24px);
     padding-left: var(--_depth);
+    border-radius: var(--space-1, 4px);
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--treeitem-hover, color-mix(in srgb, currentColor 7%, transparent));
+    }
 
     pap-icon {
         rotate: -90deg;
@@ -35,7 +41,10 @@ div[part="content"] {
     }
 }
 
+:host([aria-selected="true"]) div[part="content"] {
+    background-color: var(--treeitem-selected, color-mix(in srgb, currentColor 12%, transparent));
+}
+
 :host(:focus) div[part="content"] {
     outline: 2px solid var(--focus-color, blue);
-    border-radius: 4px;
 }

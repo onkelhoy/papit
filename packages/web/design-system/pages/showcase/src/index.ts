@@ -2,7 +2,9 @@ import { Showcase } from './component.js';
 
 // export 
 export * from "./component";
+export * from "./label";
 export * from "./route";
+export * from "./story";
 export * from "./types";
 export * from "./components";
 

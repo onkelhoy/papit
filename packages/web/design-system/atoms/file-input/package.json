@@ -102,7 +102,7 @@
       }
     },
     "showcase": {
-      "variations": false
+      "variations": "example"
     }
   },
   "remoteVersion": "0.0.10"

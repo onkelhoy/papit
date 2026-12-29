@@ -109,7 +109,8 @@
       }
     },
     "showcase": {
-      "variations": false
+      "variations": false,
+      "frame": true
     }
   },
   "remoteVersion": ""

@@ -54,7 +54,7 @@ A floating pill shows `<tab> | <theme> <language>`; hover, focus or a tap on the
 
 | Tab | Content | Shown when |
 | --- | --- | --- |
-| `showcase` | the package's `views/showcase`, else variations generated from `analyse.json`, else its first view. Links the other views as demos | it has views or elements |
+| `showcase` | a banner with a live sample, the texts of `views/showcase.md`, every option from `analyse.json`, how to use it and related packages. A `views/showcase` folder replaces the options; without elements the first view is shown. Links the other views as demos | it has views, elements or a story |
 | `docs` | the README | always |
 | `interactive` | a live playground with a control per property, and API tables | `analyse.json` has elements |
 | `assets` | icons, images, audio, video, files and translations, plus links to the packages it's built on | it ships any |
@@ -75,9 +75,51 @@ A package changes this in its `package.json`:
 | --- | --- | --- |
 | `tabs` | the four above | Tabs in order. Any other name is a `views/` folder |
 | `frame` | `true` for game packages and packages using one | Show views in an iframe instead of through the router: `true` or a list of view names. For pages that need a `document` of their own |
-| `variations` | `true` | `false` shows the first view instead of generated variations, e.g. for a dialog |
+| `variations` | `true` | What's generated from `analyse.json`: a sample per option, only the `"example"` (for overlays), or `false` for the first view |
 
 The playground's sample markup is the component's `@example`, or the bare tag.
+
+## Story
+
+Generated options show what a component can do, not why you'd want it. Write that in `views/showcase.md`: a tagline and a sample for the banner, then a section per `##`. Every html block is rendered live, and can use any package of the workspace.
+
+````md
+One loud button, the rest quiet.
+
+```html
+<pap-button>Get started</pap-button>
+```
+
+## Color that means something
+Pair it with a clear label.
+```html
+<pap-button color="error">Delete</pap-button>
+```
+````
+
+Ids in the samples have to be unique on the page.
+
+## Sidebar and brand
+
+Set in the root `package.json`:
+
+```json
+"papit": {
+    "showcase": {
+        "groups": { "web/design-system/atoms": "ui/atoms" },
+        "featured": ["ui"],
+        "color": "#efa527",
+        "logo": "asset/logo.svg"
+    }
+}
+```
+
+| Option | Description |
+| --- | --- |
+| `groups` | Path prefix → sidebar folder, in the order they're listed. Urls stay the same |
+| `featured` | Top folders that come first, each as a section of its own. The others are listed under "Packages" |
+| `color` | Background of the banners and the active row, `--primary` without it. Text on it is dark or light by its lightness |
+| `logo` | Image next to the name |
 
 ## Routes
 
@@ -87,6 +129,7 @@ Routing is hash based, so any static host works.
 | --- | --- |
 | `#/` | overview of every package |
 | `#/docs` | the root README |
+| `#/translations` | every package's translations in one table |
 | `#/docs/<path>` | a markdown file from the docs folder, listed in its own sidebar section |
 | `#/<group>` | overview of a group, e.g. `#/ui` |
 | `#/<package>` | the package's first tab, e.g. `#/ui/switch` |
@@ -100,7 +143,7 @@ Package urls are their path below `packages/`, shortened by a prefix map in the 
 
 ## Translations
 
-The assets tab lists every key with a column per language. To add a language: export the CSV, add a column named after it (`sv-SE`), import it again, check the marked cells and download the JSON. The zip holds `<package>/translations/<language>.json`, ready for each `asset/translations/`. Nothing is uploaded.
+`#/translations` has every package, the assets tab only its own. The table lists every key with a column per language. To add a language: export the CSV, add a column named after it (`sv-SE`), import it again, check the marked cells and download the JSON. The zip holds `<package>/translations/<language>.json`, ready for each `asset/translations/`. Nothing is uploaded.
 
 ---
 
@@ -127,7 +170,7 @@ The assets tab lists every key with a column per language. To add a language: ex
 
 ## Pages
 
-`pap-showcase-overview`, `pap-showcase-variations`, `pap-showcase-interactive`, `pap-showcase-assets` and `pap-showcase-translations` render the generated pages. Each takes the package `entry`, the site `base` and, where it links to others, `packages`.
+`pap-showcase-overview`, `pap-showcase-landing`, `pap-showcase-interactive`, `pap-showcase-assets` and `pap-showcase-translations` render the generated pages. Each takes the package `entry`, the site `base` and, where it links to others, `packages`.
 
 ## Helpers
 

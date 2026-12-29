@@ -1,13 +1,8 @@
-/**
- * Theme color of a `pap-button`.
- * `"tiertery"` is a deprecated misspelling of `"tertiary"`, kept as an alias.
- */
+/** Theme color of a `pap-button`. */
 export type ButtonColor =
     | "primary"
     | "secondary"
     | "tertiary"
-    /** @deprecated use `"tertiary"` */
-    | "tiertery"
     | "success"
     | "warning"
     | "error"

@@ -48,7 +48,7 @@ Sections in this order. Leave out a section that has nothing real to say. Never 
 - Every code example must actually run against the current API. Check it against `src/`.
 - Headings must describe the package, not the template. `## Contributing` boilerplate isn't needed; the repo's `CONTRIBUTING.md` covers it.
 - Don't link `packages/system/core` (it no longer exists, and 35 READMEs still do). The engine lives at `packages/web/engines/web-component`. Fix the link whenever you touch one of those READMEs.
-- The showcase generates a web component's page from its `analyse.json`. Give the class an `@example` with realistic markup, it's the playground's sample. Only add `views/showcase` for a demo that can't be generated.
+- The showcase generates a web component's page from its `analyse.json`. Give the class an `@example` with realistic markup, it's the playground's sample. Its texts and realistic samples go in `views/showcase.md` (tagline, then a `##` per point). Only add a `views/showcase` folder for a demo that can't be generated.
 
 ## JSDoc
 JSDoc goes on the **public API**: exported classes, functions, public methods and properties, custom events. It should add what the type signature can't.

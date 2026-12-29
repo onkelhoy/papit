@@ -14,15 +14,18 @@
             "assets": "resurser"
         },
         "sidebar": {
+            "home": "Översikt",
+            "docs": "Dokumentation",
             "packages": "Paket",
-            "docs": "Dokumentation"
+            "guides": "Guider",
+            "search": "Sök",
+            "results": "Resultat",
+            "empty": "Inga paket hittades.",
+            "translations": "Översättningar"
         },
         "footer": {
             "repository": "Kodförråd",
             "license": "Licens"
-        },
-        "variations": {
-            "states": "Tillstånd"
         },
         "interactive": {
             "controls": "Kontroller",
@@ -61,6 +64,30 @@
             "key": "Nyckel",
             "imported": "{changes} värden ändrade, {skipped} rader hoppades över.",
             "invalid": "CSV-filen saknar kolumnen key."
-        }
+        },
+        "landing": {
+            "try": "Prova live",
+            "docs": "Läs dokumentationen",
+            "copy": "Kopiera installationskommandot",
+            "options": "Alla alternativ",
+            "states": "Tillstånd",
+            "usage": "Använd den",
+            "related": "Mer av samma sort",
+            "facts": {
+                "attributes": "attribut",
+                "events": "händelser",
+                "slots": "slots",
+                "languages": "språk",
+                "dependencies": "papit-paket inuti"
+            },
+            "fact": {
+                "attributes": "attribut",
+                "events": "händelse",
+                "slots": "slot",
+                "languages": "språk",
+                "dependencies": "papit-paket inuti"
+            }
+        },
+        "translate": "Alla texter i alla paket. Exportera CSV-filen, lägg till en kolumn för ditt språk och importera den igen, och ladda sedan ner filerna."
     }
 }

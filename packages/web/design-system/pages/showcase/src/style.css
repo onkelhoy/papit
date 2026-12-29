@@ -8,38 +8,235 @@
         "sidebar header"
         "sidebar main"
         "sidebar footer";
-    background-color: var(--background);
+
+    /* brand: the manifest's color, with an ink that's readable on it */
+    --accent: var(--showcase-color, var(--primary));
+    --accent-ink: oklch(from var(--accent) clamp(0.24, (0.62 - l) * 999, 0.98) 0.045 h);
+    --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
+    /* white islands on a gray page, wells inside them */
+    --page: var(--background);
+    --island: var(--background-light, Canvas);
+    --well: color-mix(in oklab, var(--page) 60%, var(--island));
+    --line: color-mix(in srgb, var(--text, currentColor) 9%, transparent);
+    --island-radius: 1.25rem;
+
+    background-color: var(--page);
     color: var(--text);
 }
 
 pap-sidebar {
     grid-area: sidebar;
-    border-right: 1px solid var(--shade-1, var(--background-dark));
 
-    a[slot="header"] {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2, 0.5rem);
-        color: inherit;
-        text-decoration: none;
+    /* an island of its own */
+    &::part(panel) {
+        padding: var(--space-3, 0.75rem) 0 var(--space-3, 0.75rem) var(--space-3, 0.75rem);
     }
 
-    pap-treeitem > a {
-        color: inherit;
-        text-decoration: none;
+    &[open]::part(panel) {
+        width: 18rem;
     }
 
-    a[aria-current="page"] {
-        font-weight: 600;
+    &::part(container) {
+        border: 1px solid var(--line);
+        padding-bottom: 0;
+        border-radius: var(--island-radius);
+        background-color: var(--island);
     }
 
-    [part="section-title"] {
-        margin: var(--space-4, 1rem) 0 var(--space-1, 0.25rem);
-        font-size: 0.75em;
+    &::part(footer) {
+        display: none;
+    }
+
+    &::part(nav) {
+        padding-bottom: var(--space-4, 1rem);
+        padding-inline: var(--space-3, 0.75rem);
+        scrollbar-width: thin;
+    }
+
+    &:not([open])::part(nav) {
+        padding-inline: var(--space-1, 0.25rem);
+    }
+}
+
+[part="home"] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    color: inherit;
+    font-size: 1.125rem;
+    text-decoration: none;
+
+    img {
+        width: 2rem;
+        height: 2rem;
+    }
+}
+
+[part="navigation"] {
+    display: grid;
+    gap: var(--space-4, 1rem);
+
+    ul {
+        display: grid;
+        gap: 2px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        margin: 0 0 var(--space-1, 0.25rem);
+        padding-inline: var(--space-3, 0.75rem);
+        font-size: 0.75rem;
         font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--text-secondary, inherit);
+    }
+}
+
+[part="search"] {
+    width: 100%;
+    box-sizing: border-box;
+
+    pap-icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}
+
+[part="empty"] {
+    margin: 0;
+    padding-inline: var(--space-3, 0.75rem);
+    color: var(--text-secondary, inherit);
+}
+
+/* the links on top and the tree items below look the same */
+[part="navigation"] a {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3, 0.75rem);
+    min-width: 0;
+    min-height: 2.375rem;
+    box-sizing: border-box;
+    padding-inline: var(--space-3, 0.75rem);
+    border-radius: var(--space-3, 0.75rem);
+    color: inherit;
+    font-size: 0.9375rem;
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 2px solid var(--focus-color, currentColor);
+        outline-offset: -2px;
+    }
+
+    &[aria-current="page"] {
+        background-color: var(--accent-soft);
+        font-weight: 600;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-block: 0.5rem;
+            inset-inline-start: 0;
+            width: 3px;
+            border-radius: 3px;
+            background-color: var(--accent);
+        }
+    }
+}
+
+[part="quick"] a:not([aria-current="page"]):hover {
+    background-color: var(--well);
+}
+
+[part="quick"] pap-icon,
+pap-treeitem > pap-icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: inherit;
+    opacity: 0.75;
+}
+
+pap-treeview,
+pap-treeitem {
+    display: block;
+}
+
+pap-treeitem {
+    --_depth: 0rem;
+    --treeitem-hover: var(--well);
+    --treeitem-selected: transparent;
+
+    font-size: 0.9375rem;
+
+    &::part(content) {
+        gap: var(--space-3, 0.75rem);
+        min-height: 2.375rem;
+        margin-block: 1px;
+        padding-inline: var(--space-3, 0.75rem);
+        border-radius: var(--space-3, 0.75rem);
+    }
+
+    &.leaf::part(content) {
+        min-height: 2rem;
+        padding-inline: 0;
+    }
+
+    &.leaf > a {
+        min-height: 2rem;
+    }
+
+    /* the arrow sits at the end */
+    &::part(caret) {
+        order: 1;
+        margin-inline-start: auto;
+        opacity: 0.45;
+    }
+
+    &.holds > span {
+        font-weight: 600;
+    }
+
+    /* packages hang off a line below their folder */
+    &::part(group) {
+        margin: 2px 0 var(--space-2, 0.5rem) 1.3rem;
+        padding-inline-start: var(--space-2, 0.5rem);
+        border-inline-start: 1px solid var(--line);
+    }
+}
+
+pap-sidebar[open] [part="rail-logo"] {
+    display: none;
+}
+
+/* collapsed: a rail with only the logo and the icons */
+pap-sidebar:not([open]) [part="navigation"] {
+    :is(h2, [part="search"], .leaf, span) {
+        display: none;
+    }
+
+    pap-treeitem::part(caret),
+    pap-treeitem::part(group) {
+        display: none;
+    }
+
+    [part="rail-logo"] {
+        display: flex;
+
+        img {
+            width: 2rem;
+            height: 2rem;
+        }
+    }
+
+    a,
+    pap-treeitem::part(content) {
+        justify-content: center;
+        padding-inline: 0;
     }
 }
 
@@ -67,8 +264,7 @@ pap-sidebar {
     padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
     border: 1px solid var(--pill-line);
     border-radius: var(--radius-full, 999px);
-    background-color: color-mix(in srgb, var(--background, Canvas) 85%, transparent);
-    backdrop-filter: blur(12px);
+    background-color: var(--island);
     box-shadow: 0 var(--space-1, 0.25rem) var(--space-5, 1.25rem) color-mix(in srgb, black 12%, transparent);
 
     nav {
@@ -133,8 +329,8 @@ pap-sidebar {
     }
 
     [part="pill"]:is(:hover, :focus-within, .open) & a[aria-current="page"] {
-        background-color: var(--primary, CanvasText);
-        color: var(--text-inverse, Canvas);
+        background-color: var(--accent);
+        color: var(--accent-ink);
     }
 }
 
@@ -151,17 +347,81 @@ pap-sidebar {
     }
 }
 
-[part="heading"] {
+[part~="heading"] {
     margin-bottom: var(--space-6, 1.5rem);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--island-radius);
+    border: 1px solid var(--line);
+    /* white with a spot of the brand; only the welcome and a package's own banner are filled */
+    background: radial-gradient(circle at 100% 0%, var(--accent) 0 4rem, transparent 4.05rem) border-box, var(--island);
 
     h1 {
         margin: 0;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        overflow-wrap: anywhere;
     }
 
     p {
-        max-width: 65ch;
+        max-width: 60ch;
         margin: var(--space-2, 0.5rem) 0 0;
+        line-height: 1.5;
     }
+}
+
+[part~="welcome"] {
+    border: none;
+    background:
+        radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--accent), white 35%) 0 7rem, transparent 7.05rem),
+        radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--accent), white 18%) 0 13rem, transparent 13.05rem),
+        var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6, 1.5rem);
+    padding-block: clamp(2rem, 6vw, 4rem);
+
+    > div {
+        flex: 1 1 18rem;
+    }
+
+    img {
+        width: 7rem;
+        height: 7rem;
+        padding: var(--space-3, 0.75rem);
+        border-radius: 1.75rem;
+        background-color: white;
+    }
+
+    h1 {
+        font-size: clamp(2.5rem, 7vw, 4.5rem);
+    }
+
+    p {
+        font-size: 1.125rem;
+    }
+}
+
+[part~="readme"],
+[part="view"] {
+    display: block;
+    min-width: 0;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: var(--island-radius);
+    background-color: var(--island);
+}
+
+/* lighter code and rules in a README, on a white island */
+pap-markdown {
+    --background-dark: color-mix(in oklab, var(--page) 97%, var(--text));
+}
+
+[part="frame"],
+[part="view"] {
+    margin-top: var(--space-5, 1.25rem);
 }
 
 [part="demos"] {
@@ -169,11 +429,12 @@ pap-sidebar {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2, 0.5rem);
-    margin-bottom: var(--space-6, 1.5rem);
 
     a {
-        padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem);
-        border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
+        padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
+        border: 1px solid var(--line);
+        background-color: var(--island);
+        font-size: 0.875rem;
         border-radius: var(--radius-full, 999px);
         color: inherit;
         text-decoration: none;
@@ -189,8 +450,10 @@ pap-sidebar {
     width: 100%;
     height: calc(100dvh - 12rem);
     min-height: 24rem;
-    border: 1px solid color-mix(in srgb, var(--text, currentColor) 15%, transparent);
-    border-radius: var(--radius-large, 12px);
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: var(--island-radius);
+    background-color: var(--island);
 }
 
 [part="view"][hidden] {
@@ -199,8 +462,12 @@ pap-sidebar {
 
 main {
     grid-area: main;
+    width: 100%;
+    max-width: 78rem;
     min-width: 0;
-    padding: var(--space-4, 1rem) var(--space-8, 2rem);
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: var(--space-5, 1.25rem) var(--space-8, 2rem);
 }
 
 footer {
@@ -222,7 +489,6 @@ footer {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2, 0.5rem);
-    color: var(--text-secondary, var(--text));
 }
 
 [part="tag"] {
@@ -232,12 +498,12 @@ footer {
     font-size: 0.875em;
 }
 
-/* the collapsed sidebar is a narrow strip, half a tree in it is just noise */
-pap-sidebar:not([open]) > :not([slot]) {
-    visibility: hidden;
-}
-
 @media (max-width: 60rem) {
+    /* the open sidebar lies over the page */
+    pap-sidebar {
+        width: 4rem;
+    }
+
     main,
     footer {
         padding-inline: var(--space-4, 1rem);

@@ -6,23 +6,35 @@ async function open(page: Page, hash = "") {
 }
 
 test.describe("@papit/showcase sidebar", () => {
-    test("renders the manifest tree and opens the folder of the current package", async ({ page }) => {
+    test("featured folders come first and the folder of the current package is open", async ({ page }) => {
         await open(page);
-        const tree = page.locator("pap-showcase pap-treeview[part=packages]");
-        // folders start collapsed, so only the top level is exposed
-        await expect(tree.getByRole("treeitem")).toHaveCount(2);
+        const sidebar = page.locator("pap-showcase pap-sidebar");
+        await expect(sidebar.getByRole("tree")).toHaveCount(3);
+        await expect(sidebar.getByRole("tree").first()).toHaveAccessibleName("UI");
+        // folders start collapsed
+        await expect(sidebar.getByRole("tree", { name: "UI", exact: true }).getByRole("treeitem")).toHaveCount(1);
 
         await page.evaluate(() => { window.location.hash = "#/ui/input"; });
-        await expect(tree.getByRole("treeitem", { name: "ui" })).toHaveAttribute("aria-expanded", "true");
-        await expect(tree.getByRole("link", { name: "input" })).toHaveAttribute("aria-current", "page");
+        await expect(sidebar.getByRole("treeitem", { name: "Atoms" })).toHaveAttribute("aria-expanded", "true");
+        await expect(sidebar.getByRole("link", { name: "Input" })).toHaveAttribute("aria-current", "page");
     });
 
     test("clicking a package navigates to it", async ({ page }) => {
         await open(page);
-        await page.locator("pap-showcase").getByRole("treeitem", { name: "runtime" }).click();
-        await page.locator("pap-showcase pap-sidebar").getByRole("link", { name: "lexer" }).click();
+        const sidebar = page.locator("pap-showcase pap-sidebar");
+        await sidebar.getByRole("treeitem", { name: "Runtime" }).click();
+        await sidebar.getByRole("link", { name: "lexer" }).click();
         await expect(page).toHaveURL(/#\/runtime\/lexer$/);
         await expect(page.locator("pap-showcase main h1")).toHaveText("lexer");
+    });
+
+    test("search finds packages by name and description", async ({ page }) => {
+        await open(page);
+        const sidebar = page.locator("pap-showcase pap-sidebar");
+        await sidebar.getByRole("searchbox").fill("off");
+        await expect(sidebar.getByRole("treeitem")).toHaveText(["Switch"]);
+        await sidebar.getByRole("searchbox").fill("nothing like this");
+        await expect(sidebar.getByText("No packages found.")).toBeVisible();
     });
 });
 
@@ -35,7 +47,7 @@ test.describe("@papit/showcase route", () => {
                 const { entry, ...route } = (window as any).showcase.resolveRoute(hash, data);
                 return { ...route, ...(entry && { name: entry.name }) };
             };
-            return ["#/", "#/docs", "#/docs/guides/start", "#/ui", "#/ui/input/", "#/ui/input/docs", "#/ui/input/extra", "#/runtime/lexer", "#/ui/input/a/b", "#/ui/inputs"].map(resolve);
+            return ["#/", "#/docs", "#/docs/guides/start", "#/ui", "#/ui/atoms", "#/ui/input/", "#/ui/input/docs", "#/ui/input/extra", "#/runtime/lexer", "#/ui/input/a/b", "#/ui/inputs"].map(resolve);
         });
 
         expect(routes).toEqual([
@@ -43,6 +55,7 @@ test.describe("@papit/showcase route", () => {
             { group: "", page: "docs" },
             { doc: "guides/start.md" },
             { group: "ui", page: "showcase" },
+            { group: "ui/atoms", page: "showcase" },
             { name: "@papit/input", page: "showcase" },
             { name: "@papit/input", page: "docs" },
             { name: "@papit/input", page: "extra" },
@@ -69,7 +82,7 @@ test.describe("@papit/showcase pages", () => {
     test("overview lists every package", async ({ page }) => {
         await open(page);
         await expect(page.locator("pap-showcase-overview").getByRole("link", { name: /text input/ })).toHaveAttribute("href", "#/ui/input");
-        await expect(page.locator("pap-showcase-overview").getByRole("listitem")).toHaveCount(2);
+        await expect(page.locator("pap-showcase-overview").getByRole("listitem")).toHaveCount(3);
     });
 
     test("a showcase view goes through the router and hides again", async ({ page }) => {
@@ -98,6 +111,28 @@ test.describe("@papit/showcase pages", () => {
         await expect(title).toHaveText("Getting started");
         await page.evaluate(() => { window.location.hash = "#/runtime/lexer"; });
         await expect(title).toHaveText("lexer");
+    });
+});
+
+test.describe("@papit/showcase landing", () => {
+    test("shows the story, the options and what's related", async ({ page }) => {
+        await open(page, "#/ui/switch");
+        const landing = page.locator("pap-showcase-landing");
+        await expect(landing.getByRole("heading", { level: 1 })).toHaveText("Switch");
+        await expect(landing.getByText("On or off, right away.")).toBeVisible();
+        await expect(landing.getByRole("heading", { level: 2 })).toHaveText(["For settings", "No sample here", "Every option", "Use it", "More like this"]);
+
+        // the samples are live
+        await landing.getByRole("switch", { name: "Notifications" }).click();
+        await expect(landing.getByRole("switch", { name: "Notifications" })).toBeChecked();
+        await expect(landing.getByRole("link", { name: "Input" })).toHaveAttribute("href", "#/ui/input");
+    });
+
+    test("parses a story", async ({ page }) => {
+        await open(page);
+        expect(await page.evaluate(() => (window as any).showcase.parseStory("Tag\nline\n\n```html\n<b>x</b>\n```\n\n## One\nFirst.\n\nSecond.\n"))).toEqual({
+            tagline: "Tag line", markup: "<b>x</b>", sections: [{ title: "One", text: ["First.", "Second."], markup: "" }],
+        });
     });
 });
 
@@ -152,6 +187,15 @@ test.describe("@papit/showcase translations", () => {
         const files = await table.evaluate((el: any) => el.toFiles());
         expect(Object.keys(files)).toEqual(["input/translations/en.json", "input/translations/sv-SE.json"]);
         expect(JSON.parse(files["input/translations/sv-SE.json"])).toEqual({ meta: { region: "SE", language: "sv-SE" }, input: { clear: "Rensa" } });
+    });
+
+    test("one table has every package", async ({ page }) => {
+        await open(page);
+        await page.locator("pap-showcase pap-sidebar").getByRole("link", { name: "Translations" }).click();
+        const table = page.locator("pap-showcase-translations");
+        await expect(table.getByRole("rowheader")).toHaveText(["input.clear"]);
+        await expect(table.getByRole("switch")).toHaveCount(0);
+        expect(Object.keys(await table.evaluate((el: any) => el.toFiles()))).toEqual(["input/translations/en.json"]);
     });
 
     test("csv and json survive a round trip", async ({ page }) => {

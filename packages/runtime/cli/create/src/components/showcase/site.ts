@@ -4,7 +4,7 @@ import path from "node:path";
 import { listFiles } from "./describe";
 import { buildTree } from "./tree";
 import { checkUrls } from "./url";
-import type { ShowcaseEntry, ShowcaseManifest, ShowcaseSource } from "./types";
+import type { RootShowcase, ShowcaseEntry, ShowcaseManifest, ShowcaseSource } from "./types";
 
 export type SiteOptions = {
     /** Workspace root; its README becomes the home page. */
@@ -16,6 +16,8 @@ export type SiteOptions = {
     /** Repository web URL and licence, shown in the footer. */
     repository?: string;
     license?: string;
+    /** The root's `papit.showcase`. */
+    config?: RootShowcase;
     /** Selected packages and their manifest entries, same order. */
     sources: ShowcaseSource[];
     entries: ShowcaseEntry[];
@@ -80,6 +82,14 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
         }
     });
 
+    const { color, featured = [], groups = {} } = options.config ?? {};
+    let logo: string | undefined;
+    if (options.config?.logo)
+    {
+        logo = "logo" + path.extname(options.config.logo);
+        fs.copyFileSync(path.join(root, options.config.logo), path.join(output, logo));
+    }
+
     const docs = options.docs && fs.existsSync(options.docs)
         ? listFiles(options.docs).filter(file => file.endsWith(".md"))
         : [];
@@ -94,10 +104,13 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
         description: options.description,
         repository: options.repository,
         license: options.license,
+        color,
+        logo,
+        featured,
         readme: fs.existsSync(readme),
         docs: buildTree(docs.map(file => ({ name: file, path: file.replace(/\.md$/, "") }))),
         languages: [...new Set(options.entries.flatMap(entry => entry.translations))].sort((a, b) => Number(b === "en") - Number(a === "en") || a.localeCompare(b)),
-        tree: buildTree(options.entries.map(({ name, url }) => ({ name, path: url }))),
+        tree: buildTree(options.entries.map(({ name, url, group }) => ({ name, path: url, group })), [...featured, ...Object.values(groups)]),
         packages: options.entries,
     };
     fs.writeFileSync(path.join(output, "manifest.json"), JSON.stringify(manifest, null, 2));

@@ -14,15 +14,18 @@
             "assets": "assets"
         },
         "sidebar": {
+            "home": "Overview",
+            "docs": "Documentation",
             "packages": "Packages",
-            "docs": "Documentation"
+            "guides": "Guides",
+            "search": "Search",
+            "results": "Results",
+            "empty": "No packages found.",
+            "translations": "Translations"
         },
         "footer": {
             "repository": "Repository",
             "license": "Licence"
-        },
-        "variations": {
-            "states": "States"
         },
         "interactive": {
             "controls": "Controls",
@@ -61,6 +64,30 @@
             "key": "Key",
             "imported": "{changes} values changed, {skipped} rows skipped.",
             "invalid": "This CSV has no key column."
-        }
+        },
+        "landing": {
+            "try": "Try it live",
+            "docs": "Read the docs",
+            "copy": "Copy the install command",
+            "options": "Every option",
+            "states": "States",
+            "usage": "Use it",
+            "related": "More like this",
+            "facts": {
+                "attributes": "attributes",
+                "events": "events",
+                "slots": "slots",
+                "languages": "languages",
+                "dependencies": "papit packages inside"
+            },
+            "fact": {
+                "attributes": "attribute",
+                "events": "event",
+                "slots": "slot",
+                "languages": "language",
+                "dependencies": "papit package inside"
+            }
+        },
+        "translate": "Every text of every package. Export the CSV, add a column for your language and import it again, then download the files."
     }
 }

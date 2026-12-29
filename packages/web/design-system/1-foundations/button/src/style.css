@@ -57,8 +57,7 @@
     --btn-accent: var(--button-secondary, var(--secondary));
 }
 
-:host([color="tertiary"]),
-:host([color="tiertery"]) /* deprecated alias */ {
+:host([color="tertiary"]) {
     --btn-accent: var(--button-tertiary, var(--tertiary));
 }
 

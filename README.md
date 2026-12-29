@@ -1,6 +1,6 @@
 # @papit
 
-![papIT Logo](/asset/logo.svg)
+![papIT Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
 ![GitHub contributors](https://img.shields.io/github/contributors/onkelhoy/papit)
 ![GitHub Release Date](https://img.shields.io/github/release-date/onkelhoy/papit)

@@ -2,6 +2,9 @@
 import { CustomElement, html, property, bind, query } from "@papit/web-component";
 
 // foundations
+import "@papit/button";
+import "@papit/icon";
+import "@papit/input";
 import "@papit/treeview";
 
 // molecules
@@ -18,7 +21,8 @@ import { translate, translator, useTranslator } from "@papit/translator";
 
 // local
 import sheet from "./style.css" with { type: "css" };
-import { DOCS, TABS, demosOf, hashPath, href, repositoryRoute, resolveRoute, viewOf } from "./route";
+import { iconOf, nameOf, titleOf } from "./label";
+import { DOCS, TABS, TRANSLATIONS, demosOf, hashPath, href, repositoryRoute, resolveRoute, viewOf } from "./route";
 import "./components";
 import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode } from "./types";
 
@@ -26,7 +30,7 @@ import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode }
 type Page = HTMLElement & { entry?: ShowcaseEntry; packages?: ShowcaseEntry[]; nodes?: ShowcaseTreeNode[] };
 
 /**
- * Showcase site shell: a sidebar tree of every package from a `manifest.json` and a floating
+ * Showcase site shell: a sidebar with every package from a `manifest.json` and a floating
  * pill with the package's tabs, routed by the url hash (`#/<package url>/<tab>`).
  *
  * @element pap-showcase
@@ -104,6 +108,7 @@ export class Showcase extends CustomElement {
             if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
             const data: ShowcaseManifest = await response.json();
             for (const id of data.languages ?? []) translator.add({ id, url: `/${id}.json` });
+            if (data.color) this.style.setProperty("--showcase-color", data.color);
             this.data = data;
             this.dispatchEvent(new Event("load"));
         }
@@ -152,6 +157,14 @@ export class Showcase extends CustomElement {
     /** Renders, then hands the current package to the page. */
     update() {
         super.update();
+        // set here, an iframe in a template would first load the template's placeholder
+        const frame = this.shadowRoot?.querySelector("iframe");
+        if (frame && this.route.entry)
+        {
+            const src = new URL(`packages/${this.route.entry.path}/view/${this.view}/`, this.base).href;
+            if (frame.src !== src) frame.src = src;
+        }
+
         const page = this.shadowRoot?.querySelector<Page>("[data-page]");
         if (page && this.data)
         {
@@ -210,10 +223,21 @@ export class Showcase extends CustomElement {
     }
 
     // sidebar
+    /** Filters the sidebar to packages with this in their name or description. */
+    @property({ attribute: false, rerender: true }) query = "";
+
+    @bind
+    private handlesearch(e: Event) {
+        this.query = String((e.currentTarget as HTMLInputElement).value ?? "").trim().toLowerCase();
+    }
+    /** The collapsed sidebar only has room for icons, so picking a folder opens it. */
+    @bind
+    private handlerail(e: Event) {
+        if (this.sidebarElement && !this.sidebarElement.open && (e.target as Element).closest("pap-treeitem")) this.sidebarElement.open = true;
+    }
     @bind
     private handleenter(e: Event) {
-        if (!(e.target instanceof HTMLElement)) return;
-        const link = e.target.querySelector(":scope > a");
+        const link = (e.target as Element).querySelector<HTMLAnchorElement>(":scope > a");
         if (link) window.location.hash = link.getAttribute("href") ?? "";
     }
 
@@ -222,37 +246,91 @@ export class Showcase extends CustomElement {
         if (this.route.doc) return DOCS + "/" + this.route.doc.replace(/\.md$/, "");
         return this.route.entry?.url ?? this.route.group;
     }
-    private isopen(node: ShowcaseTreeNode, prefix: string) {
-        const current = this.currentpath;
-        return !!current && (current + "/").startsWith(prefix + node.path + "/");
+    private holds(node: ShowcaseTreeNode, prefix: string): boolean {
+        return prefix + node.path === this.currentpath || node.children.some(child => this.holds(child, prefix));
+    }
+
+    private renderLink(url: string, label: string, icon: string, current = false) {
+        return html`
+            <li><a href="${url}" title="${label}" aria-current="${current ? "page" : ""}">
+                <pap-icon aria-hidden="true" name="${icon}"></pap-icon>
+                <span>${label}</span>
+            </a></li>
+        `;
+    }
+    private renderLeaf(url: string, label: string, current: boolean) {
+        return html`
+            <pap-treeitem class="leaf" @enter="${this.handleenter}" aria-selected="${current ? "true" : ""}">
+                <a tabindex="-1" href="${url}" aria-current="${current ? "page" : ""}">${label}</a>
+            </pap-treeitem>
+        `;
     }
     /** Tree items for packages (`prefix` "") or docs (`prefix` "docs/"). */
-    private renderTree(nodes: ShowcaseTreeNode[], prefix = ""): any {
+    private renderItems(nodes: ShowcaseTreeNode[], prefix = ""): any {
         return nodes.map(node => {
+            const path = prefix + node.path;
             if (node.package)
             {
-                const selected = this.currentpath === prefix + node.path;
-                return html`
-                    <pap-treeitem @enter="${this.handleenter}" aria-selected="${selected ? "true" : ""}">
-                        <a tabindex="-1" href="${href(prefix + node.path)}" aria-current="${selected ? "page" : ""}">${node.name.replace(/\.md$/, "")}</a>
-                    </pap-treeitem>
-                `;
+                const entry = prefix ? undefined : this.data?.packages.find(entry => entry.name === node.package);
+                return this.renderLeaf(href(path), entry ? nameOf(entry) : titleOf(node.name), this.currentpath === path);
             }
 
+            const holds = this.holds(node, prefix);
             return html`
-                <pap-treeitem aria-expanded="${this.isopen(node, prefix) ? "true" : "false"}">
-                    ${node.name}
-                    ${this.renderTree(node.children, prefix)}
+                <pap-treeitem class="${holds ? "holds" : ""}" title="${titleOf(node.name)}" aria-expanded="${holds ? "true" : "false"}">
+                    <pap-icon aria-hidden="true" name="${prefix ? "file" : iconOf(node.name)}"></pap-icon>
+                    <span>${titleOf(node.name)}</span>
+                    ${this.renderItems(node.children, prefix)}
                 </pap-treeitem>
             `;
         });
+    }
+    private renderSection(title: string, items: any) {
+        return html`
+            <section part="section">
+                <h2 aria-hidden="true">${title}</h2>
+                <pap-treeview aria-label="${title}">${items}</pap-treeview>
+            </section>
+        `;
+    }
+    private renderResults(packages: ShowcaseEntry[]) {
+        const found = packages.filter(({ name, description }) => name.includes(this.query) || description.toLowerCase().includes(this.query));
+        // a match in the name is what was meant
+        found.sort((a, b) => Number(b.name.includes(this.query)) - Number(a.name.includes(this.query)));
+        if (found.length === 0) return html`<p part="empty">${this.t("sidebar.empty")}</p>`;
+        return this.renderSection(this.t("sidebar.results"), found.map(entry => this.renderLeaf(href(entry.url), nameOf(entry), entry === this.route.entry)));
+    }
+    private renderSidebar(data: ShowcaseManifest) {
+        const featured = data.tree.filter(node => data.featured?.includes(node.name));
+        const others = data.tree.filter(node => !featured.includes(node));
+        const { group, page } = this.route;
+
+        return html`
+            <div part="navigation" @click="${this.handlerail}">
+                ${data.logo ? html`<a part="rail-logo" href="#/" tabindex="-1" aria-hidden="true"><img alt="" src="${new URL(data.logo, this.base).href}"></a>` : ""}
+                <pap-input part="search" type="search" aria-label="${this.t("sidebar.search")}" placeholder="${this.t("sidebar.search")}" @input="${this.handlesearch}">
+                    <pap-icon slot="prefix" aria-hidden="true" name="search"></pap-icon>
+                </pap-input>
+                ${this.query ? this.renderResults(data.packages) : html`
+                    <ul part="quick">
+                        ${this.renderLink("#/", this.t("sidebar.home"), "home", group === "" && page === "showcase")}
+                        ${data.readme ? this.renderLink(href(DOCS), this.t("sidebar.docs"), "book", group === "" && page === DOCS) : ""}
+                        ${data.languages?.length ? this.renderLink(href(TRANSLATIONS), this.t("sidebar.translations"), "globe", page === TRANSLATIONS) : ""}
+                        ${data.repository ? this.renderLink(data.repository, this.t("footer.repository"), "code") : ""}
+                    </ul>
+                    ${featured.map(node => this.renderSection(titleOf(node.name), this.renderItems(node.children)))}
+                    ${others.length > 0 ? this.renderSection(this.t("sidebar.packages"), this.renderItems(others)) : ""}
+                    ${data.docs?.length ? this.renderSection(this.t("sidebar.guides"), this.renderItems(data.docs, DOCS + "/")) : ""}
+                `}
+            </div>
+        `;
     }
 
     // main
     private renderHeading(entry: ShowcaseEntry) {
         return html`
             <header part="heading">
-                <h1>${entry.name.replace(/^@[^/]+\//, "")}</h1>
+                <h1>${nameOf(entry)}</h1>
                 <p>${entry.description}</p>
                 <p part="package-meta">
                     <code>${entry.name}</code>
@@ -275,13 +353,9 @@ export class Showcase extends CustomElement {
     private renderPage(entry: ShowcaseEntry, page?: string) {
         const label = `${entry.name} ${page}`;
 
-        if (page === "docs") return html`
-            <section part="package" aria-label="${label}">
-                ${entry.readme
-                    ? html`<pap-markdown part="readme" src="${new URL(`packages/${entry.path}/README.md`, this.base).href}"></pap-markdown>`
-                    : this.renderHeading(entry)}
-            </section>
-        `;
+        if (page === "docs") return entry.readme
+            ? html`<pap-markdown part="readme" src="${new URL(`packages/${entry.path}/README.md`, this.base).href}"></pap-markdown>`
+            : this.renderHeading(entry);
         if (page === "interactive") return html`
             <section part="package" aria-label="${label}">
                 ${this.renderHeading(entry)}
@@ -296,9 +370,7 @@ export class Showcase extends CustomElement {
         `;
         if (page === "showcase") return html`
             <section part="package" aria-label="${label}">
-                ${this.renderHeading(entry)}
-                ${this.renderDemos(entry)}
-                ${entry.variations ? html`<pap-showcase-variations data-page base="${this.base}"></pap-showcase-variations>` : ""}
+                <pap-showcase-landing data-page base="${this.base}">${this.renderDemos(entry)}</pap-showcase-landing>
             </section>
         `;
         return null;
@@ -310,13 +382,26 @@ export class Showcase extends CustomElement {
         if (unknown) return html`<p part="not-found">${this.t("notfound")} <code>${unknown}</code></p>`;
         if (doc) return html`<pap-markdown part="readme doc" src="${new URL(`${DOCS}/${doc}`, this.base).href}"></pap-markdown>`;
         if (entry) return this.renderPage(entry, page);
+        if (page === TRANSLATIONS) return html`
+            <section part="package" aria-label="${this.t("sidebar.translations")}">
+                <header part="heading">
+                    <h1>${this.t("sidebar.translations")}</h1>
+                    <p>${this.t("translate")}</p>
+                </header>
+                <pap-showcase-translations data-page all="true" base="${this.base}"></pap-showcase-translations>
+            </section>
+        `;
         if (page === "docs") return html`<pap-markdown part="readme" src="${new URL("README.md", this.base).href}"></pap-markdown>`;
 
         return html`
             <section part="package" aria-label="${group || this.data.name}">
-                <header part="heading">
-                    <h1>${group ? group.split("/").at(-1) : this.data.name}</h1>
-                    ${!group && this.data.description ? html`<p>${this.data.description}</p>` : ""}
+                <header part="${group ? "heading" : "heading welcome"}">
+                    ${!group && this.data.logo ? html`<img alt="" src="${new URL(this.data.logo, this.base).href}">` : ""}
+                    <div>
+                        <h1>${group ? titleOf(group.split("/").at(-1)!) : this.data.name}</h1>
+                        ${!group && this.data.description ? html`<p>${this.data.description}</p>` : ""}
+                        ${group ? "" : html`<p part="count"><strong>${this.data.packages.length}</strong> ${this.t("sidebar.packages").toLowerCase()}</p>`}
+                    </div>
                 </header>
                 <pap-showcase-overview data-page></pap-showcase-overview>
             </section>
@@ -329,7 +414,6 @@ export class Showcase extends CustomElement {
             <iframe
                 part="frame"
                 title="${entry.name} ${this.view}"
-                src="${new URL(`packages/${entry.path}/view/${this.view}/`, this.base).href}"
                 allow="autoplay; fullscreen; gamepad"
                 @load="${this.syncFrame}"
             ></iframe>
@@ -354,6 +438,7 @@ export class Showcase extends CustomElement {
         }
         if (group || !this.data) return [tab(href(group ?? ""), "showcase", true)];
         const overview = tab("#/", "showcase", page === "showcase");
+        if (page === TRANSLATIONS) return [overview, tab(href(TRANSLATIONS), this.t("sidebar.translations").toLowerCase(), true)];
         return this.data.readme || doc ? [overview, tab(href(DOCS), DOCS, page === DOCS || !!doc)] : [overview];
     }
     private label(page: string) {
@@ -390,16 +475,11 @@ export class Showcase extends CustomElement {
 
         return html`
             <pap-sidebar part="sidebar" open="${this.startopen ? "true" : ""}">
-                <a slot="header" part="home" href="#/"><strong>${this.data?.name ?? ""}</strong></a>
-                <pap-treeview part="packages" aria-label="${this.t("sidebar.packages")}">
-                    ${this.renderTree(this.data?.tree ?? [])}
-                </pap-treeview>
-                ${this.data?.docs?.length ? html`
-                    <h2 part="section-title" id="docs-title">${this.t("sidebar.docs")}</h2>
-                    <pap-treeview part="docs" aria-labelledby="docs-title">
-                        ${this.renderTree(this.data.docs, DOCS + "/")}
-                    </pap-treeview>
-                ` : ""}
+                <a slot="header" part="home" href="#/">
+                    ${this.data?.logo ? html`<img alt="" src="${new URL(this.data.logo, this.base).href}">` : ""}
+                    <strong>${this.data?.name ?? ""}</strong>
+                </a>
+                ${this.data ? this.renderSidebar(this.data) : ""}
             </pap-sidebar>
             <div part="header">
                 <div part="pill" class="${this.pillopen ? "open" : ""}" @keydown="${this.handlepillkeydown}">

@@ -1,0 +1,5 @@
+{ "name": "@papit/switch", "elements": [{
+    "tagName": "pap-switch", "className": "Switch",
+    "properties": [{ "name": "checked", "type": "boolean", "attribute": "checked", "default": "false" }],
+    "events": [], "states": [], "html": { "slots": [], "parts": [] }, "css": { "variables": [] }, "extends": null
+}] }
