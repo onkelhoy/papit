@@ -59,7 +59,21 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
+            // headless has no GPU, these give it a software one. Linux needs the Vulkan ones to draw on a canvas
+            use: {
+                ...devices['Desktop Chrome'],
+                launchOptions: {
+                    args: [
+                        '--enable-unsafe-webgpu',
+                        '--use-webgpu-adapter=swiftshader',
+                        '--use-angle=swiftshader',
+                        '--enable-unsafe-swiftshader',
+                        '--enable-features=Vulkan',
+                        '--use-vulkan=swiftshader',
+                        '--disable-vulkan-surface',
+                    ],
+                },
+            },
         },
         {
             name: 'firefox',

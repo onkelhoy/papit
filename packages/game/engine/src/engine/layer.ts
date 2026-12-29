@@ -6,7 +6,7 @@ import type { GameEngine } from "./game-engine";
  * One canvas of the scene. Sizes itself on creation and follows its element after that:
  * the observer records the new size, and `resize()` applies it.
  */
-export abstract class Layer<Context extends RenderingContext = RenderingContext> {
+export abstract class Layer<Context extends RenderingContext | GPUCanvasContext = RenderingContext | GPUCanvasContext> {
     readonly name: string;
     readonly setting: Setting;
     readonly element: HTMLCanvasElement;
@@ -31,7 +31,7 @@ export abstract class Layer<Context extends RenderingContext = RenderingContext>
         if (!element) throw new Error(`[error engine] could not find element: [${setting.query}]`);
         this.element = element;
 
-        const context = element.getContext(setting.type, setting.contextSetting);
+        const context = element.getContext(setting.type, setting.type === "webgpu" ? undefined : setting.contextSetting);
         if (!context) throw new Error("[error engine] could not initialize context type make sure your browser support it: " + setting.type);
         this.context = context as Context;
 
@@ -87,8 +87,16 @@ export abstract class Layer<Context extends RenderingContext = RenderingContext>
         }
     }
 
+    /** Whether objects can draw now, a WebGPU layer can't before it has its device. */
+    get drawable() {
+        return true;
+    }
+
     /** Resets what `place` changed, so a loop callback draws on a plain canvas. */
     finish() { }
+
+    /** Ends the frame, after the loop callbacks. */
+    submit() { }
 
     protected abstract prepare(): void;
 

@@ -11,7 +11,7 @@
     "fabrik",
     "game"
   ],
-  "version": "0.0.2",
+  "version": "0.0.3",
   "scripts": {
     "build": "npx @papit/build -- --error --ancestors",
     "watch": "tsc -w",
@@ -57,12 +57,12 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@papit/matrix": "0.0.3",
+    "@papit/matrix": "0.0.4",
     "@papit/quaternion": "0.0.2",
     "@papit/vector": "0.1.0"
   },
   "devDependencies": {
-    "@papit/game-engine": "0.2.1",
+    "@papit/game-engine": "0.3.0",
     "@papit/theme": "*",
     "@types/node": "22.10.2",
     "typescript": "5.9.3"
@@ -83,5 +83,5 @@
       }
     }
   },
-  "remoteVersion": "0.0.1"
+  "remoteVersion": "0.0.2"
 }

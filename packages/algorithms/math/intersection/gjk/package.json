@@ -60,7 +60,7 @@
     "@papit/vector": "0.1.0"
   },
   "devDependencies": {
-    "@papit/game-engine": "0.2.1",
+    "@papit/game-engine": "0.3.0",
     "@papit/theme": "*",
     "@types/node": "22.10.2",
     "typescript": "5.9.3"
@@ -80,5 +80,6 @@
         "htmlprefix": "pap"
       }
     }
-  }
+  },
+  "remoteVersion": "0.0.1"
 }

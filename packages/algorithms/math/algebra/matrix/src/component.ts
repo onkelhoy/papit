@@ -1,6 +1,6 @@
 import { Vector, Vector3, VectorValue } from "@papit/vector";
 import { isMatrixObject, isNestedArray, toMatrix } from "./helper";
-import type { Value, MatrixObject } from "./types";
+import type { ClipDepth, Value, MatrixObject } from "./types";
 
 /** Column-major float64 matrix. Use `toFloat32` where WebGL needs float32. */
 export class Matrix extends Float64Array {
@@ -131,14 +131,15 @@ export class Matrix extends Float64Array {
     return this;
   }
   public transpose() {
-    const out = new Float64Array(this.length);
+    const { rows, cols } = this;
+    const source = this.slice();
 
-    for (let r = 0; r < this.rows; r++)
-      for (let c = 0; c < this.cols; c++)
-        out[c * this.rows + r] = this[r + c * this.rows];
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        this[r * cols + c] = source[c * rows + r];
 
-    this.set(out);
-    [this.rows, this.cols] = [this.cols, this.rows];
+    this.rows = cols;
+    this.cols = rows;
     return this;
   }
   public get clone(): this {
@@ -580,16 +581,90 @@ export class Matrix4 extends MatrixN {
     ]);
   }
 
+  /** `this * value`. With another `Matrix4` nothing is allocated. */
+  public override multiply(value: Value): this {
+    if (!(value instanceof Matrix4) || value.cols !== 4 || this.cols !== 4) return super.multiply(value);
+
+    // read all of `value` first, it can be this matrix
+    const b00 = value[0], b10 = value[1], b20 = value[2], b30 = value[3];
+    const b01 = value[4], b11 = value[5], b21 = value[6], b31 = value[7];
+    const b02 = value[8], b12 = value[9], b22 = value[10], b32 = value[11];
+    const b03 = value[12], b13 = value[13], b23 = value[14], b33 = value[15];
+
+    for (let row = 0; row < 4; row++)
+    {
+      const x = this[row], y = this[row + 4], z = this[row + 8], w = this[row + 12];
+      this[row] = x * b00 + y * b10 + z * b20 + w * b30;
+      this[row + 4] = x * b01 + y * b11 + z * b21 + w * b31;
+      this[row + 8] = x * b02 + y * b12 + z * b22 + w * b32;
+      this[row + 12] = x * b03 + y * b13 + z * b23 + w * b33;
+    }
+    return this;
+  }
+
+  override translate(values: number[] | Float32Array | Float64Array): this;
+  override translate(...values: number[]): this;
+  public override translate(v: number | number[] | Float32Array | Float64Array, y?: number, z?: number, ...rest: number[]): this {
+    if (typeof v !== "number")
+    {
+      if (v.length !== 3) throw new Error("Translation vector must match dimension - 1");
+      return this.translate3(v[0], v[1], v[2]);
+    }
+    if (y === undefined || z === undefined || rest.length > 0) throw new Error("Translation vector must match dimension - 1");
+    return this.translate3(v, y, z);
+  }
+
+  override scale(values: number[] | Float32Array | Float64Array): this;
+  override scale(...values: number[]): this;
+  public override scale(v: number | number[] | Float32Array | Float64Array, ...rest: number[]): this {
+    // fewer than 3 values repeat, one value scales evenly
+    const values = typeof v === "number" ? [v, ...rest] : v;
+    const { length } = values;
+    return this.scale3(values[0], values[1 % length], values[2 % length]);
+  }
+
+  private translate3(x: number, y: number, z: number): this {
+    for (let row = 0; row < 4; row++)
+    {
+      this[row + 12] += this[row] * x + this[row + 4] * y + this[row + 8] * z;
+    }
+    return this;
+  }
+
+  private scale3(x: number, y: number, z: number): this {
+    for (let row = 0; row < 4; row++)
+    {
+      this[row] *= x;
+      this[row + 4] *= y;
+      this[row + 8] *= z;
+    }
+    return this;
+  }
+
+  /** Turns the columns `a` and `b` (as start indices) into each other. */
+  private rotateColumns(a: number, b: number, angle: number, handedness: 'right' | 'left'): this {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle) * (handedness === "right" ? 1 : -1);
+
+    for (let row = 0; row < 4; row++)
+    {
+      const p = this[a + row], q = this[b + row];
+      this[a + row] = p * c + q * s;
+      this[b + row] = q * c - p * s;
+    }
+    return this;
+  }
+
   public rotateX(angle: number, handedness: 'right' | 'left' = 'right') {
-    return this.multiply(Matrix4.rotationX(angle, handedness));
+    return this.rotateColumns(4, 8, angle, handedness);
   }
 
   public rotateY(angle: number, handedness: 'right' | 'left' = 'right') {
-    return this.multiply(Matrix4.rotationY(angle, handedness));
+    return this.rotateColumns(8, 0, angle, handedness);
   }
 
   public rotateZ(angle: number, handedness: 'right' | 'left' = 'right') {
-    return this.multiply(Matrix4.rotationZ(angle, handedness));
+    return this.rotateColumns(0, 4, angle, handedness);
   }
 
   /**
@@ -601,6 +676,7 @@ export class Matrix4 extends MatrixN {
    * @param {number} top    - Top plane of the frustum.
    * @param {number} near   - Distance to the near clipping plane (must be > 0).
    * @param {number} far    - Distance to the far clipping plane (must be > near).
+   * @param {ClipDepth} depth - `"webgpu"` maps near..far to 0..1, `"webgl"` (default) to -1..1.
    * @returns {Matrix} A 4×4 projection matrix mapping the specified frustum
    *                   into clip space.
    *
@@ -609,19 +685,22 @@ export class Matrix4 extends MatrixN {
    * `perspective(fov, aspect, near, far)` is just a convenience wrapper that
    * computes `left, right, top, bottom` and then calls `frustum(...)`.
    */
-  public frustum(left: number, right: number, bottom: number, top: number, near: number, far: number, handedness: 'right' | 'left' = 'right'): this {
+  public frustum(left: number, right: number, bottom: number, top: number, near: number, far: number, handedness: 'right' | 'left' = 'right', depth: ClipDepth = 'webgl'): this {
     const rl = 1 / (right - left);
     const tb = 1 / (top - bottom);
     const fn = 1 / (far - near);
 
     const hand = handedness === "right" ? 1 : -1;
+    const webgpu = depth === "webgpu";
 
-    this.set([
-      2 * near * rl, 0, 0, 0, // column 1
-      0, 2 * near * tb, 0, 0, // column 2
-      (right + left) * rl, (top + bottom) * tb, -(far + near) * fn * hand, -1 * hand, // column 3
-      0, 0, -2 * far * near * fn, 0, // column 4
-    ]);
+    this.fill(0);
+    this[0] = 2 * near * rl;
+    this[5] = 2 * near * tb;
+    this[8] = (right + left) * rl;
+    this[9] = (top + bottom) * tb;
+    this[10] = -(webgpu ? far : far + near) * fn * hand;
+    this[11] = -hand;
+    this[14] = -(webgpu ? 1 : 2) * far * near * fn;
 
     return this;
   }
@@ -635,6 +714,7 @@ export class Matrix4 extends MatrixN {
    * @param {number} aspect - Aspect ratio of the viewport (width / height).
    * @param {number} near - Distance to the near clipping plane (must be > 0).
    * @param {number} far - Distance to the far clipping plane (must be > near).
+   * @param {ClipDepth} depth - `"webgpu"` maps near..far to 0..1, `"webgl"` (default) to -1..1.
    * @returns {this} Returns this matrix for chaining.
    *
    * @example
@@ -643,7 +723,7 @@ export class Matrix4 extends MatrixN {
    * m.perspective(Math.PI / 3, canvas.width / canvas.height, 0.1, 100);
    * ```
    */
-  public perspective(fovY: number, aspect: number, near: number, far: number): this {
+  public perspective(fovY: number, aspect: number, near: number, far: number, depth: ClipDepth = 'webgl'): this {
     // 1. Compute the top/bottom/left/right of the near plane
     const t = near * Math.tan(fovY / 2);
     const b = -t;
@@ -652,7 +732,7 @@ export class Matrix4 extends MatrixN {
     const l = -r;
 
     // 2. Use your frustum() function
-    return this.frustum(l, r, b, t, near, far);
+    return this.frustum(l, r, b, t, near, far, 'right', depth);
   }
 
   /**
@@ -667,6 +747,7 @@ export class Matrix4 extends MatrixN {
    * @param top    The maximum y-coordinate of the view box (top side of the box)
    * @param near   The minimum z-coordinate of the view box (nearest plane to camera)
    * @param far    The maximum z-coordinate of the view box (farthest plane from camera)
+   * @param depth  `"webgpu"` maps near..far to 0..1, `"webgl"` (default) to -1..1
    * @returns      A new Matrix4 that is this matrix multiplied by the orthographic projection
    *
    * Example:
@@ -675,22 +756,19 @@ export class Matrix4 extends MatrixN {
    * m.orthographic(-1, 1, -1, 1, 0, 10);
    * ```
    */
-  public orthographic(left: number, right: number, bottom: number, top: number, near: number, far: number) {
+  public orthographic(left: number, right: number, bottom: number, top: number, near: number, far: number, depth: ClipDepth = 'webgl') {
     const lr = 1 / (right - left);
     const bt = 1 / (top - bottom);
-    const nf = 1 / (far - near); // note: negative for standard WebGL depth
+    const nf = 1 / (far - near);
+    const webgpu = depth === "webgpu";
 
-    const mat = new Matrix4();
-
-    mat[0] = 2 * lr;                  // m00
-    mat[5] = 2 * bt;                  // m11
-    mat[10] = -2 * nf;                // m22
-
-    mat[12] = -(right + left) * lr;   // m03
-    mat[13] = -(top + bottom) * bt;   // m13
-    mat[14] = -(far + near) * nf;     // m23
-
-    return this.multiply(mat);
+    // the projection only scales and moves, so this is `this * translation * scale`
+    this.translate3(
+      -(right + left) * lr,
+      -(top + bottom) * bt,
+      -(webgpu ? near : far + near) * nf,
+    );
+    return this.scale3(2 * lr, 2 * bt, -(webgpu ? 1 : 2) * nf);
   }
 
   public lookAt(eye: VectorValue, target: VectorValue, up: VectorValue, handedness: 'right' | 'left' = 'right'): this {
@@ -797,29 +875,29 @@ export class Matrix4 extends MatrixN {
 
     return new this(mat as any).rotateZ(angle) as InstanceType<T>;
   }
-  static frustum<T extends typeof Matrix4>(this: T, mat: T | Value, left: number, right: number, bottom: number, top: number, near: number, far: number): InstanceType<T> {
+  static frustum<T extends typeof Matrix4>(this: T, mat: T | Value, left: number, right: number, bottom: number, top: number, near: number, far: number, handedness: 'right' | 'left' = 'right', depth: ClipDepth = 'webgl'): InstanceType<T> {
     if (mat instanceof Matrix4)
     {
-      return mat.clone.frustum(left, right, bottom, top, near, far) as InstanceType<T>;
+      return mat.clone.frustum(left, right, bottom, top, near, far, handedness, depth) as InstanceType<T>;
     }
 
-    return new this(mat as any).frustum(left, right, bottom, top, near, far) as InstanceType<T>;
+    return new this(mat as any).frustum(left, right, bottom, top, near, far, handedness, depth) as InstanceType<T>;
   }
-  static perspective<T extends typeof Matrix4>(this: T, mat: T | Value, fovY: number, aspect: number, near: number, far: number): InstanceType<T> {
+  static perspective<T extends typeof Matrix4>(this: T, mat: T | Value, fovY: number, aspect: number, near: number, far: number, depth: ClipDepth = 'webgl'): InstanceType<T> {
     if (mat instanceof Matrix4)
     {
-      return mat.clone.perspective(fovY, aspect, near, far) as InstanceType<T>;
+      return mat.clone.perspective(fovY, aspect, near, far, depth) as InstanceType<T>;
     }
 
-    return new this(mat as any).perspective(fovY, aspect, near, far) as InstanceType<T>;
+    return new this(mat as any).perspective(fovY, aspect, near, far, depth) as InstanceType<T>;
   }
-  static orthographic<T extends typeof Matrix4>(this: T, mat: T | Value, left: number, right: number, bottom: number, top: number, near: number, far: number): InstanceType<T> {
+  static orthographic<T extends typeof Matrix4>(this: T, mat: T | Value, left: number, right: number, bottom: number, top: number, near: number, far: number, depth: ClipDepth = 'webgl'): InstanceType<T> {
     if (mat instanceof Matrix4)
     {
-      return mat.clone.orthographic(left, right, bottom, top, near, far) as InstanceType<T>;
+      return mat.clone.orthographic(left, right, bottom, top, near, far, depth) as InstanceType<T>;
     }
 
-    return new this(mat as any).orthographic(left, right, bottom, top, near, far) as InstanceType<T>;
+    return new this(mat as any).orthographic(left, right, bottom, top, near, far, depth) as InstanceType<T>;
   }
   static lookAt<T extends typeof Matrix4>(this: T, mat: T | Value, eye: VectorValue, target: VectorValue, up: VectorValue, handedness: 'right' | 'left' = 'right'): InstanceType<T> {
     if (mat instanceof Matrix4)

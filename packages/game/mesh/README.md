@@ -1,6 +1,6 @@
 # @papit/game-mesh
 
-Mesh data for games: a typed-array mesh, a builder for primitive shapes, WebGL upload and a glTF loader.
+Mesh data for games: a typed-array mesh, a builder for primitive shapes, WebGL and WebGPU upload and a glTF loader.
 
 ![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
@@ -83,6 +83,21 @@ type Mesh = {
 ## upload
 
 `upload(gl, mesh)` returns `{ vao, count, indexType, draw(), destroy() }`. Locations: `ATTRIBUTES = { position: 0, normal: 1, color: 2, uv: 3, joints: 4, weights: 5 }`.
+
+## uploadGPU
+
+`uploadGPU(device, mesh)` does the same for WebGPU, with the same locations. Give `MESH_LAYOUT` (or `SKINNED_MESH_LAYOUT`) to the pipeline, it fits every mesh: missing colours are white and missing uvs 0.
+
+```ts
+const gpu = uploadGPU(device, tree);
+const pipeline = await createPipeline(device, { shader, buffers: MESH_LAYOUT }); // from @papit/webgpu
+
+gpu.draw(pass);
+gpu.draw(pass, 1000);               // instanced
+gpu.drawIndirect(pass, indirect);   // createIndirect(device, gpu.indirectArguments(0)), filled in by compute
+```
+
+`views/culling` draws 100 000 spheres this way, with a compute shader picking the visible ones.
 
 ## glTF
 

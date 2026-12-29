@@ -1,6 +1,5 @@
 import type { GameEngine } from "../../engine/game-engine";
-import type { Layer2D } from "../../engine/layer-2d";
-import type { Layer3D } from "../../engine/layer-3d";
+import type { AnyLayer } from "../../types";
 import { Transform } from "../transform";
 import { Emitter } from "./emitter";
 
@@ -56,7 +55,7 @@ export class GameObject extends Emitter {
     /** Runs every frame after every `update`, so a camera can follow what moved. */
     lateUpdate(dt: number) { }
     /** Draws the object. The context of a 2D layer is already placed at this object. */
-    render(layer: Layer2D | Layer3D) { }
+    render(layer: AnyLayer) { }
     /** Runs when the object leaves the world. */
     destroy() { }
 
@@ -122,8 +121,11 @@ export class GameObject extends Emitter {
         if (this.engine && this.render !== GameObject.prototype.render)
         {
             const layer = this.engine.layer(this.layerName()) ?? this.engine.defaultLayer;
-            layer.place(this.worldMatrix, this.engine.frame);
-            this.render(layer);
+            if (layer.drawable)
+            {
+                layer.place(this.worldMatrix, this.engine.frame);
+                this.render(layer);
+            }
         }
 
         for (const child of this.children) child.draw();

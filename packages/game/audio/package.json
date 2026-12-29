@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@papit/button": "*",
-    "@papit/game-engine": "*",
+    "@papit/game-engine": "0.3.0",
     "@papit/joystick": "*",
     "@papit/switch": "*",
     "@papit/theme": "*",
@@ -81,5 +81,6 @@
         "htmlprefix": "pap"
       }
     }
-  }
+  },
+  "remoteVersion": "0.0.1"
 }

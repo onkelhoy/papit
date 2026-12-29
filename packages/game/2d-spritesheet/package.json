@@ -63,7 +63,7 @@
     "@papit/theme": "*",
     "@papit/translator": "*",
     "@papit/codeblock": "*",
-    "@papit/game-engine": "0.2.1"
+    "@papit/game-engine": "0.3.0"
   },
   "browserslist": [
     "defaults",
@@ -81,5 +81,5 @@
       }
     }
   },
-  "remoteVersion": "0.0.1"
+  "remoteVersion": "0.0.2"
 }

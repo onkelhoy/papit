@@ -1,0 +1,25 @@
+@import "@papit/theme";
+
+body {
+    background-color: var(--background, light-dark(oklch(96% 0 0), oklch(17% 0 0)));
+    color: var(--text, light-dark(#080808, #f0f0f0));
+    margin: 0;
+    height: 100vh;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+form {
+    position: fixed;
+    inset: 1rem auto auto 1rem;
+    display: grid;
+    gap: .5rem;
+    padding: .75rem 1rem;
+    border-radius: .5rem;
+    background: var(--background, light-dark(#fff, #222));
+    font: 14px/1.4 monospace;
+}
