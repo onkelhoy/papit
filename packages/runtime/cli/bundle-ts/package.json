@@ -10,7 +10,7 @@
         "d.ts",
         "build"
     ],
-    "version": "0.0.3",
+    "version": "0.0.4",
     "scripts": {
         "prebuild": "node bin/prebuild.mjs",
         "build": "npx @papit/build --error",

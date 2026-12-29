@@ -90,7 +90,7 @@ type Mesh = {
 
 ```ts
 const gpu = uploadGPU(device, tree);
-const pipeline = await createPipeline(device, { shader, buffers: MESH_LAYOUT }); // from @papit/webgpu
+const pipeline = await createPipeline(device, { shader, buffers: MESH_LAYOUT }); // from @papit/game-engine
 
 gpu.draw(pass);
 gpu.draw(pass, 1000);               // instanced

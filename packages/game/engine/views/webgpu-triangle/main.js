@@ -1,4 +1,4 @@
-import { Surface, createPipeline, requestDevice, supported } from '@papit/webgpu';
+import { Surface, createPipeline, requestDevice, supported } from '@papit/game-engine';
 
 if (await supported()) draw();
 else document.querySelector("p").hidden = false;

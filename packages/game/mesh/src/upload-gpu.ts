@@ -1,7 +1,5 @@
 /// <reference types="@webgpu/types" preserve="true" />
 
-import { createBuffer } from "@papit/webgpu";
-
 import type { Mesh } from "./types";
 import { ATTRIBUTES } from "./upload";
 
@@ -83,6 +81,14 @@ export function uploadGPU(device: GPUDevice, mesh: Mesh): MeshBuffers {
             indices?.destroy();
         },
     };
+}
+
+function createBuffer(device: GPUDevice, data: Float32Array | Uint16Array | Uint32Array, usage: GPUBufferUsageFlags, label: string): GPUBuffer {
+    const size = Math.max(Math.ceil(data.byteLength / 4) * 4, 4); // a mapped buffer is a multiple of 4 bytes
+    const buffer = device.createBuffer({ label, size, usage: usage | GPUBufferUsage.COPY_DST, mappedAtCreation: true });
+    new Uint8Array(buffer.getMappedRange()).set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+    buffer.unmap();
+    return buffer;
 }
 
 function vertexBuffer(shaderLocation: number, format: GPUVertexFormat, arrayStride: number): GPUVertexBufferLayout {

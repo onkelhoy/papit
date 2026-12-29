@@ -1,5 +1,5 @@
 import type { Layer2D } from "./engine/layer-2d";
-import type { SurfaceOptions } from "@papit/webgpu";
+import type { SurfaceOptions } from "./webgpu";
 import type { Layer3D } from "./engine/layer-3d";
 import type { LayerGPU } from "./engine/layer-gpu";
 
@@ -42,7 +42,7 @@ export type WebGPUSetting = BaseSetting & {
 
 export type Setting = StandardSetting | WebGLSetting | WebGL2Setting | WebGPUSetting; // |BitmapSetting;
 
-// web GL types 
+/** GLSL or WGSL code, or where to fetch it. */
 export type ShaderSource = string | {
     url: string;
 }

@@ -31,7 +31,7 @@ Read `.claude/CATALOG.md` before building or changing anything: it lists every p
 ## Repo map
 ```
 packages/algorithms/   data-structure, deep-merge, math/algebra/{matrix,vector}
-packages/game/         engine, webgpu, confetti
+packages/game/         engine, confetti
 packages/network/      webrtc, signal-server, peer-message, meta-json
 packages/runtime/      cli/{arguments,build,bundle-js,bundle-ts,create,information,server,terminal,version},
                        html, lexer, svg-spritesheet
@@ -64,7 +64,7 @@ Keep them simple and add depth later. UI gets a smoke test (role, main interacti
 Match the file you're in: 4-space indent, Allman braces for control flow, K&R for functions and methods, `// section` comments sparingly. Private handlers are `handle<event>`, bound with `@bind`.
 
 ## Git
-Stay on the current branch. Never create or switch branches on your own, the owner says which branch and when. Branches are named `{TYPE}/{ISSUE}-short-name`, never work on `main`. Commit as soon as a piece of work is done. Commit format is in `CONTRIBUTING.md`. Issues have a short lowercase title that works as a branch name, one package per issue. Landing work follows `papit-merge-workflow`: squash, `closes: #N`, merge commit.
+Work in this one checkout, never use git worktrees. Never edit a `version` by hand: run `npm version patch` in the package, `papit-version` bumps its dependents, and the publish job releases them. Stay on the current branch. Never create or switch branches on your own, the owner says which branch and when. Branches are named `{TYPE}/{ISSUE}-short-name`, never work on `main`. Commit as soon as a piece of work is done. Commit format is in `CONTRIBUTING.md`. Issues have a short lowercase title that works as a branch name, one package per issue. Landing work follows `papit-merge-workflow`: squash, `closes: #N`, merge commit.
 
 ## Definition of done
 1. **code**, zero runtime deps outside `@papit/*`

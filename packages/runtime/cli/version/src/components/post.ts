@@ -45,7 +45,7 @@ export async function post(packageJSON: LocalPackage | RootPackage) {
                     dirty = true;
                 }
             }
-            if (dirty) fs.writeFileSync(path.join(node.location, "package.json"), JSON.stringify(node.packageJSON, null, 2));
+            if (dirty) node.savePackageJSON();
         }
     }
 
@@ -105,7 +105,7 @@ function runner(node: PackageNode, updateDependencies: Map<string, string>) {
         let isSuccess = true;
         try 
         {
-            fs.writeFileSync(path.join(node.location, "package.json"), JSON.stringify(node.packageJSON, null, 2), { encoding: "utf-8" });
+            node.savePackageJSON();
         }
         catch (e)
         {

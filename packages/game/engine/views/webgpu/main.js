@@ -1,5 +1,4 @@
-import { Camera, GameEngine, GameObject, orbit } from '@papit/game-engine';
-import { createPipeline, supported } from '@papit/webgpu';
+import { Camera, GameEngine, GameObject, orbit, createPipeline, supported } from '@papit/game-engine';
 
 const shader = /* wgsl */ `
 struct Draw { viewProjection: mat4x4f, model: mat4x4f }

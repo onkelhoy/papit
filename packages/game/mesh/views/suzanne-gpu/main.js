@@ -1,6 +1,5 @@
-import { Camera, GameEngine, GameObject, orbit } from '@papit/game-engine';
+import { Camera, GameEngine, GameObject, orbit, createPipeline, supported } from '@papit/game-engine';
 import { MESH_LAYOUT, loadGLTF, uploadGPU } from '@papit/game-mesh';
-import { createPipeline, supported } from '@papit/webgpu';
 
 // The same model as the suzanne demo on a WebGPU layer, drag to orbit, wheel to zoom
 const shader = /* wgsl */ `
