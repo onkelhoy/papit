@@ -57,7 +57,7 @@
     "@papit/vector": "0.1.0"
   },
   "devDependencies": {
-    "@papit/matrix": "0.0.3",
+    "@papit/matrix": "0.0.4",
     "@types/node": "22.10.2",
     "typescript": "5.9.3"
   },
@@ -77,5 +77,5 @@
       }
     }
   },
-  "remoteVersion": "0.0.1"
+  "remoteVersion": "0.0.2"
 }

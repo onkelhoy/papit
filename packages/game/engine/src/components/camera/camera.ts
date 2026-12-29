@@ -72,21 +72,22 @@ export class Camera extends GameObject {
         return this.view;
     }
 
-    /** For a 3D layer, in clip space. Orthographic shows 2 units high at zoom 1. */
+    /** For a 3D layer, in the clip space of WebGL or WebGPU, whichever the layer uses. Orthographic shows 2 units high at zoom 1. */
     get projectionMatrix() {
         const aspect = this.height ? this.width / this.height : 1;
+        const depth = this.surface?.setting.type === "webgpu" ? "webgpu" : "webgl";
 
         if (this.projection === "orthographic")
         {
             const top = 1 / this.zoom;
             const right = top * aspect;
             this.projected.identity();
-            this.projected.orthographic(-right, right, -top, top, this.near, this.far);
+            this.projected.orthographic(-right, right, -top, top, this.near, this.far, depth);
         }
         else
         {
             const fov = 2 * Math.atan(Math.tan(this.fov / 2) / this.zoom);
-            this.projected.perspective(fov, aspect, this.near, this.far);
+            this.projected.perspective(fov, aspect, this.near, this.far, depth);
         }
 
         return this.projected;

@@ -171,3 +171,68 @@ test.describe("@papit/game-mesh animation", () => {
         expect(r.quat[3]).toBeCloseTo(r.s, 4);
     });
 });
+
+test.describe("@papit/game-mesh uploadGPU", () => {
+    test('one pipeline fits meshes with and without colours and indices', async ({ page }) => {
+        test.skip(!await page.evaluate(() => (window as any).gpu.supported()), "no WebGPU adapter in this browser");
+
+        const result = await page.evaluate(async () => {
+            const { mesh, gpu } = window as any;
+            const device = await gpu.requestDevice();
+            const errors: string[] = [];
+            device.addEventListener("uncapturederror", (event: any) => errors.push(event.error.message));
+            const canvas = document.querySelector("canvas")!;
+            canvas.width = canvas.height = 8;
+            const surface = new gpu.Surface(device, canvas);
+            const pipeline = await gpu.createPipeline(device, {
+                buffers: mesh.MESH_LAYOUT,
+                cull: "none",
+                shader: `
+                    struct Vertex { @builtin(position) position: vec4f, @location(0) color: vec4f }
+                    @vertex fn vertex(@location(0) position: vec3f, @location(2) color: vec4f, @location(3) uv: vec2f) -> Vertex {
+                        return Vertex(vec4f(position.xy, .5, 1), color + vec4f(uv, 0, 0));
+                    }
+                    @fragment fn fragment(in: Vertex) -> @location(0) vec4f { return in.color; }`,
+            });
+            const positions = new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]);
+            const base = { positions, normals: new Float32Array(9) };
+            const red = new Float32Array([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1]);
+            const colors = [];
+            for (const part of [{}, { colors: red, indices: new Uint16Array([0, 1, 2]) }])
+            {
+                for (const indirect of [false, true])
+                {
+                    await new Promise(requestAnimationFrame); // WebKit copies a canvas once per frame
+                    const uploaded = mesh.uploadGPU(device, { ...base, ...part });
+                    surface.pass.setPipeline(pipeline);
+                    if (indirect) uploaded.drawIndirect(surface.pass, gpu.createIndirect(device, uploaded.indirectArguments()));
+                    else uploaded.draw(surface.pass);
+                    surface.submit();
+
+                    const copy = new OffscreenCanvas(8, 8).getContext("2d")!;
+                    copy.drawImage(canvas, 0, 0);
+                    colors.push([...copy.getImageData(4, 4, 1, 1).data]);
+                }
+            }
+            await device.queue.onSubmittedWorkDone();
+            return { colors, errors };
+        });
+        const white = [255, 255, 255, 255], red = [255, 0, 0, 255];
+        expect(result).toEqual({ colors: [white, white, red, red], errors: [] });
+    });
+
+    test('a skinned mesh adds joints and weights', async ({ page }) => {
+        test.skip(!await page.evaluate(() => (window as any).gpu.supported()), "no WebGPU adapter in this browser");
+
+        const counts = await page.evaluate(async () => {
+            const { mesh, gpu } = window as any;
+            const device = await gpu.requestDevice();
+            const skinned = mesh.uploadGPU(device, {
+                positions: new Float32Array(9), normals: new Float32Array(9),
+                joints: new Uint16Array(12), weights: new Float32Array(12),
+            });
+            return [skinned.vertices.length, mesh.SKINNED_MESH_LAYOUT.length];
+        });
+        expect(counts).toEqual([6, 6]);
+    });
+});

@@ -31,7 +31,7 @@ Read `.claude/CATALOG.md` before building or changing anything: it lists every p
 ## Repo map
 ```
 packages/algorithms/   data-structure, deep-merge, math/algebra/{matrix,vector}
-packages/game/         engine, confetti
+packages/game/         engine, webgpu, confetti
 packages/network/      webrtc, signal-server, peer-message, meta-json
 packages/runtime/      cli/{arguments,build,bundle-js,bundle-ts,create,information,server,terminal,version},
                        html, lexer, svg-spritesheet

@@ -1,6 +1,6 @@
 # @papit/game-engine
 
-A canvas game engine for 2D and 3D, with stacked layers, one game loop, game objects and cameras. Reach for it when you build a game or simulation on canvas or WebGL without a framework.
+A canvas game engine for 2D and 3D, with stacked layers, one game loop, game objects and cameras. Reach for it when you build a game or simulation on canvas, WebGL or WebGPU without a framework.
 
 ![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
@@ -70,6 +70,27 @@ const icon = engine.add(new Ball());
 icon.layer = "models";
 ```
 
+A WebGPU layer gets its device asynchronously, so make pipelines and buffers in `setup`. It draws once that is done:
+
+```typescript
+import { createPipeline } from "@papit/webgpu";
+
+const engine = new GameEngine({ name: "main", query: "canvas", type: "webgpu" });
+const layer = engine.layers.main;
+let pipeline: GPURenderPipeline;
+
+layer.setup(async ({ device }) => {
+  pipeline = await createPipeline(device, { shader: { url: "triangle.wgsl" } });
+});
+
+class Triangle extends GameObject {
+  render({ pass }) {
+    pass.setPipeline(pipeline);
+    pass.draw(3);
+  }
+}
+```
+
 A loop without objects works too:
 
 ```typescript
@@ -78,7 +99,7 @@ engine.loop((milliseconds, seconds) => {
 });
 ```
 
-The `views/` folder has a demo for each part: `layers`, `objects`, `camera`, `camera-3d` and `input`.
+The `views/` folder has a demo for each part: `layers`, `objects`, `camera`, `camera-3d`, `webgpu` and `input`.
 
 ## API
 
@@ -94,11 +115,11 @@ Owns the layers, the world and the only loop. With no arguments it uses the sele
 | ----------------- | ------------------------------------- | ---------- | ---------------------------------------------------------------- |
 | `query`           | `string`                              |            | CSS selector of the canvas                                       |
 | `name`            | `string`                              | `layer<n>` | Case-insensitive. `main` or `default` makes it the default layer |
-| `type`            | `"2d" \| "webgl" \| "webgl2"`         | `"2d"`     | Picks `Layer2D` or `Layer3D`                                     |
+| `type`            | `"2d" \| "webgl" \| "webgl2" \| "webgpu"` | `"2d"` | Picks `Layer2D`, `Layer3D` or `LayerGPU`                         |
 | `width`, `height` | `number`                              |            | Fixed size, the canvas then ignores its element                  |
 | `global`          | `boolean`                             | `false`    | Sets `GameEngine.instance`                                       |
 | `documentElement` | `Document \| HTMLElement \| ShadowRoot` | `document` | Where `query` looks                                              |
-| `contextSetting`  | context attributes                    |            | Passed to `getContext`                                           |
+| `contextSetting`  | context attributes                    |            | Passed to `getContext`, on WebGPU `{ clear, alpha, samples }`    |
 | `callbacks`       | `SettingCallback[]`                   | `[]`       | Run every frame                                                  |
 | `theme`           | `boolean`                             | `false`    | Follow the light or dark theme of the page                       |
 
@@ -120,7 +141,7 @@ Owns the layers, the world and the only loop. With no arguments it uses the sele
 | `canvas`, `ctx`, `gl`, `width`, `height`  | Shortcuts to the default layer                                           |
 | `GameEngine.instance`, `GameEngine.ctx`   | The engine created with `global: true`                                   |
 
-A frame runs: resize, `fixedUpdate` steps, `update`, `lateUpdate`, cameras, `render`, the loop callback.
+A frame runs: resize, `fixedUpdate` steps, `update`, `lateUpdate`, cameras, `render`, the loop callback, and WebGPU layers send their frame.
 
 With `theme: true` the engine reads the theme on creation and follows both the system setting and `data-theme` on `<html>`. A switch emits `theme`, and a stopped game draws one frame so the new colours show. Without it `theme` stays `"light"`.
 
@@ -137,6 +158,11 @@ One canvas each. A name you pass is typed, so `engine.layers.map` autocompletes.
 | `gl`, `gl1`                | `Layer3D`: the WebGL context                                   |
 | `createProgram(name, vertex, fragment)` | `Layer3D`: compiles from a string or `{ url }`    |
 | `useProgram(name)`, `deleteProgram(name)` | `Layer3D`: by name                              |
+| `setup(create)`            | `LayerGPU`: runs when the device is there, and again after the GPU was lost |
+| `ready`, `drawable`        | `LayerGPU`: a promise for the device, and whether it draws now |
+| `device`, `pass`, `surface` | `LayerGPU`: the device, the render pass of this frame and the [`Surface`](https://www.npmjs.com/package/@papit/webgpu) |
+| `encoder`                  | `LayerGPU`: for compute this frame, runs before `pass`         |
+| `createUniforms(length)`   | `LayerGPU`: uniforms that change per draw                      |
 
 The first object drawing on a layer in a frame clears it. A layer no object draws on keeps what you painted. The `Layer3D` methods throw on failure, and `createProgramSafe`, `createShaderSafe`, `useProgramSafe` and `deleteProgramSafe` log instead.
 
@@ -192,7 +218,7 @@ Its position is the point at the center of the view. Set it with `layer.camera`.
 
 | Member                         | Description                                                    |
 | ------------------------------ | -------------------------------------------------------------- |
-| `viewMatrix`, `projectionMatrix` | For your shader uniforms on a 3D layer                       |
+| `viewMatrix`, `projectionMatrix` | For your shader uniforms on a 3D or WebGPU layer, with the depth range it needs |
 | `shake(duration?, magnitude?)` | Skipped when the user prefers reduced motion                   |
 | `clamp()`                      | Pulls the view back inside `bounds`                            |
 | `offset`                       | How far `pan` is from what `follow` aims at, set it to 0 to go back |
@@ -232,7 +258,8 @@ input.on("mouse-down", () => console.log("pressed at", input.position));
 
 ## Design notes
 
-- **One engine, split by canvas.** A layer is 2D or 3D, so one scene can mix both.
+- **One engine, split by canvas.** A layer is 2D, WebGL or WebGPU, so one scene can mix them.
+- **No fallback from WebGPU to WebGL.** The shaders differ. Check `supported()` from `@papit/webgpu` and pick the layer type. A camera belongs to one of them, since their depth ranges differ.
 - **One loop.** Layers can't drift. `dt` is capped at 0.1 s, so a backgrounded tab can't jump the game, and the fixed step catches up at most 5 steps per frame.
 - **Matrices are derived.** Moving an object allocates nothing. A `Vector3` can't report a change, so a read compares 9 numbers against the last ones used.
 - **Input in controllers is native.** Pan, zoom, orbit and fps use pointer, wheel and pointer lock events, on the parent of the canvas so they still work under a stacked layer.
@@ -254,5 +281,6 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 - [`@papit/vector`](https://www.npmjs.com/package/@papit/vector): the vectors in a transform
 - [`@papit/matrix`](https://www.npmjs.com/package/@papit/matrix): the matrices behind it
+- [`@papit/webgpu`](https://www.npmjs.com/package/@papit/webgpu): pipelines, buffers and compute for a WebGPU layer
 - [`@papit/pixels`](https://www.npmjs.com/package/@papit/pixels): reads images and canvases pixel by pixel
 - [`@papit/confetti`](https://www.npmjs.com/package/@papit/confetti): built on this engine

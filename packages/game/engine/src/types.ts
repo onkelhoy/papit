@@ -1,5 +1,7 @@
 import type { Layer2D } from "./engine/layer-2d";
+import type { SurfaceOptions } from "@papit/webgpu";
 import type { Layer3D } from "./engine/layer-3d";
+import type { LayerGPU } from "./engine/layer-gpu";
 
 export type SettingCallback = (deltaTimeInMilliseconds: number, deltaTimeInSeconds: number) => void;
 
@@ -29,12 +31,16 @@ export type WebGL2Setting = BaseSetting & {
     type: "webgl2"
     contextSetting?: WebGLContextAttributes;
 }
+export type WebGPUSetting = BaseSetting & {
+    type: "webgpu"
+    contextSetting?: SurfaceOptions;
+}
 // export type BitmapSetting = BaseSetting & {
 //   type: "bitmaprenderer"
 //   contextSetting?: ImageBitmapRenderingContextSettings;
 // }
 
-export type Setting = StandardSetting | WebGLSetting | WebGL2Setting; // |BitmapSetting;
+export type Setting = StandardSetting | WebGLSetting | WebGL2Setting | WebGPUSetting; // |BitmapSetting;
 
 // web GL types 
 export type ShaderSource = string | {
@@ -42,11 +48,15 @@ export type ShaderSource = string | {
 }
 
 // layers
+export type AnyLayer = Layer2D | Layer3D | LayerGPU;
 export type LayerSelector = Partial<Setting> | string;
 
 type LayerName<S> = S extends { name: infer Name extends string } ? Lowercase<Name> : never;
-type LayerOf<S> = S extends { type: "webgl" | "webgl2" } ? Layer3D : Layer2D;
+type LayerOf<S> =
+    S extends { type: "webgpu" } ? LayerGPU :
+    S extends { type: "webgl" | "webgl2" } ? Layer3D :
+    Layer2D;
 
 export type EngineLayers<T extends readonly LayerSelector[]> =
     { [S in T[number]as LayerName<S>]: LayerOf<S> }
-    & { [position: `layer${number}`]: Layer2D | Layer3D };
+    & { [position: `layer${number}`]: AnyLayer };

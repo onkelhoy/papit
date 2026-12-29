@@ -144,7 +144,10 @@ m.scale(1, 2, 1);
 
 ```ts
 m.perspective(fovY, aspect, near, far);
+m.perspective(fovY, aspect, near, far, "webgpu");
 ```
+
+WebGPU clips depth from 0 to 1 and WebGL from -1 to 1. Every projection takes `"webgl"` (default) or `"webgpu"` as its last argument.
 
 ### Orthographic
 
@@ -175,7 +178,9 @@ Gaussian elimination is planned but not yet implemented.
 
 ## Mutating vs Functional Style
 
-### Mutating (fast, no allocations)
+### Mutating (fast)
+
+On a `Matrix4`, `multiply` with another `Matrix4`, `translate`, `rotateX`, `rotateY`, `rotateZ`, `scale(array)` and the projections allocate nothing.
 
 ```ts
 m.translate(1, 0, 0).rotateY(a);

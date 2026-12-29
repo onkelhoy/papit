@@ -114,14 +114,15 @@ Before building, look here. If a part looks or behaves like an existing one, com
 
 ## game
 
-- `engine`: 2D and 3D game engine
+- `engine`: 2D and 3D game engine, layers on canvas 2D, WebGL or WebGPU
+- `webgpu`: device, WGSL pipelines, buffers, compute, indirect draws, textures and a canvas surface, usable without the engine
 - `game-shape`: circle, rectangle, line, polygon with draw and `support` (fits `@papit/gjk`)
 - `confetti`: confetti web component
 - `joystick`: touch joystick + buttons web component, fixed/floating, player-editable layout, values read per frame
 - `audio`: Web Audio mixer: buses, layered music, biome crossfades, 3D sound, iOS unlock
 - `armature`: bone rigs with forward and inverse kinematics, 3D and 2D
 - `rigidbody`: deterministic 2D/3D physics world: bodies, shapes, contacts, impulse solver, sleeping, raycast/overlap
-- `game-mesh`: typed-array `Mesh`, `MeshBuilder` primitives (flat/smooth), WebGL2 `upload`, glTF 2.0 loader, skins to an `armature` rig, animation sampling
+- `game-mesh`: typed-array `Mesh`, `MeshBuilder` primitives (flat/smooth), WebGL2 `upload` and WebGPU `uploadGPU`, glTF 2.0 loader, skins to an `armature` rig, animation sampling
 - `structure`: Townscaper-style modular worlds on an irregular grid: vertex occupancy, module library (blocks, marching cubes surface), wave-function-collapse sockets, per-chunk meshes, walkable/collision/tag data, `StructureObject` renderer
 
 ## Tests

@@ -242,12 +242,12 @@ describe('@papit/matrix unit tests', () => {
       assert.equal(m.rows, 4);
       assert.equal(m.cols, 3);
 
-      // Check that values are in the correct transposed order
+      // column-major input: the columns of the original become the rows
       const expected = [
-        [1, 5, 9],
-        [2, 6, 10],
-        [3, 7, 11],
-        [4, 8, 12]
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9],
+        [10, 11, 12]
       ];
 
       for (let r = 0; r < m.rows; r++)
@@ -259,6 +259,12 @@ describe('@papit/matrix unit tests', () => {
       }
     });
 
+  });
+
+  it("should transpose a square matrix", () => {
+    const m = new Matrix4().translate(5, 6, 7);
+    m.transpose();
+    assert.deepStrictEqual([...m], [1, 0, 0, 5, 0, 1, 0, 6, 0, 0, 1, 7, 0, 0, 0, 1]);
   });
 
   describe("clone", () => {
@@ -954,4 +960,80 @@ describe("float64 storage", () => {
         assert.deepStrictEqual([...out.subarray(16)], [...m].map(Math.fround));
         assert.throws(() => m.toFloat32(new Float32Array(8)), RangeError);
     });
+});
+
+describe("Matrix4 without allocating matches the general matrix", () => {
+  const values = Array.from({length: 16}, (_, i) => Math.sin(i * 7.3) * 3);
+  const others = Array.from({length: 16}, (_, i) => Math.cos(i * 3.1) * 2);
+  const general = data => new Matrix(data, 4, 4);
+
+  const same = (actual, expected) => {
+    assert.strictEqual(actual.rows, 4);
+    assert.strictEqual(actual.cols, 4);
+    for (let i = 0; i < 16; i++) close(actual[i], expected[i], 1e-12);
+  };
+
+  it("multiply", () => {
+    same(new Matrix4(values).multiply(new Matrix4(others)), general(values).multiply(general(others)));
+  });
+
+  it("multiply by itself", () => {
+    const m = new Matrix4(values);
+    same(m.multiply(m), general(values).multiply(general(values)));
+  });
+
+  it("multiply by a number and by a point", () => {
+    same(new Matrix4(values).multiply(2), values.map(v => v * 2));
+
+    const point = new Matrix4().translate(1, 2, 3).multiply(new Matrix([1, 1, 1, 1], 4, 1));
+    assert.strictEqual(point.cols, 1);
+    assert.deepStrictEqual([...point].slice(0, 4), [2, 3, 4, 1]);
+  });
+
+  for (const [axis, name] of [["X", "rotateX"], ["Y", "rotateY"], ["Z", "rotateZ"]])
+  {
+    for (const hand of ["right", "left"])
+    {
+      it(`${name}, ${hand}-handed`, () => {
+        same(new Matrix4(values)[name](.7, hand), general(values).multiply(general(Matrix4["rotation" + axis](.7, hand))));
+      });
+    }
+  }
+
+  it("translate and scale", () => {
+    const moved = general([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 4, 5, 6, 1]);
+    same(new Matrix4(values).translate(4, 5, 6), general(values).multiply(moved));
+    same(new Matrix4(values).translate([4, 5, 6]), general(values).multiply(moved));
+
+    const sized = (x, y, z) => general([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
+    same(new Matrix4(values).scale(2, 3, 4), general(values).multiply(sized(2, 3, 4)));
+    same(new Matrix4(values).scale(2), general(values).multiply(sized(2, 2, 2)));
+    assert.throws(() => new Matrix4().translate(1, 2));
+  });
+});
+
+describe("depth range", () => {
+  // depth after the perspective divide of a point at -z
+  const depth = (m, z) => (m[10] * -z + m[14]) / (m[11] * -z + m[15]);
+
+  for (const [range, near, far] of [["webgl", -1, 1], ["webgpu", 0, 1], [undefined, -1, 1]])
+  {
+    it(`perspective, ${range ?? "default"}`, () => {
+      const m = new Matrix4().perspective(1, 1.5, .1, 100, range);
+      close(depth(m, .1), near);
+      close(depth(m, 100), far);
+    });
+
+    it(`orthographic, ${range ?? "default"}`, () => {
+      const m = new Matrix4().orthographic(-1, 1, -1, 1, 2, 10, range);
+      close(depth(m, 2), near);
+      close(depth(m, 10), far);
+    });
+  }
+
+  it("left-handed frustum looks along +z", () => {
+    const m = new Matrix4().frustum(-1, 1, -1, 1, 1, 10, "left", "webgpu");
+    close(depth(m, -1), 0);
+    close(depth(m, -10), 1);
+  });
 });

@@ -8,9 +8,10 @@ import type { GameObject } from "../components/gameobject";
 import { Emitter } from "../components/gameobject/emitter";
 import { InputEvents } from "../components/input";
 import { World } from "../components/world";
-import { EngineLayers, LayerSelector, Setting, SettingCallback, StandardSetting, Theme, WebGL2Setting, WebGLSetting } from "../types";
+import { AnyLayer, EngineLayers, LayerSelector, Setting, SettingCallback, Theme } from "../types";
 import { Layer2D } from "./layer-2d";
 import { Layer3D } from "./layer-3d";
+import { LayerGPU } from "./layer-gpu";
 import { readTheme, watchTheme } from "./theme";
 
 /** The most one frame can advance the game, so a backgrounded tab can't jump it. */
@@ -25,7 +26,7 @@ export class GameEngine<const T extends readonly LayerSelector[] = readonly Laye
     /** Every layer by lowercase name. An unnamed layer is `layer0`, `layer1`, … by position. */
     readonly layers: EngineLayers<T>;
     /** The first layer named `main` or `default`, otherwise the first layer. */
-    readonly defaultLayer: Layer2D | Layer3D;
+    readonly defaultLayer: AnyLayer;
     /** The root of the object tree. */
     readonly world: World = new World(this as unknown as GameEngine);
 
@@ -43,7 +44,7 @@ export class GameEngine<const T extends readonly LayerSelector[] = readonly Laye
     /** Frames drawn so far. */
     frame = 0;
 
-    private list: Array<Layer2D | Layer3D> = [];
+    private list: Array<AnyLayer> = [];
     private callback: SettingCallback | null = null;
     private previous: number | null = null;
     private accumulator = 0;
@@ -55,15 +56,13 @@ export class GameEngine<const T extends readonly LayerSelector[] = readonly Laye
      */
     constructor(...selectors: T) {
         super();
-        const layers: Record<string, Layer2D | Layer3D> = {};
+        const layers: Record<string, AnyLayer> = {};
         const inputs: readonly LayerSelector[] = selectors.length === 0 ? ["canvas"] : selectors;
 
         inputs.forEach((selector, index) => {
             const setting = createSetting(selector);
             const name = layerName(setting.name, index, layers);
-            const layer = setting.type === "2d"
-                ? new Layer2D(setting as StandardSetting, name)
-                : new Layer3D(setting as WebGLSetting | WebGL2Setting, name);
+            const layer = createLayer(setting, name);
 
             layer.engine = this as unknown as GameEngine;
             layers[name] = layer;
@@ -103,7 +102,7 @@ export class GameEngine<const T extends readonly LayerSelector[] = readonly Laye
     /** A layer by name in any case, for names only known at runtime. Without a name, the default layer. */
     layer(name?: string) {
         if (name === undefined) return this.defaultLayer;
-        return (this.layers as Record<string, Layer2D | Layer3D>)[name.toLowerCase()] as Layer2D | Layer3D | undefined;
+        return (this.layers as Record<string, AnyLayer>)[name.toLowerCase()] as AnyLayer | undefined;
     }
 
     /** The colour that stands out on the current theme, for lines and text. */
@@ -222,6 +221,7 @@ export class GameEngine<const T extends readonly LayerSelector[] = readonly Laye
         {
             for (const callback of layer.setting.callbacks) callback(delta, this.deltaTime);
         }
+        this.list.forEach(layer => layer.submit());
 
         if (this.state === "running") this.timer = requestAnimationFrame(this.handleframe);
     }
@@ -252,6 +252,12 @@ function createSetting(selector: LayerSelector) {
         theme: options.theme ?? false,
         documentElement: options.documentElement ?? document,
     } as Setting;
+}
+
+function createLayer(setting: Setting, name: string): AnyLayer {
+    if (setting.type === "2d") return new Layer2D(setting, name);
+    if (setting.type === "webgpu") return new LayerGPU(setting, name);
+    return new Layer3D(setting, name);
 }
 
 function layerName(name: string | undefined, index: number, layers: Record<string, unknown>) {
