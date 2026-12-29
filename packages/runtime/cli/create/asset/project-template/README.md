@@ -24,6 +24,7 @@
 
 ## Important Commands
 
+- `npm run showcase`: builds a site with every package into `showcase/`. It deploys on push to `main` once Settings → Pages → Source is "GitHub Actions".
 - `command1`: [Explain what this command does.]
 - `command2`: [Explain what this command does.]
 - [Include as many commands as necessary, providing clear explanations for each.]

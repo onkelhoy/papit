@@ -64,7 +64,7 @@ Before building, look here. If a part looks or behaves like an existing one, com
 
 **pages**
 
-- `showcase`: demo and docs site; router, sidebar, theme-picker
+- `showcase`: the GitHub Pages site of the whole workspace (`npm run showcase`): tabs per package, generated variations and playground, assets, translations with CSV import; configured under `papit.showcase`. Uses router, sidebar, codeblock, markdown and both pickers
 
 ## runtime
 
@@ -78,7 +78,7 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `version`: version flood, patches every dependent using information
 - `terminal`: CLI output, colours, spinners, prompts, menu pickers, shell commands
 - `arguments`: maps CLI flags and values, log level
-- `analyse`: writes `analyse.json` describing a component's API
+- `analyse`: writes `analyse.json` describing a component's API; `@example` becomes its playground sample
 - `react`: generates React wrappers from analyse
 - `html`: HTML parser with a DOM-like tree (uses lexer)
 - `lexer`: state machine lexer with HTML, markdown and other languages

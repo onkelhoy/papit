@@ -1,0 +1,9 @@
+{ "name": "@papit/input", "elements": [{
+    "tagName": "pap-input", "className": "Input", "example": "<pap-input name=\"email\"></pap-input>",
+    "properties": [
+        { "name": "placeholder", "type": "string", "attribute": "placeholder" },
+        { "name": "size", "type": "Size", "resolvedType": "\"small\" | \"large\"", "attribute": "size", "default": "\"large\"" },
+        { "name": "clear", "type": "boolean", "attribute": "clear", "default": "false" }
+    ],
+    "events": [], "states": [], "html": { "slots": [], "parts": [] }, "css": { "variables": [] }, "extends": null
+}] }

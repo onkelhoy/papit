@@ -1,6 +1,6 @@
 # @papit/showcase
 
-Page shell for browsing the papit design system: a sidebar, a theme picker and a router that loads each package's demo views. Put your own navigation, routes and footer in its slots.
+Site that shows a whole papit workspace: every package with its demos, docs, a live playground, assets and translations, generated from one manifest.json.
 
 ![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
@@ -22,69 +22,124 @@ npm install @papit/showcase
 
 # Usage
 
-```javascript
-import "@papit/showcase";
-import { translator } from "@papit/translator";
+From the workspace root:
 
-translator.add({ id: "en", url: "/node_modules/@papit/showcase/asset/translations/en.json" });
-translator.change("en");
+```bash
+npm run showcase                  # generate + publish → ./showcase
+npm run showcase -- --no-analyse  # faster, reuses existing analyse.json files
+cd showcase && python3 -m http.server 8000
 ```
+
+Generate flags (`--type`, `--include`, `--docs`, …) go to `@papit/create`, `--base` goes to `@papit/static`. `.github/workflows/pages.yml` deploys it to GitHub Pages on every push to `main`, once Settings → Pages → Source is "GitHub Actions". In the papit repo `npm run showcase:check` then opens every page like Pages serves it and fails on errors.
+
+The generated `index.html` is all it takes:
 
 ```html
-<pap-showcase>
-    <nav slot="sidebar">
-        <a href="#atoms/switch/raw">Switch</a>
-    </nav>
-    <small slot="footer">Built with papit</small>
-</pap-showcase>
+<script type="module">
+    import { translator } from "@papit/translator";
+    import "@papit/showcase";
+
+    translator.add({ id: "en", url: "/en.json" });
+    translator.change("en");
+</script>
+
+<pap-showcase manifest="manifest.json"></pap-showcase>
 ```
 
-The built-in route is meant to map `<level>/<package>/<view>` to `/packages/web/design-system/<level>/<package>/views/<view>/`, trying the `raw` view before `experiment`, so serve the page from the repo root.
+Filters and the manifest format are documented in [@papit/create](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/create#showcase).
 
-## Custom routes
+## Tabs
 
-Replace the default route through the `path` slot. The router reads the same route attributes as `@papit/router`:
+A floating pill shows `<tab> | <theme> <language>`; hover, focus or a tap on the tab unfolds the others.
 
-```html
-<pap-showcase>
-    <div slot="path"
-         path=":package/:view"
-         realpath="/demos/:package/:view/"
-         package="button"
-         view="showcase"></div>
-</pap-showcase>
+| Tab | Content | Shown when |
+| --- | --- | --- |
+| `showcase` | the package's `views/showcase`, else variations generated from `analyse.json`, else its first view. Links the other views as demos | it has views or elements |
+| `docs` | the README | always |
+| `interactive` | a live playground with a control per property, and API tables | `analyse.json` has elements |
+| `assets` | icons, images, audio, video, files and translations, plus links to the packages it's built on | it ships any |
+
+A package changes this in its `package.json`:
+
+```json
+"papit": {
+    "showcase": {
+        "tabs": ["showcase", "docs", "gallery"],
+        "frame": true,
+        "variations": false
+    }
+}
 ```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `tabs` | the four above | Tabs in order. Any other name is a `views/` folder |
+| `frame` | `true` for game packages and packages using one | Show views in an iframe instead of through the router: `true` or a list of view names. For pages that need a `document` of their own |
+| `variations` | `true` | `false` shows the first view instead of generated variations, e.g. for a dialog |
+
+The playground's sample markup is the component's `@example`, or the bare tag.
+
+## Routes
+
+Routing is hash based, so any static host works.
+
+| Hash | Page |
+| --- | --- |
+| `#/` | overview of every package |
+| `#/docs` | the root README |
+| `#/docs/<path>` | a markdown file from the docs folder, listed in its own sidebar section |
+| `#/<group>` | overview of a group, e.g. `#/ui` |
+| `#/<package>` | the package's first tab, e.g. `#/ui/switch` |
+| `#/<package>/<tab or view>` | a tab, or one of its `views/` folders |
+
+Package urls are their path below `packages/`, shortened by a prefix map in the root `package.json`. `*` is one folder, the longest prefix wins, and two packages on one url stop the build:
+
+```json
+"papit": { "showcase": { "urls": { "web/design-system/*": "ui", "algorithms/math/intersection": "math/collision" } } }
+```
+
+## Translations
+
+The assets tab lists every key with a column per language. To add a language: export the CSV, add a column named after it (`sv-SE`), import it again, check the marked cells and download the JSON. The zip holds `<package>/translations/<language>.json`, ready for each `asset/translations/`. Nothing is uploaded.
 
 ---
 
-# Attributes / Properties
+# API
+
+## pap-showcase
 
 | Attribute | Property | Type | Default | Description |
-| --------- | -------- | ---- | ------- | ----------- |
-| `hashbased` | `hashbased` | `boolean` | `true` | Route after `#` in the url. Set `hashbased="false"` for path-based routing |
+| --- | --- | --- | --- | --- |
+| `manifest` | `manifest` | `string` | `"manifest.json"` | URL of the manifest; package files resolve against its folder |
+| — | `data` | `ShowcaseManifest` | — | the loaded manifest, can be set directly |
+| — | `route` | `ShowcaseRoute` | `{}` | what the hash resolves to (read-only in practice) |
 
----
-
-# Slots
+| Event | Description |
+| --- | --- |
+| `load` | the manifest has loaded |
+| `route` | the hash resolved to a new route; `detail` is the route |
 
 | Slot | Description |
-| ---- | ----------- |
-| `sidebar` | Content of the sidebar, below its header |
-| `path` | Route elements for the router. Replaces the default route |
-| `footer` | Page footer |
+| --- | --- |
+| `theme` | replaces the theme picker in the pill |
+| `language` | replaces the language picker in the pill |
+| `footer` | replaces the default footer (version, repository, licence) |
 
----
+## Pages
 
-# Translations
+`pap-showcase-overview`, `pap-showcase-variations`, `pap-showcase-interactive`, `pap-showcase-assets` and `pap-showcase-translations` render the generated pages. Each takes the package `entry`, the site `base` and, where it links to others, `packages`.
 
-The sidebar title reads the `sidebar.title` key through `@papit/translator`. `asset/translations/en.json` ships an English file.
+## Helpers
 
----
-
-# Known issues
-
-- Routes don't register yet. The router reads its slot without flattening, so it sees the `path` slot element rather than the routes inside it. This affects the built-in route and custom ones.
-- The built-in route's `path` starts with `/`, which the router's matcher doesn't strip.
+```ts
+resolveRoute(hash: string, manifest?: ShowcaseManifest): ShowcaseRoute
+href(url: string, page?: string): string         // "#/<url>/<page>"
+flatten(json): Record<string, string>            // nested translations → dot keys, without meta
+unflatten(values, shape?): Json                  // and back, nested like `shape`
+toCSV(rows: string[][]): string                  // RFC 4180
+parseCSV(text: string): string[][]               // also `;` and tab separated
+zip(files: Record<string, string>): Blob         // uncompressed zip of text files
+```
 
 ---
 
@@ -104,13 +159,9 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-# Related Components
+# Related
 
-- [@papit/router](https://github.com/onkelhoy/papit/tree/main/packages/web/tools/router)
-  Loads the demo pages and defines the route attributes.
-- [@papit/sidebar](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/molecules/sidebar)
-  The sidebar.
-- [@papit/theme-picker](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/molecules/theme-picker)
-  The light, dark and system switch in the header.
-- [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component)
-  The engine it's built on.
+- [@papit/create](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/create): generates the site folder and manifest
+- [@papit/static](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/static): publishes it
+- [@papit/router](https://github.com/onkelhoy/papit/tree/main/packages/web/tools/router): loads the package views
+- [@papit/sidebar](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/molecules/sidebar), [@papit/treeview](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/treeview), [@papit/markdown](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/molecules/markdown), [@papit/theme-picker](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/molecules/theme-picker), [@papit/language-picker](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/molecules/language-picker)

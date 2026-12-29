@@ -145,9 +145,24 @@ export async function build(options: StaticOptions): Promise<StaticResult> {
             const relative = path.relative(folder, file);
             const target = path.join(output, relative);
 
-            if (SCRIPT.test(file) && !file.endsWith(".d.ts"))
+            // files in an asset folder are served as they are
+            const isasset = relative.split(path.sep).slice(0, -1).some(name => assetFolders.includes(name));
+
+            if (isasset)
             {
-                write(target.replace(/\.tsx?$/, ".js"), await compile(file, node, scriptExternals));
+                copyFile(file, target);
+            }
+            else if (SCRIPT.test(file) && !file.endsWith(".d.ts"))
+            {
+                try
+                {
+                    write(target.replace(/\.tsx?$/, ".js"), await compile(file, node, scriptExternals));
+                }
+                catch (error)
+                {
+                    if (!options.skipErrors) throw error;
+                    Terminal.warn("skipped", path.relative(cwd, file), "-", error instanceof Error ? error.message.split("\n")[0] : String(error));
+                }
             }
             else if (file.endsWith(".html"))
             {
@@ -268,6 +283,11 @@ async function compile(file: string, node: PackageNode, externals: string[]) {
     const esoptions = getESOptions(Arguments.instance, node.location, { packageJSON: node.packageJSON, externals });
     if (esoptions.tsconfig && !fs.existsSync(esoptions.tsconfig)) delete esoptions.tsconfig;
 
+    // a folder without a tsconfig (e.g. the workspace root) bundles with esbuild's defaults
+    let tsconfig: PackageNode["tsconfig"];
+    try { tsconfig = node.tsconfig }
+    catch { tsconfig = { options: { baseUrl: path.dirname(file) }, fileNames: [], errors: [] } as unknown as PackageNode["tsconfig"] }
+
     // the call @papit/server's bundler makes, with the minifying build options
     let content: string | undefined;
     await jsBundle(
@@ -275,10 +295,11 @@ async function compile(file: string, node: PackageNode, externals: string[]) {
         node.location,
         {
             entryPointArray: [{ input: file, output: undefined }],
-            tsconfig: node.tsconfig,
+            tsconfig,
             externals,
             packageJSON: node.packageJSON,
-            esoptions: { ...esoptions, write: false },
+            // page scripts run as browser modules, whatever the package's own type
+            esoptions: { ...esoptions, format: "esm", write: false },
         },
         info => {
             if (info.type === "build") content = info.result.outputFiles?.at(0)?.text;
@@ -300,7 +321,7 @@ function inject(head: Element, shim: string) {
     if (!placeholder) head.appendChild(script); // a custom --live-template without the placeholder
 }
 
-// every file of the page folder, minus skipped folders and asset folders (published via public/)
+// every file of the page folder, minus skipped folders and its own asset folders (published via public/)
 function crawl(folder: string, output: string, assetFolders: Set<string>) {
     const files: string[] = [];
     const walk = (location: string) => {
@@ -309,10 +330,13 @@ function crawl(folder: string, output: string, assetFolders: Set<string>) {
             const child = path.join(location, entry.name);
             if (entry.isDirectory())
             {
-                if (SKIP.has(entry.name) || assetFolders.has(entry.name) || child === output) continue;
+                if (SKIP.has(entry.name) || child === output) continue;
+                // the page folder's own assets are published through public/; a page in a subfolder
+                // loads its own relative to itself (`public/x`), so those stay where they are
+                if (assetFolders.has(entry.name) && location === folder) continue;
                 walk(child);
             }
-            else if (entry.isFile())
+            else if (entry.isFile() && entry.name !== ".gitkeep")
             {
                 files.push(child);
             }

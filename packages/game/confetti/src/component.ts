@@ -14,6 +14,16 @@ type Placement =
     | 'bottom-left' | 'bottom' | 'bottom-right'
     | 'random';
 
+/** Goes through fetch, which a static site maps to where its assets are (`new Audio(url)` can't be mapped). */
+function loadSound(url: string) {
+    const audio = new Audio();
+    fetch(url)
+        .then(response => response.ok ? response.blob() : Promise.reject(response.status))
+        .then(blob => { audio.src = URL.createObjectURL(blob); })
+        .catch(error => console.warn("[confetti] sound not loaded", url, error));
+    return audio;
+}
+
 export class Confetti extends CustomElement {
     static sheet = sheet;
 
@@ -56,20 +66,17 @@ export class Confetti extends CustomElement {
 
         if (!Confetti.popSound)
         {
-            Confetti.popSound = new Audio("/pop.mp3");
-            Confetti.popSound.load();
+            Confetti.popSound = loadSound("/pop.mp3");
         }
 
         if (!Confetti.yaySound)
         {
-            Confetti.yaySound = new Audio("/yay.mp3");
-            Confetti.yaySound.load();
+            Confetti.yaySound = loadSound("/yay.mp3");
         }
 
         if (!Confetti.hornSound)
         {
-            Confetti.hornSound = new Audio("/horn.mp3");
-            Confetti.hornSound.load();
+            Confetti.hornSound = loadSound("/horn.mp3");
         }
 
         // Get initial canvas size

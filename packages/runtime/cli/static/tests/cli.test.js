@@ -94,6 +94,8 @@ function createWorkspace() {
     write(path.join(view, "extra.css"), `@import "reset.css";\n@import "@nobody/thing";\n`);
     write(path.join(view, "reset.css"), "* { margin: 0; }\n");
     write(path.join(view, "sub", "index.html"), page("Sub page"));
+    write(path.join(view, "sub", "public", "data.txt"), "sub data");
+    write(path.join(view, "sub", "public", "worker.js"), "import './raw.js';");
     write(path.join(view, "public", "icons", "view.svg"), "<svg>view</svg>");
 
     // views/other: picked with --target other; its script is TypeScript
@@ -154,6 +156,11 @@ describe("papit-static CLI, default page folder", () => {
             assert.ok(!fs.existsSync(path.join(out, "tests")));
             assert.ok(!fs.existsSync(path.join(out, "views")));
             assert.ok(!fs.existsSync(path.join(out, "other")));
+        });
+
+        it("keeps a sub page's public/ next to it, files untouched", () => {
+            assert.strictEqual(read(path.join(out, "sub", "public", "data.txt")), "sub data");
+            assert.strictEqual(read(path.join(out, "sub", "public", "worker.js")), "import './raw.js';");
         });
 
         it("leaves the page folder's asset folder to public/", () => {

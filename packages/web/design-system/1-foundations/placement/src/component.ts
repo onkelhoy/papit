@@ -15,6 +15,11 @@ import sheet from "./style.css" with { type: "css" };
  * @csspart marker - wrapper around the marker slot
  * @cssprop [--anchor-name=--anchor] - The CSS anchor name to position against.
  * @cssprop [--gap=var(--space-2)] - Distance between the anchor and the box.
+ * @example
+ * ```html
+ * <button style="anchor-name: --anchor">Anchor</button>
+ * <pap-placement>Shown below the button</pap-placement>
+ * ```
  */
 
 

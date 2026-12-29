@@ -11,6 +11,10 @@ import { CountryEmojiSet } from "types";
  * @csspart svg - a fetched SVG
  * @csspart flag - the flag emoji wrapper
  * @csspart fallback - the default slot
+ * @example
+ * ```html
+ * <pap-icon name="chevron-down"></pap-icon>
+ * ```
  */
 export class Icon extends CustomElement {
     static sheet = sheet;

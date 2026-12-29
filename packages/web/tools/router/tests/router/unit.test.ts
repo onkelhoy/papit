@@ -449,3 +449,38 @@ test.describe("router - fallbacks & dynamics", () => {
         expect(paragraph).toHaveText("icon");
     })
 });
+test.describe("router - hosting", () => {
+    // GitHub Pages and most servers send a charset
+    test("accepts text/html with a charset", async ({ page }) => {
+        await page.route("**/a/", async route => {
+            const response = await route.fetch();
+            await route.fulfill({ response, headers: { ...response.headers(), "content-type": "text/html; charset=utf-8" } });
+        });
+        await clickmainbutton(page, "button-a");
+        await expect(page.getByTestId("header")).toHaveText("Document A - Updated");
+    });
+
+    test("a leading slash in path and url still matches", async ({ page }) => {
+        await page.getByTestId("target").evaluate((element: any) => {
+            element.addRoute({ url: "/lead/:name", reroute: ["a"] });
+            element.url = "/lead/x";
+        });
+        await expect(page.getByTestId("header")).toContainText("Document A");
+    });
+});
+
+test.describe("router - document proxy", () => {
+    test("native methods keep their receiver and body is the routed body", async ({ page }) => {
+        await clickmainbutton(page, "button-a");
+        const result = await page.getByTestId("target").evaluate((element: any) => {
+            const proxy = (window as any)[`proxy_${element.safeUUID}`];
+            return {
+                tag: proxy.document.createElement("p").localName,
+                timer: typeof proxy.setTimeout(() => { }, 0),
+                body: proxy.document.body === element.body,
+                byTag: proxy.document.getElementsByTagName("h1").length,
+            };
+        });
+        expect(result).toEqual({ tag: "p", timer: "number", body: true, byTag: 1 });
+    });
+});

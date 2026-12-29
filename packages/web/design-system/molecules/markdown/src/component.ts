@@ -6,6 +6,16 @@ import { markdown, type MarkdownBlock, type MarkdownInline } from "@papit/lexer"
 // local
 import sheet from "./style.css" with { type: "css" };
 
+/**
+ * @example
+ * ```html
+ * <pap-markdown>
+ *     # Hello
+ *
+ *     Some **bold** text.
+ * </pap-markdown>
+ * ```
+ */
 export class Markdown extends CustomElement {
     static sheet = sheet;
 

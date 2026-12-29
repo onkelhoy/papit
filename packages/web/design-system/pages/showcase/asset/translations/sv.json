@@ -1,0 +1,66 @@
+{
+    "meta": {
+        "region": "SE",
+        "language": "sv"
+    },
+    "showcase": {
+        "notfound": "Här finns inget:",
+        "demos": "Demon",
+        "tabs": {
+            "label": "Sidor för {name}",
+            "showcase": "visning",
+            "docs": "dokumentation",
+            "interactive": "interaktivt",
+            "assets": "resurser"
+        },
+        "sidebar": {
+            "packages": "Paket",
+            "docs": "Dokumentation"
+        },
+        "footer": {
+            "repository": "Kodförråd",
+            "license": "Licens"
+        },
+        "variations": {
+            "states": "Tillstånd"
+        },
+        "interactive": {
+            "controls": "Kontroller",
+            "content": "innehåll",
+            "properties": "Egenskaper",
+            "events": "Händelser",
+            "slots": "Platser",
+            "parts": "CSS-delar",
+            "states": "Tillstånd",
+            "variables": "CSS-variabler",
+            "name": "Namn",
+            "unnamed": "(standard)",
+            "attribute": "Attribut",
+            "type": "Typ",
+            "default": "Standard",
+            "kind": "Sort",
+            "description": "Beskrivning",
+            "error": "Kunde inte läsa in API:et:"
+        },
+        "assets": {
+            "icon": "Ikoner",
+            "image": "Bilder",
+            "audio": "Ljud",
+            "video": "Video",
+            "file": "Övriga filer",
+            "translations": "Översättningar",
+            "uses": "Bygger på"
+        },
+        "translations": {
+            "dependencies": "Ta med beroenden",
+            "language": "Språk",
+            "add": "Lägg till",
+            "import": "Importera CSV",
+            "export": "Exportera CSV",
+            "download": "Ladda ner JSON",
+            "key": "Nyckel",
+            "imported": "{changes} värden ändrade, {skipped} rader hoppades över.",
+            "invalid": "CSV-filen saknar kolumnen key."
+        }
+    }
+}

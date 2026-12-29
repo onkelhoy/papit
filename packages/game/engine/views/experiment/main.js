@@ -1,9 +1,6 @@
 // core
 import { GameEngine, InputEvents } from '@papit/game-engine';
 
-// component
-import '@papit/game';
-
 let engine, events;
 
 window.onload = () => {

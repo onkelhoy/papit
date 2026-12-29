@@ -91,6 +91,7 @@ Analyses one source file and the stylesheets it imports. The tag name comes from
 | `states` | `_internals.states.add("name")`. |
 | `html` | `<slot name>` and `part="…"` from `` html`…` `` templates and plain strings returned by `render()`, plus `@slot` / `@csspart` tags. |
 | `css` | `--x: …` declarations and `var(--x, fallback)` usages in imported `.css` files, plus `@cssprop` tags. |
+| `example` | The class's first `@example`, without its code fence. |
 | `extends` | The parent `Core`, a `Reference` (class name + import) or `{ builtin }`. |
 
 Types the source doesn't spell out, such as an untyped initialiser, an alias or a `CustomEvent` detail, come from the TypeScript checker. It is only built when needed, once per package.

@@ -102,6 +102,9 @@
         "className": "Sidebar",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "variations": false
     }
   },
   "remoteVersion": "0.0.13"

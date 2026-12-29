@@ -7,6 +7,12 @@ import sheet from "./style.css" with { type: "css" };
  * @element pap-fixture
  * @fires {CustomEvent<{ open: boolean }>} toggle - Fired when opened.
  * @cssprop [--fixture-gap=4px] - Gap between items.
+ * @example
+ * ```html
+ * <pap-fixture>
+ *     <b slot="icon">!</b>
+ * </pap-fixture>
+ * ```
  */
 export class Fixture extends CustomElementInternals {
     static sheet = sheet;

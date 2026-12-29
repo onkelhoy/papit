@@ -98,6 +98,9 @@
         "className": "Dialog",
         "htmlprefix": "pap"
       }
+    },
+    "showcase": {
+      "variations": false
     }
   },
   "remoteVersion": "0.0.17"

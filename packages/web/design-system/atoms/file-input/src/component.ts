@@ -41,6 +41,10 @@ type FileItem = { id: string, url: string, data: File, progress?: number, error:
  * @cssstate dragging - Applied to :host while files are dragged over the dropzone.
  *
  * @slot accept - Override the accepted file types hint text inside the dropzone.
+ * @example
+ * ```html
+ * <pap-file-input></pap-file-input>
+ * ```
  */
 export class FileInput extends CustomElementInternals {
     static sheet = sheet;
