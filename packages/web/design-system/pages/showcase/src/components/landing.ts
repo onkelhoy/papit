@@ -16,8 +16,9 @@ import sheet from "./landing.css" with { type: "css" };
 import { applyAttribute, collectProperties, editable, isStandalone, loadElements, optionsOf, propertyKind, sampleOf, type AnalyseElement } from "../analyse";
 import { iconOf, nameOf, titleOf } from "../label";
 import { href, viewOf } from "../route";
-import { parseStory, type Story, type StorySection } from "../story";
+import type { Story } from "../story";
 import type { ShowcaseEntry } from "../types";
+import { loadStory, renderSection, renderStage } from "./story";
 
 type Cell = { label: string; markup: string };
 
@@ -94,7 +95,7 @@ export class ShowcaseLanding extends CustomElement {
 
         const [elements, story] = await Promise.all([
             entry.analyse ? loadElements(entry, this.base) : [],
-            entry.story ? this.loadStory(entry) : undefined,
+            entry.story ? loadStory(new URL(`packages/${entry.path}/view/showcase.md`, this.base || document.baseURI), this.packages) : undefined,
         ]).catch(error => {
             console.error("[pap-showcase] could not load", entry.name, error);
             return [[], undefined] as const;
@@ -103,20 +104,6 @@ export class ShowcaseLanding extends CustomElement {
         this.story = story;
         this.elements = [...elements];
     }
-    private async loadStory(entry: ShowcaseEntry) {
-        const response = await fetch(new URL(`packages/${entry.path}/view/showcase.md`, this.base || document.baseURI));
-        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-        const source = await response.text();
-        await this.define(source);
-        return parseStory(source);
-    }
-    /** Loads the packages of the elements a sample uses: `<pap-menu>` is the package that ends in `/menu`. */
-    private async define(source: string) {
-        const names = new Set([...source.matchAll(/<[a-z]+-([a-z-]+)/g)].map(match => match[1]));
-        const used = this.packages.filter(({ name }) => names.has(name.split("/").at(-1)!));
-        await Promise.all(used.map(({ name }) => import(name).catch(() => null)));
-    }
-
     // event handlers
     @bind
     private async handlecopy(e: Event) {
@@ -151,7 +138,7 @@ export class ShowcaseLanding extends CustomElement {
                         <pap-icon aria-hidden="true" name="copy"></pap-icon>
                     </button>
                 </div>
-                ${markup ? html`<div part="stage">${unsafeHTML(`<div part="sample">${markup}</div>`)}</div>` : ""}
+                ${renderStage(markup)}
             </header>
         `;
     }
@@ -170,18 +157,6 @@ export class ShowcaseLanding extends CustomElement {
             <ul part="facts">
                 ${facts.map(([count, name]) => html`<li><strong>${count}</strong> ${this.t(`${count === 1 ? "fact" : "facts"}.${name}`)}</li>`)}
             </ul>
-        `;
-    }
-
-    private renderSection({ title, text, markup }: StorySection) {
-        return html`
-            <section part="feature" class="${markup ? "" : "plain"}">
-                <div part="text">
-                    <h2>${title}</h2>
-                    ${text.map(paragraph => html`<p>${paragraph}</p>`)}
-                </div>
-                ${markup ? html`<div part="stage">${unsafeHTML(`<div part="sample">${markup}</div>`)}</div>` : ""}
-            </section>
         `;
     }
 
@@ -246,7 +221,7 @@ export class ShowcaseLanding extends CustomElement {
         return html`
             ${this.renderHero(entry)}
             ${this.renderFacts(entry)}
-            ${(this.story?.sections ?? []).map(section => this.renderSection(section))}
+            ${(this.story?.sections ?? []).map(renderSection)}
             ${this.renderOptions(entry)}
             <slot></slot>
             ${viewOf({ entry, page: "showcase" }) ? "" : html`${this.renderUsage(entry)}${this.renderRelated(entry)}`}

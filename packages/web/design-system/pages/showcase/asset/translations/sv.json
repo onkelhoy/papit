@@ -8,13 +8,18 @@
         "demos": "Demon",
         "tabs": {
             "label": "Sidor för {name}",
+            "overview": "översikt",
+            "introduction": "introduktion",
+            "about": "om",
             "showcase": "visning",
             "docs": "dokumentation",
             "interactive": "interaktivt",
-            "assets": "resurser"
+            "assets": "resurser",
+            "translations": "översättningar"
         },
         "sidebar": {
-            "home": "Översikt",
+            "home": "Hem",
+            "about": "Om",
             "docs": "Dokumentation",
             "packages": "Paket",
             "guides": "Guider",
@@ -51,7 +56,6 @@
             "audio": "Ljud",
             "video": "Video",
             "file": "Övriga filer",
-            "translations": "Översättningar",
             "uses": "Bygger på"
         },
         "translations": {

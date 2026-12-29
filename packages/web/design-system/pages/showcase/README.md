@@ -50,14 +50,15 @@ Filters and the manifest format are documented in [@papit/create](https://github
 
 ## Tabs
 
-A floating pill shows `<tab> | <theme> <language>`; hover, focus or a tap on the tab unfolds the others.
+A pill below the banner shows `<tab> | <theme> <language>` and sticks to the top when you scroll past it; hovering, focusing or tapping the tab unfolds the others.
 
 | Tab | Content | Shown when |
 | --- | --- | --- |
 | `showcase` | a banner with a live sample, the texts of `views/showcase.md`, every option from `analyse.json`, how to use it and related packages. A `views/showcase` folder replaces the options; without elements the first view is shown. Links the other views as demos | it has views, elements or a story |
 | `docs` | the README | always |
 | `interactive` | a live playground with a control per property, and API tables | `analyse.json` has elements |
-| `assets` | icons, images, audio, video, files and translations, plus links to the packages it's built on | it ships any |
+| `assets` | icons, images, audio, video and files, plus links to the packages it's built on | it ships any |
+| `translations` | its texts in every language, editable, see [Translations](#translations) | it ships any |
 
 A package changes this in its `package.json`:
 
@@ -97,7 +98,7 @@ Pair it with a clear label.
 ```
 ````
 
-Ids in the samples have to be unique on the page.
+Text can have `[links](#/ui/button)`. Ids in the samples have to be unique on the page.
 
 ## Sidebar and brand
 
@@ -109,7 +110,11 @@ Set in the root `package.json`:
         "groups": { "web/design-system/atoms": "ui/atoms" },
         "featured": ["ui"],
         "color": "#efa527",
-        "logo": "asset/logo.svg"
+        "logo": "asset/logo.svg",
+        "title": "papIT",
+        "slogan": "When you can't fix it, then pap it",
+        "introduction": "asset/introduction.md",
+        "about": "asset/about.md"
     }
 }
 ```
@@ -119,7 +124,13 @@ Set in the root `package.json`:
 | `groups` | Path prefix → sidebar folder, in the order they're listed. Urls stay the same |
 | `featured` | Top folders that come first, each as a section of its own. The others are listed under "Packages" |
 | `color` | Background of the banners and the active row, `--primary` without it. Text on it is dark or light by its lightness |
-| `logo` | Image next to the name |
+| `logo` | Image next to the name in the sidebar |
+| `title` | Name of the site, the root package's without it |
+| `slogan` | Line below the name on the overview |
+| `introduction` | Markdown file for the home page, the overview becomes its second tab |
+| `about` | Markdown file for a page about who's behind it, linked in the sidebar and footer |
+
+Both files are written like a [story](#story), starting with a `# title`. `{packages}` and `{components}` in them become how many there are.
 
 ## Routes
 
@@ -127,7 +138,9 @@ Routing is hash based, so any static host works.
 
 | Hash | Page |
 | --- | --- |
-| `#/` | overview of every package |
+| `#/` | the introduction, or the overview without one |
+| `#/overview` | overview of every package |
+| `#/about` | the page set in `papit.showcase` |
 | `#/docs` | the root README |
 | `#/translations` | every package's translations in one table |
 | `#/docs/<path>` | a markdown file from the docs folder, listed in its own sidebar section |
@@ -143,7 +156,7 @@ Package urls are their path below `packages/`, shortened by a prefix map in the 
 
 ## Translations
 
-`#/translations` has every package, the assets tab only its own. The table lists every key with a column per language. To add a language: export the CSV, add a column named after it (`sv-SE`), import it again, check the marked cells and download the JSON. The zip holds `<package>/translations/<language>.json`, ready for each `asset/translations/`. Nothing is uploaded.
+`#/translations` has every package, a package's translations tab only its own. The table lists every key with a column per language. To add a language: export the CSV, add a column named after it (`sv-SE`), import it again, check the marked cells and download the JSON. The zip holds `<package>/translations/<language>.json`, ready for each `asset/translations/`. Nothing is uploaded.
 
 ---
 
@@ -170,7 +183,7 @@ Package urls are their path below `packages/`, shortened by a prefix map in the 
 
 ## Pages
 
-`pap-showcase-overview`, `pap-showcase-landing`, `pap-showcase-interactive`, `pap-showcase-assets` and `pap-showcase-translations` render the generated pages. Each takes the package `entry`, the site `base` and, where it links to others, `packages`.
+`pap-showcase-overview`, `pap-showcase-landing`, `pap-showcase-interactive`, `pap-showcase-assets` and `pap-showcase-translations` render the generated pages, `pap-showcase-story` the introduction and about page from their `src`. Each takes the package `entry`, the site `base` and, where it links to others, `packages`.
 
 ## Helpers
 

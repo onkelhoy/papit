@@ -6,7 +6,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve("showcase");
-const TABS = ["showcase", "docs", "interactive", "assets"];
+const TABS = ["showcase", "docs", "interactive", "assets", "translations"];
 const TYPES = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".md": "text/markdown",
     ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg", ".wasm": "application/wasm",
@@ -27,7 +27,7 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf-8"));
-const queue = ["", "docs", "translations", ...manifest.packages.flatMap(entry => [...new Set([...entry.tabs, ...entry.views])].map(page => `${entry.url}/${page}`))]
+const queue = ["", ...(manifest.introduction ? ["overview"] : []), ...(manifest.about ? ["about"] : []), "docs", "translations", ...manifest.packages.flatMap(entry => [...new Set([...entry.tabs, ...entry.views])].map(page => `${entry.url}/${page}`))]
     .filter(url => !only || url.includes(only));
 const total = queue.length;
 const failed = [];
@@ -37,7 +37,7 @@ function hasContent(isTab) {
     const main = document.querySelector("pap-showcase")?.shadowRoot?.querySelector("main");
     if (!main || main.querySelector("[part=not-found]")) return false;
     const frame = main.querySelector("iframe");
-    if (frame) return !!frame.contentDocument?.body?.childElementCount;
+    if (frame) return !!frame.contentDocument?.body?.innerHTML.trim();
     const router = main.querySelector("pap-router");
     if (!router.hidden) return !!router.body?.childElementCount;
     const page = main.querySelector("[data-page], pap-markdown");

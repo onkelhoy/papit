@@ -15,7 +15,7 @@ export type ShowcaseSource = {
 
 /** `papit.showcase` in a package's package.json. */
 export type PackageShowcase = {
-    /** Tabs in order. `showcase`, `docs`, `interactive` and `assets` are built in, any other name is a `views/` folder. */
+    /** Tabs in order. `showcase`, `docs`, `interactive`, `assets` and `translations` are built in, any other name is a `views/` folder. */
     tabs?: string[];
     /** Views shown in an iframe instead of through the router: all, or by name. Default: every view of a game package. */
     frame?: boolean | string[];
@@ -35,6 +35,14 @@ export type RootShowcase = {
     color?: string;
     /** Logo image, relative to the root. */
     logo?: string;
+    /** Name shown in the site, the root package's without one. */
+    title?: string;
+    /** Line below the name on the home page. */
+    slogan?: string;
+    /** Markdown file (written like a `views/showcase.md`) for the home page, relative to the root; the overview becomes its second tab. */
+    introduction?: string;
+    /** Markdown file for a page about who's behind it, linked in the sidebar and footer. */
+    about?: string;
 };
 
 /** Which packages end up in the showcase. */
@@ -97,6 +105,11 @@ export type ShowcaseEntry = {
 export type ShowcaseManifest = {
     name: string;
     version: string;
+    /** From the root's `papit.showcase`. */
+    slogan?: string;
+    /** `pages/introduction.md` and `pages/about.md` exist. */
+    introduction?: boolean;
+    about?: boolean;
     /** The root package.json's description. */
     description?: string;
     /** Repository web URL, e.g. `https://github.com/acc/repo`. */

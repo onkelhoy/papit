@@ -2,6 +2,7 @@
 // system 
 import { bind, CustomElement, html, property } from "@papit/web-component";
 
+import { AudioMixer, type Voice } from "@papit/audio";
 import { GameEngine } from "@papit/game-engine";
 
 // local 
@@ -14,14 +15,60 @@ type Placement =
     | 'bottom-left' | 'bottom' | 'bottom-right'
     | 'random';
 
-/** Goes through fetch, which a static site maps to where its assets are (`new Audio(url)` can't be mapped). */
-function loadSound(url: string) {
-    const audio = new Audio();
-    fetch(url)
-        .then(response => response.ok ? response.blob() : Promise.reject(response.status))
-        .then(blob => { audio.src = URL.createObjectURL(blob); })
-        .catch(error => console.warn("[confetti] sound not loaded", url, error));
-    return audio;
+/** The sounds of a burst, `delay` in seconds. */
+const SOUNDS = {
+    pop: { url: "/pop.mp3", volume: 0.3, delay: 0 },
+    yay: { url: "/yay.mp3", volume: 0.23, delay: 0 },
+    horn: { url: "/horn.mp3", volume: 0.08, delay: 0.1 },
+};
+type SoundName = keyof typeof SOUNDS;
+
+// shared by every confetti on the page
+const buffers = new Map<SoundName, AudioBuffer>();
+let loading = false;
+let mixer: AudioMixer | undefined;
+let playing: Voice[] = [];
+
+/** Fetches and decodes the sounds once, so a burst only has to start them. */
+function loadSounds() {
+    if (loading) return;
+    loading = true;
+
+    // decoding needs a context, and an offline one needs no gesture
+    const context = new OfflineAudioContext(1, 1, 44100);
+    for (const name of Object.keys(SOUNDS) as SoundName[])
+    {
+        const { url } = SOUNDS[name];
+        fetch(url)
+            .then(response => response.ok ? response.arrayBuffer() : Promise.reject(response.status))
+            .then(data => context.decodeAudioData(data))
+            .then(buffer => buffers.set(name, buffer))
+            .catch(error => console.warn("[confetti] sound not loaded", url, error));
+    }
+}
+
+/** Takes over from the burst before it, which fades out quickly: cut off, it would click. */
+function playSounds(names: SoundName[]) {
+    // made on the first burst: on a phone it takes over the audio session
+    mixer ??= new AudioMixer({ buses: ["sfx"] });
+    if (mixer.state === "locked")
+    {
+        // without a click or key press the browser doesn't allow sound
+        if (!navigator.userActivation?.isActive) return;
+        mixer.unlock().catch(error => console.warn("[confetti] sound not allowed", error));
+    }
+
+    for (const voice of playing) voice.stop({ seconds: 0.08 });
+    playing = [];
+
+    for (const name of names)
+    {
+        const buffer = buffers.get(name);
+        if (!buffer) continue;
+        if (!mixer.has(name)) mixer.add(name, buffer);
+        const { volume, delay } = SOUNDS[name];
+        playing.push(mixer.play(name, { volume, when: mixer.context.currentTime + delay }));
+    }
 }
 
 export class Confetti extends CustomElement {
@@ -32,10 +79,6 @@ export class Confetti extends CustomElement {
     private isLooping = false;
 
     private controllButton: HTMLButtonElement | null = null;
-
-    static popSound: HTMLAudioElement;
-    static yaySound: HTMLAudioElement;
-    static hornSound: HTMLAudioElement;
 
     @property({ type: String }) placement: Placement = 'bottom';
     @property({ type: Boolean, attribute: "click" }) withClick = false;
@@ -64,20 +107,7 @@ export class Confetti extends CustomElement {
     constructor() {
         super();
 
-        if (!Confetti.popSound)
-        {
-            Confetti.popSound = loadSound("/pop.mp3");
-        }
-
-        if (!Confetti.yaySound)
-        {
-            Confetti.yaySound = loadSound("/yay.mp3");
-        }
-
-        if (!Confetti.hornSound)
-        {
-            Confetti.hornSound = loadSound("/horn.mp3");
-        }
+        loadSounds();
 
         // Get initial canvas size
         const rect = this.getBoundingClientRect();
@@ -192,35 +222,7 @@ export class Confetti extends CustomElement {
             this.y = y;
         }
 
-        // Play sounds
-        if (sound)
-        {
-            if (sound === true || sound.pop)
-            {
-                Confetti.popSound.pause();
-                Confetti.popSound.currentTime = 0;
-                Confetti.popSound.volume = 0.3;
-                Confetti.popSound.play();
-            }
-
-            if (sound === true || sound.yay)
-            {
-                Confetti.yaySound.pause();
-                Confetti.yaySound.currentTime = 0;
-                Confetti.yaySound.volume = 0.23;
-                Confetti.yaySound.play();
-            }
-
-            if (sound === true || sound.horn)
-            {
-                setTimeout(() => {
-                    Confetti.hornSound.pause();
-                    Confetti.hornSound.currentTime = 0;
-                    Confetti.hornSound.volume = 0.08;
-                    Confetti.hornSound.play();
-                }, 100);
-            }
-        }
+        if (sound) playSounds((Object.keys(SOUNDS) as SoundName[]).filter(name => sound === true || sound[name]));
 
         if (clear) this.particleSystem.clear();
 

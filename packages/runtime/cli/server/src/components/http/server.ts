@@ -12,6 +12,7 @@ import { Terminal } from "@papit/terminal";
 import { HttpError, MethodNotAllowedError } from "components/errors";
 import { streamAsset, type Translations } from "components/asset";
 import { getHTML } from "components/html/html";
+import { createMarkdown, isMarkdown, wantsPreview } from "components/html/markdown";
 
 // local imports 
 import { bundler } from "components/file/bundler";
@@ -95,6 +96,7 @@ export function start(
                     throw new MethodNotAllowedError();
                 }
 
+                const israw = /\?(?:.*&)?raw\b/.test(req.url ?? "");
                 if (req.url) req.url = decodePath(pathname(req.url));
 
                 if (req.url?.startsWith("/.well-known"))
@@ -154,6 +156,18 @@ export function start(
                         url.absolute = potential;
                         url.relative = path.join(url.relative, "index.html");
                     }
+                }
+
+                // not cached: the same file is also served as it is
+                if (isMarkdown(url.absolute) && stat.isFile() && (israw || wantsPreview(req)))
+                {
+                    const text = fs.readFileSync(url.absolute, { encoding: "utf-8" });
+                    res.statusCode = 200;
+                    res.setHeader("Cache-Control", "no-store");
+                    // browsers download text/markdown instead of showing it
+                    res.setHeader("Content-Type", `text/${israw ? "plain" : "html"}; charset=utf-8`);
+                    res.end(israw ? text : createMarkdown(text, path.relative(Information.root.location, url.absolute), serverPackageLocation));
+                    return;
                 }
 
                 const cached = htmlcache.get(url) ?? bundlecache.get(url) ?? filecache.get(url);

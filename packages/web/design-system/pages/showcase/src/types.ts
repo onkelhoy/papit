@@ -41,6 +41,12 @@ export type ShowcaseEntry = {
 export type ShowcaseManifest = {
     name: string;
     version: string;
+    /** Line below the name on the overview. */
+    slogan?: string;
+    /** `pages/introduction.md` exists: the home page, with the overview as its second tab. */
+    introduction?: boolean;
+    /** `pages/about.md` exists: who's behind it. */
+    about?: boolean;
     /** The root package.json's description, shown on the overview. */
     description?: string;
     /** Repository web URL, shown in the footer. */

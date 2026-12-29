@@ -60,6 +60,14 @@ describe("writeSite", () => {
         assert.deepStrictEqual(manifest.docs[0].children[0], { name: "start", path: "guides/start", package: "guides/start.md", children: [] });
     });
 
+    it("copies the introduction and about pages the root points at", () => {
+        write(path.join(root, "asset", "me.md"), "# me");
+        const manifest = writeSite({ root, name: "x", version: "1", sources: [], entries: [], template, output, config: { about: "asset/me.md" } });
+        assert.strictEqual(fs.readFileSync(path.join(output, "pages/about.md"), "utf-8"), "# me");
+        assert.strictEqual(manifest.about, true);
+        assert.strictEqual(manifest.introduction, undefined);
+    });
+
     it("refuses an output that contains the workspace root", () => {
         assert.throws(() => writeSite({ root, name: "x", version: "1", sources: [], entries: [], template, output: path.dirname(root) }));
         assert.throws(() => writeSite({ root, name: "x", version: "1", sources: [], entries: [], template, output: root }));

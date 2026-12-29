@@ -59,7 +59,7 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
     fs.rmSync(output, { recursive: true, force: true });
     fs.mkdirSync(output, { recursive: true });
 
-    copyTemplate(options.template, output, options.title ?? options.name);
+    copyTemplate(options.template, output, options.title ?? options.config?.title ?? options.name);
 
     const readme = path.join(root, "README.md");
     if (fs.existsSync(readme)) fs.copyFileSync(readme, path.join(output, "README.md"));
@@ -90,6 +90,15 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
         fs.copyFileSync(path.join(root, options.config.logo), path.join(output, logo));
     }
 
+    const pages: { introduction?: boolean; about?: boolean } = {};
+    for (const name of ["introduction", "about"] as const)
+    {
+        const file = options.config?.[name];
+        if (!file) continue;
+        fs.cpSync(path.join(root, file), path.join(output, "pages", `${name}.md`));
+        pages[name] = true;
+    }
+
     const docs = options.docs && fs.existsSync(options.docs)
         ? listFiles(options.docs).filter(file => file.endsWith(".md"))
         : [];
@@ -99,8 +108,10 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
     }
 
     const manifest: ShowcaseManifest = {
-        name: options.name,
+        name: options.config?.title ?? options.name,
         version: options.version,
+        slogan: options.config?.slogan,
+        ...pages,
         description: options.description,
         repository: options.repository,
         license: options.license,

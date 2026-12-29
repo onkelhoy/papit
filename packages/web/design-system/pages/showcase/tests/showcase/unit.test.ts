@@ -47,10 +47,11 @@ test.describe("@papit/showcase route", () => {
                 const { entry, ...route } = (window as any).showcase.resolveRoute(hash, data);
                 return { ...route, ...(entry && { name: entry.name }) };
             };
-            return ["#/", "#/docs", "#/docs/guides/start", "#/ui", "#/ui/atoms", "#/ui/input/", "#/ui/input/docs", "#/ui/input/extra", "#/runtime/lexer", "#/ui/input/a/b", "#/ui/inputs"].map(resolve);
+            return ["#/", "#/overview", "#/docs", "#/docs/guides/start", "#/ui", "#/ui/atoms", "#/ui/input/", "#/ui/input/docs", "#/ui/input/extra", "#/runtime/lexer", "#/ui/input/a/b", "#/ui/inputs"].map(resolve);
         });
 
         expect(routes).toEqual([
+            { group: "", page: "introduction" },
             { group: "", page: "showcase" },
             { group: "", page: "docs" },
             { doc: "guides/start.md" },
@@ -70,17 +71,36 @@ test.describe("@papit/showcase route", () => {
         await expect(page.locator("pap-showcase [part=not-found]")).toContainText("ui/input/nope");
     });
 
-    test("a repository link to a package stays in the showcase", async ({ page }) => {
+    test("links to files of the site become routes, others go to the repository", async ({ page }) => {
         await open(page);
-        const route = (link: string) => page.evaluate(link => (window as any).showcase.repositoryRoute(link, document.querySelector("pap-showcase")!.data), link);
-        expect(await route("https://github.com/x/papit/tree/main/packages/web/atoms/input")).toBe("#/ui/input/docs");
-        expect(await route("https://github.com/x/papit/issues")).toBeUndefined();
+        const links = await page.evaluate(() => {
+            const { data } = document.querySelector("pap-showcase")!;
+            return [
+                "https://github.com/x/papit/tree/main/packages/web/atoms/input",
+                "https://github.com/x/papit/blob/main/docs/guides/start.md",
+                "https://x.dev/papit/packages/web/atoms/input/README.md#usage",
+                "https://x.dev/papit/docs/guides/start.md",
+                "https://x.dev/papit/README.md",
+                "https://x.dev/papit/CONTRIBUTING.md",
+                "https://github.com/x/papit/issues",
+                "https://example.com/README.md",
+            ].map(link => (window as any).showcase.documentLink(link, data, "https://x.dev/papit/") ?? null);
+        });
+        expect(links).toEqual(["#/ui/input/docs", "#/docs/guides/start", "#/ui/input/docs", "#/docs/guides/start", "#/docs", "https://github.com/x/papit/blob/main/CONTRIBUTING.md", null, null]);
+    });
+
+    test("a link in a README opens inside the showcase", async ({ page }) => {
+        await open(page, "#/docs");
+        await page.locator("pap-showcase main").getByRole("link", { name: "the guide" }).click();
+        await expect(page).toHaveURL(/#\/docs\/guides\/start$/);
+        await expect(page.locator("pap-showcase main h1")).toHaveText("Getting started");
+        await expect(page.locator("pap-showcase pap-sidebar")).toBeVisible();
     });
 });
 
 test.describe("@papit/showcase pages", () => {
     test("overview lists every package", async ({ page }) => {
-        await open(page);
+        await open(page, "#/overview");
         await expect(page.locator("pap-showcase-overview").getByRole("link", { name: /text input/ })).toHaveAttribute("href", "#/ui/input");
         await expect(page.locator("pap-showcase-overview").getByRole("listitem")).toHaveCount(3);
     });
@@ -101,6 +121,11 @@ test.describe("@papit/showcase pages", () => {
 
         await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
         await expect(frame.contentFrame().locator("html")).toHaveAttribute("data-theme", "dark");
+
+        // the page scrolls instead of the frame
+        await frame.contentFrame().getByTestId("framed-view").evaluate(el => { el.style.height = "2000px"; });
+        await expect.poll(() => frame.evaluate((el: HTMLIFrameElement) => el.clientHeight - el.contentDocument!.documentElement.scrollHeight)).toBe(0);
+        await expect.poll(() => frame.evaluate(el => el.clientHeight)).toBeGreaterThanOrEqual(2000);
     });
 
     test("root README, documentation files and a package without README", async ({ page }) => {
@@ -136,11 +161,39 @@ test.describe("@papit/showcase landing", () => {
     });
 });
 
+test.describe("@papit/showcase home", () => {
+    test("the introduction comes first, written in markdown, the overview is the second tab", async ({ page }) => {
+        await open(page);
+        const main = page.locator("pap-showcase main");
+        const tabs = page.locator("pap-showcase [part=tabs]");
+        await expect(tabs.getByRole("link")).toHaveText(["introduction", "overview"]);
+        await expect(main.getByRole("heading", { level: 1 })).toHaveText("Welcome");
+        await expect(main.getByText("3 packages")).toBeVisible();
+        await expect(main.getByRole("link", { name: "a link" })).toHaveAttribute("href", "#/ui/input");
+        await expect(tabs.getByRole("link", { name: "introduction" })).toHaveAttribute("aria-current", "page");
+
+        await page.evaluate(() => { window.location.hash = "#/overview"; });
+        await expect(main.getByRole("heading", { level: 1 })).toHaveText("papit");
+        await expect(tabs.getByRole("link", { name: "overview" })).toHaveAttribute("aria-current", "page");
+    });
+
+    test("the pill rests below the banner and sticks to the top once scrolled past", async ({ page }) => {
+        await open(page, "#/ui/switch");
+        const top = () => page.evaluate(() => document.querySelector("pap-showcase")!.shadowRoot!.querySelector("[part=pill]")!.getBoundingClientRect().top);
+        const banner = page.locator("pap-showcase [part=hero]");
+        await expect.poll(async () => await top() - await banner.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
+
+        await page.evaluate(() => { document.body.style.paddingBottom = "0"; document.querySelector("pap-showcase")!.style.minHeight = "4000px"; window.scrollTo(0, 2000); });
+        await expect.poll(top).toBeGreaterThan(0);
+        await expect.poll(top).toBeLessThan(80);
+    });
+});
+
 test.describe("@papit/showcase pill", () => {
     test("focus opens the tabs, a tab navigates", async ({ page }) => {
         await open(page, "#/ui/input");
         const tabs = page.locator("pap-showcase").getByRole("navigation", { name: "Pages of input" }).getByRole("link");
-        await expect(tabs).toHaveText(["showcase", "docs", "interactive", "assets"]);
+        await expect(tabs).toHaveText(["showcase", "docs", "interactive", "translations"]);
 
         await tabs.first().focus();
         await tabs.nth(1).click();
@@ -148,14 +201,17 @@ test.describe("@papit/showcase pill", () => {
         await expect(tabs.nth(1)).toHaveAttribute("aria-current", "page");
     });
 
-    test("a tap on the current tab pins it open, Escape closes", async ({ page }) => {
+    test("a tap on the current tab pins it open, Escape closes", async ({ browser }) => {
+        // a real tap: a mouse unfolds the tabs by hovering, which moves the link away during the click
+        const page = await browser.newPage({ hasTouch: true });
         await open(page, "#/ui/input");
         const current = page.locator("pap-showcase [part=tabs] a[aria-current=page]");
         const pinned = () => page.evaluate(() => document.querySelector("pap-showcase")!.pillopen);
-        await current.click();
+        await current.tap();
         expect(await pinned()).toBe(true);
         await page.keyboard.press("Escape");
         expect(await pinned()).toBe(false);
+        await page.close();
     });
 });
 
@@ -174,7 +230,7 @@ test.describe("@papit/showcase interactive", () => {
 
 test.describe("@papit/showcase translations", () => {
     test("importing a CSV adds a language and exports it as json", async ({ page }) => {
-        await open(page, "#/ui/input/assets");
+        await open(page, "#/ui/input/translations");
         const table = page.locator("pap-showcase-translations");
         await expect(table.getByRole("rowheader")).toHaveText(["input.clear"]);
 

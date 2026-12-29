@@ -16,8 +16,8 @@ export function titleOf(name: string) {
     return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** What a package is called on its page: components get a title, libraries keep the name you import. */
+/** What a package is called on its page: components and themes get a title, libraries keep the name you import. */
 export function nameOf(entry: ShowcaseEntry) {
     const name = entry.name.replace(/^@[^/]+\//, "");
-    return entry.analyse ? titleOf(name) : name;
+    return entry.analyse || entry.type.includes("theme") ? titleOf(name) : name;
 }

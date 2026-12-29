@@ -8,13 +8,18 @@
         "demos": "Demos",
         "tabs": {
             "label": "Pages of {name}",
+            "overview": "overview",
+            "introduction": "introduction",
+            "about": "about",
             "showcase": "showcase",
             "docs": "docs",
             "interactive": "interactive",
-            "assets": "assets"
+            "assets": "assets",
+            "translations": "translations"
         },
         "sidebar": {
-            "home": "Overview",
+            "home": "Home",
+            "about": "About",
             "docs": "Documentation",
             "packages": "Packages",
             "guides": "Guides",
@@ -51,7 +56,6 @@
             "audio": "Audio",
             "video": "Video",
             "file": "Other files",
-            "translations": "Translations",
             "uses": "Built on"
         },
         "translations": {

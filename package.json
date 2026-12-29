@@ -1,7 +1,7 @@
 {
   "name": "@papit/root",
   "version": "0.0.1",
-  "description": "A ecosystem designed to be generic and easy to extend. Intended use for creating packages in a monorepo setup",
+  "description": "An ecosystem designed to be generic and easy to extend. Intended use for creating packages in a monorepo setup",
   "private": true,
   "repository": {
     "type": "git",
@@ -73,7 +73,11 @@
         "ui"
       ],
       "color": "#efa527",
-      "logo": "asset/logo.svg"
+      "logo": "asset/logo.svg",
+      "title": "papIT",
+      "slogan": "When you can't fix it, then pap it",
+      "introduction": "asset/introduction.md",
+      "about": "asset/about.md"
     }
   },
   "dependencies": {

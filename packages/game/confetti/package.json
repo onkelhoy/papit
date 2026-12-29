@@ -59,6 +59,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@papit/audio": "0.0.1",
     "@papit/game-engine": "0.3.0",
     "@papit/web-component": "0.0.14"
   },

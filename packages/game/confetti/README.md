@@ -101,7 +101,7 @@ None.
 
 # Sound effects
 
-With `sound` on, every burst plays `/pop.mp3`, `/yay.mp3` and `/horn.mp3`. The paths are absolute to your site root. The package ships the files in `asset/audio/`, so copy or serve them at those paths. The audio elements are created once and shared by every `<pap-confetti>` on the page.
+With `sound` on, every burst plays `/pop.mp3`, `/yay.mp3` and `/horn.mp3`. The paths are absolute to your site root. The package ships the files in `asset/audio/`, so copy or serve them at those paths. They are decoded once and played through one [`@papit/audio`](https://www.npmjs.com/package/@papit/audio) mixer shared by every `<pap-confetti>` on the page, so a new burst fades out the sounds of the one before it. Browsers only allow sound after a click or key press; a burst before that is silent.
 
 ---
 
