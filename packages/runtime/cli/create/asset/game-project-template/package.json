@@ -1,0 +1,65 @@
+{
+    "name": "VARIABLE_NAME",
+    "version": "0.0.0",
+    "description": "VARIABLE_DESCRIPTION",
+    "private": true,
+    "scripts": {
+        "analyse": "npm run analyse --workspaces --if-present",
+        "publish": "node bin/publish.mjs",
+        "clean": "node bin/clean.mjs",
+        "build": "npx @papit/build",
+        "test": "node bin/test.mjs",
+        "create": "npm create @papit -- --package",
+        "showcase": "node bin/showcase.mjs",
+        "start": "npm start --workspace=VARIABLE_SCOPE/app",
+        "version:reset": "npx @papit/version --reset",
+        "version:sync": "npx @papit/version --sync",
+        "site": "node bin/site.mjs"
+    },
+    "keywords": [
+        "typescript",
+        "papit"
+    ],
+    "packageManager": "npm@11.6.2",
+    "engines": {
+        "node": ">=20"
+    },
+    "author": "VARIABLE_USER",
+    "license": "VARIABLE_PROJECTLICENSE",
+    "repository": {
+        "type": "git",
+        "url": "git+VARIABLE_GITHUB_REPO.git"
+    },
+    "workspaces": [
+        "packages/**/*",
+        "!packages/**/asset/**",
+        "!packages/**/dist/**"
+    ],
+    "devDependencies": {
+        "esbuild": "0.27.2",
+        "typescript": "5.9.3",
+        "@papit/bundle-ts": "*",
+        "@papit/bundle-js": "*",
+        "@papit/arguments": "*",
+        "@papit/terminal": "*",
+        "@papit/information": "*",
+        "@papit/build": "*",
+        "@papit/server": "*",
+        "@papit/static": "*",
+        "@papit/create": "*",
+        "@papit/version": "*",
+        "@papit/analyse": "*",
+        "@papit/react": "*"
+    },
+    "dependencies": {
+        "@papit/showcase": "*",
+        "@papit/theme": "*",
+        "@papit/translator": "*"
+    },
+    "papit": {
+        "htmlprefix": "game",
+        "showcase": {
+            "title": "VARIABLE_TITLE"
+        }
+    }
+}

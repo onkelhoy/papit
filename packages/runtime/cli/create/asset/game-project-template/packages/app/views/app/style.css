@@ -1,0 +1,14 @@
+@import "@papit/theme";
+
+body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--background);
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}

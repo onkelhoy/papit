@@ -5,9 +5,21 @@ import { Arguments } from "@papit/arguments";
 import { Terminal } from "@papit/terminal";
 import { copyFolder, getLogoURL } from "../util";
 
+/** What a project can start from, each one is a flag too: `--game`. */
+export const PROJECT_TYPES = ["standard", "game"];
+
 export async function projectRunner(createPackageLocation: string) {
     Terminal.write("Project Creation\n")
     Terminal.createSession();
+
+    let type = PROJECT_TYPES.find(type => Arguments.has(type));
+    if (type === undefined && Arguments.has("destination")) type = "standard"; // never prompts
+    if (type === undefined)
+    {
+        Terminal.write("type of project");
+        type = (await Terminal.option(PROJECT_TYPES)).text;
+        Terminal.clearSession();
+    }
 
     let name = Arguments.string("name");
     if (name === undefined)
@@ -110,20 +122,28 @@ export async function projectRunner(createPackageLocation: string) {
         close();
     }
 
-    // Copy package template
-    await copyFolder(path.join(createPackageLocation, "asset/project-template"), location, async (file, src) => {
-        if (src.endsWith(".gitkeep")) return false;
+    // Copy project template, the game template goes over it
+    const templates = ["project-template"];
+    if (type === "game") templates.push("game-project-template");
 
-        const final = file
-            .replace(/VARIABLE_NAME/g, `@${name}/root`)
-            .replace(/VARIABLE_DESCRIPTION/g, description)
-            .replace(/VARIABLE_PROJECTLICENSE/g, license || "MIT")
-            .replace(/VARIABLE_LOGO/g, getLogoURL(repository))
-            .replace(/VARIABLE_GITHUB_REPO/g, repository)
-            .replace(/VARIABLE_USER/g, process.env.USER ?? "anonymous");
+    for (const template of templates)
+    {
+        await copyFolder(path.join(createPackageLocation, "asset", template), location, async (file, src) => {
+            if (src.endsWith(".gitkeep")) return false;
 
-        return final;
-    });
+            const final = file
+                .replace(/VARIABLE_NAME/g, `@${name}/root`)
+                .replace(/VARIABLE_SCOPE/g, `@${name}`)
+                .replace(/VARIABLE_TITLE/g, name)
+                .replace(/VARIABLE_DESCRIPTION/g, description)
+                .replace(/VARIABLE_PROJECTLICENSE/g, license || "MIT")
+                .replace(/VARIABLE_LOGO/g, getLogoURL(repository))
+                .replace(/VARIABLE_GITHUB_REPO/g, repository)
+                .replace(/VARIABLE_USER/g, process.env.USER ?? "anonymous");
+
+            return final;
+        });
+    }
 
 
     if (initgit)
