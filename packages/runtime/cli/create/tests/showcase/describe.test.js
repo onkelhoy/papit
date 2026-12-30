@@ -69,7 +69,7 @@ describe("describePackage", () => {
             type: ["web-component"],
             path: "web/atoms/input",
             url: "ui/input",
-            tabs: ["showcase", "docs", "assets", "translations"],
+            tabs: ["showcase", "docs", "assets", "translations", "experiment"],
             views: ["showcase", "experiment", "raw"],
             frames: [],
             variations: false,

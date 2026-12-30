@@ -59,6 +59,7 @@ A pill below the banner shows `<tab> | <theme> <language>` and sticks to the top
 | `interactive` | a live playground with a control per property, and API tables | `analyse.json` has elements |
 | `assets` | icons, images, audio, video and files, plus links to the packages it's built on | it ships any |
 | `translations` | its texts in every language, editable, see [Translations](#translations) | it ships any |
+| `experiment` | `views/experiment` | it has that view, and the showcase tab isn't showing it already |
 
 A package changes this in its `package.json`:
 
@@ -74,7 +75,7 @@ A package changes this in its `package.json`:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `tabs` | the four above | Tabs in order. Any other name is a `views/` folder |
+| `tabs` | the ones above | Tabs in order. Any other name is a `views/` folder |
 | `frame` | `true` for game packages and packages using one | Show views in an iframe instead of through the router: `true` or a list of view names. For pages that need a `document` of their own |
 | `variations` | `true` | What's generated from `analyse.json`: a sample per option, only the `"example"` (for overlays), or `false` for the first view |
 

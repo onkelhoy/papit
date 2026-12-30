@@ -243,13 +243,13 @@ export class Treeview extends CustomElement {
     //     this.nodes[index].focus();
     // }
 
-    private setFocus(index: number) {
+    private setFocus(index: number, options?: FocusOptions) {
         const prev = this.getFocus();
         if (prev !== -1) this.nodes[prev].tabIndex = -1;
         this.tabIndex = -1; // step aside while navigating
         this.dispatchEvent(new Event("active"));
         this.nodes[index].tabIndex = 0;
-        this.nodes[index].focus();
+        this.nodes[index].focus(options);
     }
 
     /** Returns the index of the next visible node after `from`, or null if none. */
@@ -414,6 +414,7 @@ export class Treeview extends CustomElement {
      *
      * Clicking a branch toggles its expanded state.
      * Clicking a leaf selects it.
+     * A click between two nested rows lands on their branch, but isn't meant for it.
      */
     @bind
     private handleclick(e: MouseEvent) {
@@ -421,8 +422,11 @@ export class Treeview extends CustomElement {
         if (!target) return;
         const index = this.nodes.indexOf(target);
         if (index === -1) return;
+        const group = target.shadowRoot?.querySelector("[part=group]") ?? target.querySelector(":scope > [role=group]");
+        if (group && e.composedPath().includes(group)) return;
 
-        this.setFocus(index);
+        // the row is already in view, scrolling would move it away from the pointer
+        this.setFocus(index, { preventScroll: true });
 
         if (this.isExpandable(target))
         {

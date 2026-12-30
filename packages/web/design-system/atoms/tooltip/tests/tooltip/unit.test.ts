@@ -1,69 +1,50 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
-  // Navigate to your test page
-  await page.goto('tests/tooltip/');
-});
-
-declare global {
-  interface Window {
-    EVENT_EMITTED: any;
-  }
-}
+const tip = (page: Page) => page.locator("#tip");
+const trigger = (page: Page) => page.locator("[popovertarget=tip]");
 
 test.describe("@papit/tooltip unit tests", () => {
-  test('available in DOM', async ({ page }) => {
-    // Interact with your component and make assertions
-    const component = await page.$('pap-tooltip');
-    expect(component).not.toBeNull();
-  });
+    test.beforeEach(async ({ page }) => {
+        await page.goto('tests/tooltip/');
+    });
+
+    test("hover shows it, leaving hides it", async ({ page }) => {
+        await trigger(page).hover();
+        await expect(tip(page)).toBeVisible();
+        await page.getByText("Other").hover();
+        await expect(tip(page)).toBeHidden();
+    });
+
+    test("keyboard focus shows it, Escape hides it and keeps the focus", async ({ page }) => {
+        // Safari on a Mac doesn't tab to buttons by default
+        await trigger(page).focus();
+        await expect(trigger(page)).toBeFocused();
+        await expect(tip(page)).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(tip(page)).toBeHidden();
+        await expect(trigger(page)).toBeFocused();
+    });
+
+    test("pressing the trigger hides it until the pointer comes back", async ({ page }) => {
+        await page.getByText("Save", { exact: true }).hover();
+        await expect(tip(page)).toBeVisible();
+        await page.mouse.down();
+        await page.mouse.up();
+        await expect(tip(page)).toBeHidden();
+        // moving on inside the trigger
+        await page.getByText("now", { exact: true }).hover();
+        await expect(tip(page)).toBeHidden();
+        await page.getByText("Other").hover();
+        await trigger(page).hover();
+        await expect(tip(page)).toBeVisible();
+    });
 });
 
-test.describe.skip("helpers", () => {
-  test("wait for event : enter press", async ({ page }) => {
-    const target = page.getByTestId("base-target");
-    await page.evaluate(() => {
-      window.EVENT_EMITTED = null;
-      const target = document.querySelector<HTMLElement>("*[data-testid='base-target']");
-      if (!target) return;
-
-      target.addEventListener("event-name", () => {
-        window.EVENT_EMITTED = true;
-      });
-
-      target.focus();
-      target.dispatchEvent(new KeyboardEvent("up", { key: "Enter" }));
-      // enter is tricky to capture so we make sure to dispatch inside evalute
-    });
-
-    await target.focus();
-    await target.press("Enter");
-
-    expect(await page.evaluate(() => window.EVENT_EMITTED)).toBeTruthy();
-  });
-
-  test("should submit a form", async ({ page }) => {
-    // NOTE this requires in main.js you have form.onsubmit = (e) => { e.preventDefault() }
-    // setting this in evaluate did not work.. (maybe with page.evalute)
-
-    await page.getByTestId("a").fill("hello");
-    await page.getByTestId("submit").click();
-
-    const results = await page.evaluate(() => {
-      const form = document.querySelector("form");
-      if (!form) return null;
-
-      const formdata = new FormData(form);
-      return {
-        a: formdata.get("a"),
-        b: formdata.get("b"),
-      }
-    });
-
-    expect(results).not.toBe(null);
-    expect(results).toMatchObject({
-      a: "hello",
-      b: "value",
-    });
-  });
+test("a tap doesn't show it", async ({ browser }) => {
+    const page = await browser.newPage({ hasTouch: true });
+    await page.goto('tests/tooltip/');
+    await trigger(page).tap();
+    await page.waitForTimeout(200);
+    await expect(tip(page)).toBeHidden();
+    await page.close();
 });

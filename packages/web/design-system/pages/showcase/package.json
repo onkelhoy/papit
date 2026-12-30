@@ -9,7 +9,7 @@
         "documentation",
         "storybook"
     ],
-    "version": "0.0.1",
+    "version": "0.0.2",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -63,18 +63,18 @@
     "dependencies": {
         "@papit/button": "0.1.11",
         "@papit/checkbox": "0.0.9",
-        "@papit/codeblock": "0.1.19",
+        "@papit/codeblock": "0.1.20",
         "@papit/icon": "0.1.14",
         "@papit/input": "0.0.11",
         "@papit/language-picker": "0.0.3",
         "@papit/markdown": "0.0.10",
         "@papit/router": "0.1.11",
         "@papit/server": "1.0.16",
-        "@papit/sidebar": "0.0.14",
+        "@papit/sidebar": "0.0.15",
         "@papit/switch": "0.1.14",
-        "@papit/theme-picker": "0.0.16",
+        "@papit/theme-picker": "0.0.17",
         "@papit/translator": "0.1.2",
-        "@papit/treeview": "0.0.15",
+        "@papit/treeview": "0.0.16",
         "@papit/web-component": "0.0.14"
     },
     "peerDependencies": {

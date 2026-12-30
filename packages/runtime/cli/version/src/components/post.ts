@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { Arguments } from "@papit/arguments";
 import { Terminal } from "@papit/terminal";
 import { Information, LocalPackage, PackageNode, RootPackage } from "@papit/information";
+import { syncSkipped } from "./skipped";
 
 export async function post(packageJSON: LocalPackage | RootPackage) {
 
@@ -49,6 +50,7 @@ export async function post(packageJSON: LocalPackage | RootPackage) {
         }
     }
 
+    for (const name of syncSkipped()) Terminal.write(Terminal.blue(name), "skipped, dependencies updated");
 
     fs.renameSync(lockfilepath, path.join(Information.root.location, "package-lock.json"));
 }

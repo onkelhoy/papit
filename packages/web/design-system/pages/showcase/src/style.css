@@ -11,11 +11,15 @@
     /* brand: the manifest's color, with an ink that's readable on it */
     --accent: var(--showcase-color, var(--primary));
     --accent-ink: oklch(from var(--accent) clamp(0.24, (0.62 - l) * 999, 0.98) 0.045 h);
-    --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
     /* white islands on a gray page, wells inside them */
     --page: var(--background);
     --island: var(--background-light, Canvas);
     --well: color-mix(in oklab, var(--page) 60%, var(--island));
+    /* the line along an open folder: its width, the space around the current row, the radius of its turns */
+    --rail: 2px;
+    --rail-gap: 4px;
+    --rail-turn: 6px;
+    --rail-color: color-mix(in srgb, var(--text, currentColor) 20%, var(--island));
     --line: color-mix(in srgb, var(--text, currentColor) 9%, transparent);
     --island-radius: 1.25rem;
     --pill-height: 2.75rem;
@@ -150,18 +154,9 @@ pap-sidebar {
     }
 
     &[aria-current="page"] {
-        background-color: var(--accent-soft);
+        background-color: var(--accent);
+        color: var(--accent-ink);
         font-weight: 600;
-
-        &::before {
-            content: "";
-            position: absolute;
-            inset-block: 0.5rem;
-            inset-inline-start: 0;
-            width: 3px;
-            border-radius: 3px;
-            background-color: var(--accent);
-        }
     }
 }
 
@@ -191,17 +186,20 @@ pap-treeitem {
     --treeitem-hover: var(--well);
     --treeitem-selected: transparent;
 
+    position: relative;
     font-size: 0.9375rem;
 
-    /* below the folder's label */
+    /* below the folder's label; the line runs down from the folder's icon */
     pap-treeitem {
         --indent: 2rem;
         --leaf-indent: 2.75rem;
+        --line-x: 1.3125rem;
     }
 
     pap-treeitem pap-treeitem {
         --indent: 3.25rem;
         --leaf-indent: 4rem;
+        --line-x: 2.5625rem;
     }
 
     &::part(content) {
@@ -234,21 +232,95 @@ pap-treeitem {
     }
 
     &::part(group) {
-        position: relative;
         margin-bottom: var(--space-2, 0.5rem);
     }
 
-    /* an open folder: a line from its icon along everything in it */
-    &::part(group)::before {
+    /* holds the margins of its rows, so the parts of the line meet and a tap can't fall in between */
+    pap-treeitem {
+        display: flow-root;
+    }
+
+    /* an open folder: every row in it draws its part of the line */
+    pap-treeitem::before {
         content: "";
         position: absolute;
         z-index: 1;
         inset-block: 0;
-        inset-inline-start: calc(var(--indent) + 0.5625rem);
-        width: 2px;
-        border-radius: 2px;
-        background-color: color-mix(in srgb, var(--text, currentColor) 20%, transparent);
+        inset-inline-start: var(--line-x);
+        width: var(--rail);
+        background-color: var(--rail-color);
         pointer-events: none;
+    }
+
+    /* the current row is a pill the line goes around: out to the left above it, and back below */
+    pap-treeitem.current {
+        --pill-x: calc(var(--line-x) - 0.5625rem);
+
+        > a {
+            margin-inline-start: var(--pill-x);
+            padding-inline-start: calc(var(--leaf-indent) - var(--pill-x));
+        }
+
+        &::before {
+            inset-block: calc(-1 * var(--rail-gap));
+            inset-inline-start: calc(var(--pill-x) - var(--rail-gap));
+            width: calc(var(--line-x) - var(--pill-x) + var(--rail-gap) - var(--rail-turn) + var(--rail));
+            box-sizing: border-box;
+            border: var(--rail) solid var(--rail-color);
+            border-inline-end: none;
+            border-start-start-radius: calc(0.75rem + var(--rail-gap));
+            border-end-start-radius: calc(0.75rem + var(--rail-gap));
+            background: none;
+        }
+
+        /* the two corners where it leaves the line and joins it again */
+        &::after {
+            --corner: transparent calc(var(--rail-turn) - var(--rail) - 0.5px), var(--rail-color) calc(var(--rail-turn) - var(--rail)) var(--rail-turn), transparent calc(var(--rail-turn) + 0.5px);
+
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset-block: calc(var(--rail) - var(--rail-gap) - var(--rail-turn));
+            inset-inline-start: calc(var(--line-x) + var(--rail) - var(--rail-turn));
+            width: var(--rail-turn);
+            background:
+                radial-gradient(circle at 0 0, var(--corner)) top / 100% var(--rail-turn) no-repeat,
+                radial-gradient(circle at 0 100%, var(--corner)) bottom / 100% var(--rail-turn) no-repeat;
+            pointer-events: none;
+        }
+    }
+
+    /* the rows next to it leave room for those corners */
+    pap-treeitem:has(+ .current)::before {
+        inset-block-end: calc(var(--rail-gap) + var(--rail-turn) - var(--rail));
+    }
+
+    .current + pap-treeitem::before {
+        inset-block-start: calc(var(--rail-gap) + var(--rail-turn) - var(--rail));
+    }
+}
+
+/* a finger needs more room than a pointer, and no gaps to miss a row in */
+@media (pointer: coarse) {
+    [part="navigation"] {
+        ul {
+            gap: 0;
+        }
+
+        a,
+        .leaf > a,
+        pap-treeitem::part(content) {
+            min-height: 2.75rem;
+        }
+
+        pap-treeitem::part(content) {
+            margin-block: 0;
+        }
+
+        a,
+        pap-treeitem {
+            touch-action: manipulation;
+        }
     }
 }
 
@@ -465,8 +537,13 @@ pap-sidebar:not([open]) [part="navigation"] {
     }
 }
 
-[part~="readme"],
+/* a view brings its own layout and islands */
 [part="view"] {
+    display: block;
+    min-width: 0;
+}
+
+[part~="readme"] {
     display: block;
     min-width: 0;
     padding: clamp(1.25rem, 4vw, 3rem);

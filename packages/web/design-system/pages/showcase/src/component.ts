@@ -22,7 +22,7 @@ import { translate, translator, useTranslator } from "@papit/translator";
 // local
 import sheet from "./style.css" with { type: "css" };
 import { iconOf, nameOf, titleOf } from "./label";
-import { ABOUT, DOCS, INTRODUCTION, OVERVIEW, TABS, TRANSLATIONS, demosOf, documentLink, hashPath, href, resolveRoute, viewOf } from "./route";
+import { ABOUT, DOCS, EXPERIMENT, INTRODUCTION, OVERVIEW, TABS, TRANSLATIONS, demosOf, documentLink, hashPath, href, resolveRoute, viewOf } from "./route";
 import "./components";
 import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode } from "./types";
 
@@ -299,7 +299,11 @@ export class Showcase extends CustomElement {
     /** The collapsed sidebar only has room for icons, so picking a folder opens it. */
     @bind
     private handlerail(e: Event) {
-        if (this.sidebarElement && !this.sidebarElement.open && (e.target as Element).closest("pap-treeitem")) this.sidebarElement.open = true;
+        const folder = (e.target as Element).closest("pap-treeitem");
+        if (!folder || !this.sidebarElement || this.sidebarElement.open) return;
+        this.sidebarElement.open = true;
+        // the tree toggled it, which closes the folder of the current package
+        folder.setAttribute("aria-expanded", "true");
     }
     @bind
     private handleenter(e: Event) {
@@ -326,7 +330,7 @@ export class Showcase extends CustomElement {
     }
     private renderLeaf(url: string, label: string, current: boolean) {
         return html`
-            <pap-treeitem class="leaf" @enter="${this.handleenter}" aria-selected="${current ? "true" : ""}">
+            <pap-treeitem class="${current ? "leaf current" : "leaf"}" @enter="${this.handleenter}" aria-selected="${current ? "true" : ""}">
                 <a tabindex="-1" href="${url}" aria-current="${current ? "page" : ""}">${label}</a>
             </pap-treeitem>
         `;
@@ -523,7 +527,7 @@ export class Showcase extends CustomElement {
         return this.data.readme || doc ? [overview, tab(href(DOCS), DOCS, page === DOCS || !!doc)] : [overview];
     }
     private label(page: string) {
-        return TABS.includes(page as never) ? this.t(`tabs.${page}`) : page;
+        return TABS.includes(page as never) || page === EXPERIMENT ? this.t(`tabs.${page}`) : page;
     }
 
     /** On the document: Safari doesn't focus a link that's tapped, so the pill wouldn't get the key. */

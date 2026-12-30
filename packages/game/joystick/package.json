@@ -75,7 +75,7 @@
         "typescript": "5.9.3",
         "@papit/theme": "0.0.3",
         "@papit/translator": "0.1.2",
-        "@papit/codeblock": "0.1.19"
+        "@papit/codeblock": "0.1.20"
     },
     "browserslist": [
         "defaults",
