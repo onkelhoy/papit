@@ -73,6 +73,7 @@ The same tools are there for your project: [create](#/cli/create) collects the p
 Things that are out there and use it. More to come.
 ```html
 <div class="projects fill">
+    <a href="https://onkelhoy.github.io/papshooter/" target="_blank" rel="noopener"><strong>papshooter</strong><span>A fast shooter on one big cargo ship.</span></a>
     <a href="https://onkelhoy.github.io/arrow-warfare/" target="_blank" rel="noopener"><strong>Arrow Warfare</strong><span>First person archery with friends, on your phone.</span></a>
     <a href="https://onkelhoy.github.io/CowboyGame/" target="_blank" rel="noopener"><strong>Cowboy</strong><span>An online duel with one button. Hold to shoot.</span></a>
     <a href="https://onkelhoy.github.io/cards/" target="_blank" rel="noopener"><strong>Cards</strong><span>A deck of cards for everyone around the table.</span></a>

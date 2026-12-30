@@ -55,6 +55,8 @@ The tooltip needs an `id`, and the trigger points at it with `popovertarget`. Bo
 
 Opening a tooltip closes any other open `pap-tooltip`.
 
+It hides when the pointer or focus leaves, on Escape, and when the trigger is pressed. A tap on a touch screen never shows it, so don't put anything in a tooltip that isn't available elsewhere.
+
 ---
 
 # Attributes / Properties

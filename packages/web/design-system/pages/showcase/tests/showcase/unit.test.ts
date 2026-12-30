@@ -28,6 +28,16 @@ test.describe("@papit/showcase sidebar", () => {
         await expect(page.locator("pap-showcase main h1")).toHaveText("lexer");
     });
 
+    test("picking the current folder in the collapsed rail opens the sidebar with it open", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 800 });
+        await open(page, "#/ui/input");
+        const sidebar = page.locator("pap-showcase pap-sidebar");
+        await expect(sidebar).not.toHaveAttribute("open");
+        await sidebar.locator("pap-treeitem.holds > pap-icon").click();
+        await expect(sidebar).toHaveAttribute("open");
+        await expect(sidebar.getByRole("link", { name: "Input" })).toBeVisible();
+    });
+
     test("search finds packages by name and description", async ({ page }) => {
         await open(page);
         const sidebar = page.locator("pap-showcase pap-sidebar");

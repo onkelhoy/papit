@@ -11,7 +11,7 @@
         "aria",
         "accessibility"
     ],
-    "version": "0.0.15",
+    "version": "0.0.16",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -75,7 +75,7 @@
         }
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.19",
+        "@papit/codeblock": "0.1.20",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.11",
         "@papit/theme": "0.0.3",

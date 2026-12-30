@@ -7,6 +7,9 @@ import type { ShowcaseEntry, ShowcaseSource } from "./types";
 
 export const TABS = ["showcase", "docs", "interactive", "assets", "translations"];
 
+/** The scratch view of a package, a tab after the ones above. Other views are links on the showcase tab. */
+const EXPERIMENT = "experiment";
+
 /** Files worth listing on the assets tab; packages can also ship templates and tooling in `asset/`. */
 const ASSET = /^translations\/[^/]+\.json$|\.(svg|png|jpe?g|gif|webp|avif|ico|mp3|wav|ogg|m4a|flac|mp4|webm|mov|glb|gltf|woff2?|ttf|otf|pdf)$/i;
 
@@ -108,6 +111,9 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         translations: translations.length > 0,
     };
     const packagepath = packagePath(root, source.location);
+    // without a generated page or a story, the showcase tab already shows the first view
+    const isshown = !variations && !story && views[0] === EXPERIMENT;
+    const defaults = isshown ? TABS : [...TABS, EXPERIMENT];
 
     return {
         name: source.name,
@@ -116,7 +122,7 @@ export function describePackage(root: string, source: ShowcaseSource, { workspac
         type,
         path: packagepath,
         url: packageUrl(packagepath, urls),
-        tabs: (config.tabs ?? TABS).filter(tab => available[tab] ?? views.includes(tab)),
+        tabs: (config.tabs ?? defaults).filter(tab => available[tab] ?? views.includes(tab)),
         views,
         frames: Array.isArray(frame) ? views.filter(view => frame.includes(view)) : frame ? views : [],
         variations,

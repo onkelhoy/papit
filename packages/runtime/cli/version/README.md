@@ -73,7 +73,8 @@ For the versioned package and every package that depends on it, in dependency or
 1. Refresh `remoteVersion` from npm.
 2. Set `dependencies`, `devDependencies` and `peerDependencies` on flooded packages to their new versions.
 3. Patch-bump the package if a runtime dependency changed (a `*` range doesn't count) or it has never been published, but only if its `version` still equals `remoteVersion`, so it's bumped at most once per publish.
-4. Move `temp-package-lock.json` back to `package-lock.json`.
+4. Point `papit.skip` packages at the workspace versions (`*` stays), without bumping them. Otherwise npm installs the old versions into the lockfile.
+5. Move `temp-package-lock.json` back to `package-lock.json`.
 
 ### `--sync`
 

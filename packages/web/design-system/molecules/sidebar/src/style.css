@@ -62,6 +62,8 @@
         padding-inline: var(--space-4, 1rem);
 
         overflow-y: auto;
+        /* at the end of the list a swipe would go on to scroll the page behind */
+        overscroll-behavior: contain;
 
         div {
             flex: 1;
@@ -100,6 +102,12 @@
 
 /* Closed state */
 :host(:not([open])) {
+    /* only the button is left, in line with the icons below it */
+    header {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
     nav div {
         cursor: pointer;
     }

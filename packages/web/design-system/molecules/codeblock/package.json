@@ -12,7 +12,7 @@
         "css",
         "javascript"
     ],
-    "version": "0.1.19",
+    "version": "0.1.20",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -70,7 +70,7 @@
         "@papit/lexer": "0.0.2",
         "@papit/splitter": "0.0.14",
         "@papit/switch": "0.1.14",
-        "@papit/tooltip": "0.0.16",
+        "@papit/tooltip": "0.0.17",
         "@papit/translator": "0.1.2",
         "@papit/web-component": "0.0.14"
     },
@@ -107,5 +107,5 @@
             }
         }
     },
-    "remoteVersion": "0.1.18"
+    "remoteVersion": "0.1.19"
 }

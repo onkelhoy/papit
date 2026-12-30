@@ -77,7 +77,7 @@
         }
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.19",
+        "@papit/codeblock": "0.1.20",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.11",
         "@papit/theme": "0.0.3",
@@ -105,5 +105,5 @@
             "variations": "example"
         }
     },
-    "remoteVersion": "0.0.10"
+    "remoteVersion": "0.0.11"
 }

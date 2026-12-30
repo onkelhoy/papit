@@ -89,6 +89,19 @@ test.describe("@papit/treeview unit tests", () => {
         await expect(expandable).toHaveAttribute('aria-expanded', 'false');
     });
 
+    test('a click between nested rows leaves the branch open', async ({ page }) => {
+        const branch = page.locator('pap-treeview > pap-treeitem').nth(1);
+        await branch.click();
+        await expect(branch).toHaveAttribute('aria-expanded', 'true');
+        await branch.evaluate(el => {
+            const group = el.shadowRoot!.querySelector<HTMLElement>('[part=group]')!;
+            group.style.paddingBottom = '20px';
+        });
+        const box = (await branch.boundingBox())!;
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height - 10);
+        await expect(branch).toHaveAttribute('aria-expanded', 'true');
+    });
+
     // -------------------------------------------------------------------------
     // keyboard navigation
 

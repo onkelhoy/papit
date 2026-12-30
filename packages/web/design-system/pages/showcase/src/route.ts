@@ -16,6 +16,9 @@ export const OVERVIEW = "overview";
 /** Tabs the showcase renders itself; any other tab is a `views/` folder. */
 export const TABS = ["showcase", "docs", "interactive", "assets", "translations"] as const;
 
+/** The scratch view most packages have, a tab like the ones above. */
+export const EXPERIMENT = "experiment";
+
 function findNode(nodes: ShowcaseTreeNode[], path: string): ShowcaseTreeNode | undefined {
     for (const node of nodes)
     {
