@@ -69,7 +69,7 @@
         "@papit/language-picker": "0.0.3",
         "@papit/markdown": "0.0.10",
         "@papit/router": "0.1.11",
-        "@papit/server": "1.0.16",
+        "@papit/server": "1.0.17",
         "@papit/sidebar": "0.0.15",
         "@papit/switch": "0.1.14",
         "@papit/theme-picker": "0.0.17",

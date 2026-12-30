@@ -7,7 +7,7 @@
         "typescript",
         "dev-server"
     ],
-    "version": "1.0.16",
+    "version": "1.0.17",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -56,11 +56,11 @@
     },
     "dependencies": {
         "@papit/arguments": "0.0.2",
-        "@papit/build": "0.0.11",
+        "@papit/build": "0.0.12",
         "@papit/bundle-js": "0.0.4",
         "@papit/deep-merge": "0.0.2",
         "@papit/html": "0.0.2",
-        "@papit/information": "0.0.12",
+        "@papit/information": "0.0.13",
         "@papit/lexer": "0.0.2",
         "@papit/terminal": "0.0.3",
         "chokidar": "^5.0.0",

@@ -1,8 +1,8 @@
 import ts from "typescript";
 import fs from "node:fs";
 import path from "node:path";
-import { getEntryPoints, getTSconfig, getTSlocation, hasChanged, type PackageJson } from "@papit/bundle-js";
-import { Extractor, ExtractorConfig } from "@microsoft/api-extractor";
+import { getEntryPoints, getTSconfig, hasChanged, type PackageJson } from "@papit/bundle-js";
+import { rollup } from "./rollup";
 
 const timestamp_value = performance.now();
 let timestamp_ticker = 0;
@@ -22,24 +22,10 @@ function timestamp(args: { has: (key: string) => boolean }, message?: string) {
     console.log((performance.now() - timestamp_value).toFixed(3).toString() + "ms passed", "#" + timestamp_ticker, message ? "- " + message : "");
 }
 
-/**
- * API Extractor leaves `declare module "x" { ... }` and `declare global { ... }` out of a rollup.
- * Copies those of the entry file itself into the rolled-up `output`, before its closing `export { }`.
- */
-function keepAugmentations(declarations: string, output: string) {
-    if (!fs.existsSync(declarations) || !fs.existsSync(output)) return;
-
-    const source = ts.createSourceFile(declarations, fs.readFileSync(declarations, "utf-8"), ts.ScriptTarget.Latest, true);
-    const blocks = source.statements
-        .filter(statement => ts.isModuleDeclaration(statement) && (ts.isStringLiteral(statement.name) || statement.name.text === "global"))
-        .map(statement => statement.getText(source));
-    if (blocks.length === 0) return;
-
-    const rollup = fs.readFileSync(output, "utf-8");
-    const eol = rollup.includes("\r\n") ? "\r\n" : "\n";
-    const text = blocks.join(eol + eol).replace(/\r?\n/g, eol) + eol + eol;
-    const end = rollup.lastIndexOf("export { }");
-    fs.writeFileSync(output, end === -1 ? rollup + eol + text : rollup.slice(0, end) + text + rollup.slice(end));
+/** Tests if a file is under `folder`, also when `folder` is reached through a symlink. */
+function isInside(folder: string) {
+    const roots = [folder, fs.realpathSync(folder)].map(root => root.replaceAll("\\", "/") + "/");
+    return (fileName: string) => roots.some(root => fileName.startsWith(root));
 }
 
 /**
@@ -49,7 +35,7 @@ function keepAugmentations(declarations: string, output: string) {
  * The entry file's own `declare module "x"` and `declare global` blocks are kept in its rollup.
  *
  * @param args - flags: `force`/`f` rebuilds regardless of changes, `dev` adds declaration maps, `prod`
- * @returns `"skipped"` when nothing changed, the entries that failed or logged warnings, or `undefined` on success.
+ * @returns `"skipped"` when nothing changed, the entries that failed, or `undefined` on success.
  * A TypeScript emit error prints the diagnostics and returns every entry with them as `logs`.
  */
 export async function tsBundle(
@@ -138,88 +124,44 @@ export async function tsBundle(
     }
     timestamp(args, "before entryPointsArray loop");
 
-    const errors = new Array<{ input: string, logs: string[] }>();
-    for (const entry of entryPointsArray)
-    {
-        timestamp(args, `at entry "${path.relative(location, entry.input)}"`);
-
-        // const tempEntry = path.join(tempOutDir, entry.input.replace(location, '').replace(/\.ts$/, '.d.ts'));
-        // console.log({entry})
-        const rootDir = tsconfig?.options.rootDir ?? path.join(location, 'src');
-        const tempEntry = path.join(
-            tempOutDir,
-            path.relative(rootDir, entry.input).replace(/\.tsx?$/, '.d.ts')
-        );
-
+    const rootDir = tsconfig?.options.rootDir ?? path.join(location, "src");
+    const entries = entryPointsArray.map(entry => ({
+        ...entry,
+        declarations: path.join(tempOutDir, path.relative(rootDir, entry.input).replace(/\.tsx?$/, ".d.ts")),
         // the main entry maps its own name to src, the others resolve it as the external package
-        let paths = tsconfig?.options.paths;
-        if (paths && packageJSON.name && entry.name !== undefined && entry.name !== "bundle")
-        {
-            const { [packageJSON.name]: _self, ...rest } = paths;
-            paths = rest;
-        }
+        external: entry.name !== undefined && entry.name !== "bundle",
+    }));
 
-        const extractorConfig = ExtractorConfig.prepare({
-            configObject: {
-                projectFolder: location,
-                mainEntryPointFilePath: tempEntry,
-                bundledPackages: [],
-                compiler: {
-                    tsconfigFilePath: getTSlocation(args, location), // path.join(location, "tsconfig.json"),
-                    overrideTsconfig: {
-                        compilerOptions: {
-                            baseUrl: tempOutDir,
-                            paths,
-                        }
-                    }
-                },
-                dtsRollup: {
-                    enabled: true,
-                    untrimmedFilePath: entry.output,
-                },
-                apiReport: {
-                    enabled: false,
-                    reportFileName: "<unscopedPackageName>.api.md",
-                    reportFolder: path.join(location, "reports"),
-                    reportTempFolder: path.join(location, ".temp", "api-extractor"),
-                },
-                docModel: {
-                    enabled: false, // if we use api-documenter we could enable this to build documentation 
-                    apiJsonFilePath: path.join(location, ".temp", "api-extractor", "<unscopedPackageName>.api.json"),
-                },
-            },
-            configObjectFullPath: path.join(location, "api-extractor.json"),
-            packageJsonFullPath: path.join(location, "package.json"),
+    const errors = new Array<{ input: string, logs: string[] }>();
+    for (const external of [false, true])
+    {
+        const group = entries.filter(entry => entry.external === external);
+        if (group.length === 0) continue;
+
+        const paths = { ...tsconfig?.options.paths };
+        if (external && packageJSON.name) delete paths[packageJSON.name];
+
+        const declarations = ts.createProgram(group.map(entry => entry.declarations), {
+            ...(tsconfig?.options ?? {}),
+            baseUrl: tempOutDir,
+            paths,
+            noEmit: true,
+            rootDir: undefined,
         });
 
-        const logs = new Array<string>();
-        const originalWrite = process.stdout.write;
-        process.stdout.write = (msg) => {
-            const message = msg.toString();
-            if (!(/^Analysis will use the bundled TypeScript/.test(message) || /^\*\*\* /.test(message)))
+        for (const entry of group)
+        {
+            timestamp(args, `at entry "${path.relative(location, entry.input)}"`);
+            try
             {
-                logs.push(message);
+                const content = rollup(declarations, entry.declarations, isInside(tempOutDir));
+                fs.mkdirSync(path.dirname(entry.output), { recursive: true });
+                fs.writeFileSync(entry.output, content);
             }
-            return true;
-        };
-
-        try
-        {
-            Extractor.invoke(extractorConfig, {
-                localBuild: true,
-                showVerboseMessages: false,
-            });
-        }
-        finally
-        {
-            process.stdout.write = originalWrite;
-        }
-
-        keepAugmentations(tempEntry, entry.output);
-        // logs.forEach(log => originalWrite(log));
-        if (logs.length > 0)
-        {
-            errors.push({ input: entry.input, logs });
+            catch (error)
+            {
+                errors.push({ input: entry.input, logs: [error instanceof Error ? error.message : String(error)] });
+            }
         }
     }
     timestamp(args, "final");

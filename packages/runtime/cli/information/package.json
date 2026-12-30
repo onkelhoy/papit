@@ -12,7 +12,7 @@
         "topological-sort",
         "npm"
     ],
-    "version": "0.0.12",
+    "version": "0.0.13",
     "scripts": {
         "prebuild": "node bin/prebuild.mjs",
         "build": "npx @papit/build -- --error --ancestors",
@@ -60,10 +60,10 @@
         "@papit/arguments": "0.0.2",
         "@papit/data-structure": "0.0.2",
         "@papit/terminal": "0.0.3",
-        "@papit/bundle-js": "0.0.4",
-        "@papit/bundle-ts": "0.0.4"
+        "@papit/bundle-js": "0.0.4"
     },
     "devDependencies": {
+        "@papit/bundle-ts": "0.0.5",
         "typescript": "5.9.3",
         "@types/node": "22.10.2"
     },
