@@ -9,7 +9,7 @@ import { Terminal, type option } from "@papit/terminal";
 import { packageRunner } from "./components/runners/package";
 import { componentRunner } from "./components/runners/component";
 import { getFolders } from "./components/util";
-import { projectRunner } from "./components/runners/project";
+import { projectRunner, PROJECT_TYPES } from "./components/runners/project";
 import { showcaseRunner } from "./components/runners/showcase";
 
 (async function () {
@@ -80,7 +80,14 @@ import { showcaseRunner } from "./components/runners/showcase";
 
 
     let option: option | null = null;
-    for (let i = 0; i < options.length; i++)
+
+    // --game and --standard make a project, and win from the --package in an `npm run create` script
+    if (PROJECT_TYPES.some(name => Arguments.has(name) && !localRunnerSet.has(name)))
+    {
+        option = { index: options.indexOf("project"), text: "project" };
+    }
+
+    for (let i = 0; i < options.length && option === null; i++)
     {
         if (Arguments.has(options[i])) 
         {

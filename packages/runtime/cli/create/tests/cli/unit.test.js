@@ -85,6 +85,61 @@ describe("create --project", () => {
     });
 });
 
+describe("create --game", () => {
+    let project;
+    const packages = {};
+
+    before(() => {
+        const cwd = path.join(tmp, "games");
+        fs.mkdirSync(cwd);
+        project = path.join(cwd, "demo");
+
+        const result = create(cwd, ["--game", "--name=demo", "--description=a demo", `--destination=${project}`, "--skip-git"]);
+        assert.strictEqual(result.status, 0, result.stderr || result.stdout);
+
+        for (const file of fs.readdirSync(path.join(project, "packages"), { recursive: true, encoding: "utf-8" }))
+        {
+            if (path.basename(file) !== "package.json") continue;
+            const json = JSON.parse(read(path.join(project, "packages", file)));
+            packages[json.name] = { json, location: path.join(project, "packages", path.dirname(file)) };
+        }
+    });
+
+    it("has the game packages, private and scoped to the project", () => {
+        for (const name of ["app", "terrain", "props", "effects", "rig", "character", "player", "sound", "session", "main-menu"])
+        {
+            assert.ok(packages[`@demo/${name}`], name);
+        }
+        for (const { json } of Object.values(packages)) assert.strictEqual(json.private, true, json.name);
+    });
+
+    it("only depends on packages of the project that exist", () => {
+        for (const { json } of Object.values(packages))
+        {
+            for (const name in json.dependencies)
+            {
+                if (name.startsWith("@demo/")) assert.ok(packages[name], `${json.name} needs ${name}`);
+            }
+        }
+    });
+
+    it("has its own scripts next to the ones of the project template", () => {
+        const root = JSON.parse(read(path.join(project, "package.json")));
+        assert.strictEqual(root.scripts.site, "node bin/site.mjs");
+        assert.ok(fs.existsSync(path.join(project, "bin/site.mjs")));
+        assert.ok(fs.existsSync(path.join(project, "bin/build.mjs")));
+    });
+
+    it("replaces every variable", () => {
+        for (const file of fs.readdirSync(project, { recursive: true, encoding: "utf-8" }))
+        {
+            const location = path.join(project, file);
+            if (!fs.statSync(location).isFile()) continue;
+            assert.doesNotMatch(read(location), /VARIABLE_/, file);
+        }
+    });
+});
+
 describe("create --package", () => {
     let root;
 

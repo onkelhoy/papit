@@ -68,6 +68,13 @@ npm create @papit -- --project --name=my-project --description="My things." --de
 
 Outside a papit workspace, it always runs the project runner.
 
+A project is `standard` or a `game`. A menu asks which, unless a flag says it:
+
+```bash
+npm create @papit -- --game
+npm create @papit -- --standard
+```
+
 # CLI flags
 
 | Flag | Runner | Description |
@@ -75,6 +82,7 @@ Outside a papit workspace, it always runs the project runner.
 | `--package[=<template>]` | all | Run the package runner. With a value, it's the template too (`browser`, `game`, `node`, `theme`, `web-component` or a custom one). |
 | `--component` | all | Run the component runner. |
 | `--project` | all | Run the project runner. |
+| `--standard`, `--game` | all | Run the project runner with that template. Without one a menu asks, or it's `standard` when `--destination` is given. |
 | `--showcase` | all | Run the showcase runner: writes the showcase site folder (see below). |
 | `--<custom>` | all | Run a custom runner from `bin/runners/<custom>/`. |
 | `--type=<template>` | package, component | Template to use, when `--package` has no value. |
@@ -124,7 +132,7 @@ The first component of a new package lands directly in `src/` and in `views/expe
 
 ## project
 
-Creates a new papit monorepo from the [project template](#project-template): prompts for name, description and location, asks before replacing an existing folder (with `--destination`: no prompts, and a non-empty folder is an error), copies the template, renames its `gitignore` to `.gitignore`, then `git init`, commits (`init: <name> initialized`) and runs `npm install`. The root package is named `@<name>/root`, with `repository.url` set from `--repository`.
+Creates a new papit monorepo from the [project template](#project-template), with the [game template](#game-project-template) over it when that's picked: prompts for name, description and location, asks before replacing an existing folder (with `--destination`: no prompts, and a non-empty folder is an error), copies the template, renames its `gitignore` to `.gitignore`, then `git init`, commits (`init: <name> initialized`) and runs `npm install`. The root package is named `@<name>/root`, with `repository.url` set from `--repository`.
 
 ## showcase
 
@@ -230,24 +238,40 @@ devDependencies: `@papit/build`, `@papit/bundle-js`, `@papit/bundle-ts`, `@papit
 
 Also included: `.gitignore` (ignores `packages/**/lib/`, `packages/**/dist/` and the generated `packages/**/analyse.json`; shipped as `gitignore` because npm never publishes `.gitignore` files), GitHub workflows for pull requests, publishing and a shared Playwright cache, `.vscode` settings, `.nvmrc`, `bin/` helpers and an example custom runner in `bin/runners/example-runner/`.
 
-# Template variables
+# Game project template
 
-Replaced in every copied file.
+`--game` gives the structure of a game project. Every package is an empty stub, only `app` opens a canvas with [@papit/game-engine](https://github.com/onkelhoy/papit/tree/main/packages/game/engine). The packages are private, so they aren't published to npm.
 
-| Variable | Package | Component | Project | Value |
-| --- | :-: | :-: | :-: | --- |
-| `VARIABLE_NAME` | ✓ | ✓ | ✓ | Kebab-case name. Project: `@<name>/root`. |
-| `VARIABLE_FULL_NAME` | ✓ | ✓ | | `<scope>/<name>`. Component: the package's name. |
-| `VARIABLE_CLASS_NAME` | ✓ | ✓ | | PascalCase name. |
-| `VARIABLE_HTML_NAME` | ✓ | ✓ | | `<prefix>-<name>` |
-| `VARIABLE_HTML_PREFIX` | ✓ | | | The html prefix, or empty. |
-| `VARIABLE_DESCRIPTION` | ✓ | | ✓ | The description. |
-| `VARIABLE_LAYER_FOLDER` | ✓ | | | Name of the folder the package goes in, e.g. `atoms`. |
-| `VARIABLE_LOCAL_DESTINATION` | ✓ | | | Package path from the workspace root. |
-| `VARIABLE_GITHUB_REPO` | ✓ | | ✓ | Root `repository.url` without `git+` and `.git`. Project: `--repository`. |
-| `VARIABLE_LOGO` | ✓ | | ✓ | `asset/logo.svg` of that repository, see [getLogoURL](#getlogourl). |
-| `VARIABLE_PROJECTLICENSE` | ✓ | | ✓ | Root `license` (default `MIT`). Project: `--license`. |
-| `VARIABLE_USER` | ✓ | | ✓ | `$USER`, prompted when unset. |
+```
+packages/
+  app/                  the game itself, puts the rest together
+  media/                shared images, models and textures
+  audio/
+    sound/
+  game/
+    terrain/
+    props/
+    effects/
+    character/
+      rig/
+      character/
+      player/
+  network/
+    session/            only for what @papit/game-network doesn't do
+  ui/
+    atoms/              menu-button
+    molecules/          menu-panel
+    menus/              main-menu, pause-menu, settings-menu
+```
+
+It adds and changes these scripts:
+
+| Script | Runs |
+| --- | --- |
+| `start` | The game, with live reload |
+| `site` | `node bin/site.mjs`, the game on `/` and every package on `/showcase/`, into `packages/app/dist` with [@papit/static](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/static). The `pages` workflow deploys it to GitHub Pages. |
+
+The files are in `asset/game-project-template/`, copied over the [project template](#project-template). They also know `VARIABLE_SCOPE` (`@<name>`) and `VARIABLE_TITLE` (the project's name).
 
 # API
 

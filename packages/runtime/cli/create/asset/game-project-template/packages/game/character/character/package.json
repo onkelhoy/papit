@@ -1,0 +1,84 @@
+{
+    "name": "VARIABLE_SCOPE/character",
+    "description": "What every character shares. Players, npcs and animals build on it.",
+    "keywords": [
+        "papit",
+        "game",
+        "typescript",
+        "character"
+    ],
+    "version": "0.0.1",
+    "scripts": {
+        "build": "npx @papit/build -- --error --ancestors",
+        "watch": "tsc -w",
+        "start": "npx @papit/server --info --live",
+        "test": "npx playwright test -c tests/playwright.config.ts",
+        "preversion": "papit-version",
+        "postversion": "papit-version",
+        "component": "npm create @papit -- --component",
+        "test:update-snapshots": "npx playwright test --update-snapshots -c tests/playwright.config.ts",
+        "test:chrome": "npm test -- --project=chromium"
+    },
+    "main": "./lib/bundle.js",
+    "types": "./lib/bundle.d.ts",
+    "type": "module",
+    "files": [
+        "asset/",
+        "lib/"
+    ],
+    "exports": {
+        ".": {
+            "import": "./lib/bundle.js",
+            "types": "./lib/bundle.d.ts"
+        }
+    },
+    "author": "VARIABLE_USER",
+    "private": true,
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
+    "license": "VARIABLE_PROJECTLICENSE",
+    "homepage": "VARIABLE_GITHUB_REPO/tree/main/packages/game/character/character",
+    "bugs": {
+        "url": "VARIABLE_GITHUB_REPO/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+VARIABLE_GITHUB_REPO.git",
+        "directory": "packages/game/character/character"
+    },
+    "sideEffects": true,
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "@papit/game-engine": "*",
+        "VARIABLE_SCOPE/rig": "*"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.64.1",
+        "playwright": "1.64.1",
+        "typescript": "5.9.3",
+        "@papit/theme": "*",
+        "@papit/translator": "*",
+        "@papit/codeblock": "*",
+        "@papit/game-engine": "*",
+        "@papit/vector": "*"
+    },
+    "browserslist": [
+        "defaults",
+        "not IE 11",
+        "not dead"
+    ],
+    "papit": {
+        "publish": false,
+        "type": "game",
+        "main": "character",
+        "components": {
+            "character": {
+                "className": "Character"
+            }
+        }
+    }
+}
