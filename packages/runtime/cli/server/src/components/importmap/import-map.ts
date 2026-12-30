@@ -32,7 +32,7 @@ export function extractImportmap(
     visited.forEach(location => externals?.add(location));
 }
 
-const TOOLING = ["chokidar", "esbuild", "@microsoft/api-extractor", "typescript", "playwright"];
+const TOOLING = ["chokidar", "esbuild", "typescript", "playwright"];
 
 // maps an external package and, transitively, its own dependencies; each one resolves from
 // the dependent's node_modules first, then the root's, so nested versions are found

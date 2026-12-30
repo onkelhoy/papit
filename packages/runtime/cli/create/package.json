@@ -49,8 +49,8 @@
     },
     "dependencies": {
         "@papit/arguments": "0.0.2",
-        "@papit/information": "0.0.12",
-        "@papit/server": "1.0.16",
+        "@papit/information": "0.0.13",
+        "@papit/server": "1.0.17",
         "@papit/terminal": "0.0.3"
     },
     "devDependencies": {

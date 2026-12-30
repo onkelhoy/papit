@@ -87,7 +87,7 @@ Responses carry `X-Cache: HIT` or `MISS`. `/favicon.ico` falls back to the serve
 At startup the server walks the workspace graph from `@papit/information` and builds one import map:
 
 - every workspace package maps its package.json `exports` (import condition) and `main` to the file on disk
-- third-party `dependencies` and `devDependencies` are added the same way, together with their own `dependencies` (transitively, each resolved from the dependent's `node_modules` first, then the root's), except the build tools (`esbuild`, `typescript`, `chokidar`, `@microsoft/api-extractor`, `playwright`)
+- third-party `dependencies` and `devDependencies` are added the same way, together with their own `dependencies` (transitively, each resolved from the dependent's `node_modules` first, then the root's), except the build tools (`esbuild`, `typescript`, `chokidar`, `playwright`)
 - the first mapping for a name wins, and an import map already in the page is merged in, not replaced
 - `theme` packages are left out: a theme is CSS, so `@import "@scope/theme";` in a stylesheet works, but `import "@scope/theme"` in a script fails to resolve
 

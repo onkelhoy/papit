@@ -92,7 +92,7 @@ describe("tsBundle with a .tsx types entry", () => {
         assert.match(extra, new RegExp(`from '${name}'`));
     });
 
-    // API Extractor leaves augmentations out of the rollup, e.g. the JSX intrinsic elements of a react wrapper
+    // e.g. the JSX intrinsic elements of a react wrapper
     it("keeps the entry's module augmentations and global declarations", () => {
         const extra = read("lib/extra.d.ts");
         assert.match(extra, new RegExp(`declare module ["']${name}["'] \\{\\s*interface Thing \\{\\s*extra\\?: Extra;`));

@@ -73,7 +73,7 @@ The build tool will:
 
 - Generated with `tsc --emitDeclarationOnly`
 - Rolled up into a single `.d.ts` file per entry
-- Powered by **@microsoft/api-extractor**
+- Powered by **@papit/bundle-ts**
 
 ---
 

@@ -20,7 +20,7 @@ Read `.claude/CATALOG.md` before building or changing anything: it lists every p
 - **Readable first.** Simple logic, clear names, web standards over custom solutions (WAI-ARIA APG, WCAG, native form and DOM APIs).
 - **Reuse before building.** Compose existing `@papit/*` packages (`pap-input` etc.). Check `packages/web/design-system` before writing a new part.
 - **No subagents.** Work inline.
-- **Dependencies:** no runtime deps outside `@papit/*` without a strong reason, flagged to the owner. Known exceptions: `ws`, `chokidar`, `esbuild`, `@microsoft/api-extractor`.
+- **Dependencies:** no runtime deps outside `@papit/*` without a strong reason, flagged to the owner. Known exceptions: `ws`, `chokidar`, `esbuild`.
 
 ## Saving tokens
 - Batch: parallel reads, one combined command, multi-file edits in a single step.

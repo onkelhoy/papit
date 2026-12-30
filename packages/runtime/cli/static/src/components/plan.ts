@@ -228,7 +228,7 @@ export function packageEntries(
     return entries;
 }
 
-const TOOLING = new Set(["@playwright/test", "playwright", "typescript", "esbuild", "chokidar", "@microsoft/api-extractor"]);
+const TOOLING = new Set(["@playwright/test", "playwright", "typescript", "esbuild", "chokidar"]);
 
 /** True for build and test tooling (and `@types/*`), which never belongs in a published site. */
 export function isTooling(specifier: string) {

@@ -329,7 +329,7 @@ describe("packageEntries", () => {
 
 describe("isTooling", () => {
     it("flags build and test tooling", () => {
-        for (const name of ["@playwright/test", "playwright", "typescript", "esbuild", "chokidar", "@microsoft/api-extractor", "@types/node"])
+        for (const name of ["@playwright/test", "playwright", "typescript", "esbuild", "chokidar", "@types/node"])
         {
             assert.strictEqual(isTooling(name), true, name);
         }

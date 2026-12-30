@@ -65,7 +65,7 @@ dist/
 
 The workspace graph, assets and translations come from `meta()` in `@papit/server`, every page goes through its `createInline`, and page scripts through `jsBundle` from `@papit/bundle-js`. So the site matches what `npx @papit/server` shows:
 
-- **Import map**: each entry points at `<base>lib/<package>/<file>`. Packages from `node_modules` bring their own dependencies along, transitively. Build and test tooling (`@playwright/test`, `playwright`, `typescript`, `esbuild`, `chokidar`, `@microsoft/api-extractor`, `@types/*`) is left out.
+- **Import map**: each entry points at `<base>lib/<package>/<file>`. Packages from `node_modules` bring their own dependencies along, transitively. Build and test tooling (`@playwright/test`, `playwright`, `typescript`, `esbuild`, `chokidar`, `@types/*`) is left out.
 - **Assets**: when two packages ship the same path, the closest package wins and the other copy is skipped. A `node_modules` package's asset folders fill in only the paths still free. The server's own page template and explorer icons are left out.
 - **Asset requests**: the dev server answers `/en.json` or `/icons/x.svg` with any asset whose path ends that way. Each page gets a small inline script that sends `fetch` calls for those paths to their file under `<base>public/`, so translators and icon components keep working under a `--base`.
 - **CSS `@import`**: in every copied `.css` (page folder, `lib/` and `public/`), both `@import "x";` and `@import url("x");`, keeping any media or layer suffix:

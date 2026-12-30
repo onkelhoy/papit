@@ -1,0 +1,461 @@
+import ts from "typescript";
+import path from "node:path";
+
+/** What a name in the sources points at, once every import and re-export between local files is followed. */
+type Target = { typeOnly: boolean } & (
+    | { kind: "local", declarations: ts.Declaration[], value: boolean }
+    | { kind: "external", module: string, name: string } // name is "default" or "*" for those imports
+    | { kind: "namespace", file: ts.SourceFile } // `* as x` of a local file
+);
+
+/** One thing in the rollup: a declaration, an import or a namespace. It has one name, whatever the files called it. */
+type Entity = {
+    target: Target;
+    name: string;
+    written: Set<string>; // the names it goes by in the sources
+    exports: Map<string, { typeOnly: boolean }>;
+    members: Map<string, Entity>; // namespace only
+};
+
+type ModuleExports = {
+    names: Map<string, { symbol: ts.Symbol, typeOnly: boolean }>;
+    stars: Map<string, { specifier: ts.Expression, typeOnly: boolean }>; // `export * from` an external module
+};
+
+type Edit = { start: number, end: number, entity: Entity, as?: string };
+
+const DROPPED_MODIFIERS = new Set([ts.SyntaxKind.ExportKeyword, ts.SyntaxKind.DefaultKeyword, ts.SyntaxKind.DeclareKeyword]);
+
+/**
+ * Rolls the declaration file `entry` and every local file it reaches up into one declaration file.
+ * Only what the exports need ends up in it, and packages stay imports.
+ *
+ * @param isLocal - tells the package's own declaration files from external ones
+ * @throws when a declaration can't be rolled up
+ */
+export function rollup(program: ts.Program, entry: string, isLocal: (fileName: string) => boolean) {
+    const file = program.getSourceFile(entry);
+    if (!file) throw new Error(`no declarations were emitted for ${path.basename(entry)}`);
+
+    return new Rollup(program.getTypeChecker(), file, isLocal).print();
+}
+
+class Rollup {
+    private entities = new Map<unknown, Entity>();
+    private edits = new Map<ts.SourceFile, Edit[]>();
+    private files = new Set<ts.SourceFile>();
+    private augmentations: ts.Statement[];
+    private stars: ModuleExports["stars"];
+
+    // names a rolled up declaration can't take without changing what another one means
+    private globals = new Set<string>();
+    private scoped = new Set<string>();
+
+    constructor(
+        private checker: ts.TypeChecker,
+        entry: ts.SourceFile,
+        private isLocal: (fileName: string) => boolean,
+    ) {
+        this.files.add(entry);
+        const { names, stars } = this.exportsOf(entry);
+        this.stars = stars;
+
+        for (const [name, { symbol, typeOnly }] of names)
+        {
+            const target = this.resolve(symbol, typeOnly);
+            if (!target) throw new Error(`can't find the declaration of the export "${name}"`);
+            this.entity(target).exports.set(name, { typeOnly: target.typeOnly });
+        }
+
+        this.augmentations = entry.statements.filter(statement =>
+            ts.isModuleDeclaration(statement) && (ts.isStringLiteral(statement.name) || statement.name.text === "global"));
+        this.augmentations.forEach(statement => this.visit(statement));
+
+        this.pickNames();
+    }
+
+    // resolving
+    /** The local file behind a module specifier, `undefined` when it's external. */
+    private localModule(specifier: ts.Expression) {
+        const file = this.checker.getSymbolAtLocation(specifier)?.declarations?.find(ts.isSourceFile);
+        if (file && this.isLocal(file.fileName)) return file;
+
+        const name = (specifier as ts.StringLiteral).text;
+        if (name.startsWith(".")) throw new Error(`"${name}" in ${path.basename(specifier.getSourceFile().fileName)} is not a file under src`);
+    }
+
+    private exportsOf(file: ts.SourceFile, seen = new Set<ts.SourceFile>()): ModuleExports {
+        const names: ModuleExports["names"] = new Map();
+        const stars: ModuleExports["stars"] = new Map();
+        if (seen.has(file)) return { names, stars };
+        seen.add(file);
+
+        this.checker.getSymbolAtLocation(file)?.exports?.forEach((symbol, key) => {
+            if (key === ts.InternalSymbolName.ExportStar) return;
+            if (key === ts.InternalSymbolName.ExportEquals) throw new Error(`"export =" in ${path.basename(file.fileName)} is not supported`);
+            names.set(ts.unescapeLeadingUnderscores(key), { symbol, typeOnly: false });
+        });
+
+        for (const statement of file.statements)
+        {
+            if (!ts.isExportDeclaration(statement) || statement.exportClause || !statement.moduleSpecifier) continue;
+
+            const specifier = statement.moduleSpecifier;
+            const typeOnly = statement.isTypeOnly;
+            const local = this.localModule(specifier);
+            if (!local)
+            {
+                const module = (specifier as ts.StringLiteral).text;
+                stars.set(module, { specifier, typeOnly: typeOnly && (stars.get(module)?.typeOnly ?? true) });
+                continue;
+            }
+
+            const nested = this.exportsOf(local, seen);
+            for (const [name, value] of nested.names)
+            {
+                if (name !== "default" && !names.has(name)) names.set(name, { ...value, typeOnly: typeOnly || value.typeOnly });
+            }
+            for (const [module, value] of nested.stars)
+            {
+                if (!stars.has(module)) stars.set(module, { ...value, typeOnly: typeOnly || value.typeOnly });
+            }
+        }
+
+        return { names, stars };
+    }
+
+    /** Follows imports and re-exports until something is declared or comes from a package. `undefined` for globals and nested names. */
+    private resolve(symbol: ts.Symbol | undefined, typeOnly = false): Target | undefined {
+        if (!symbol) return;
+
+        // `export function Query` next to a private or imported `type Query`: that one shares a symbol with the export
+        const exported = this.checker.getExportSymbolOfSymbol(symbol);
+        const own = symbol.declarations?.filter(declaration => !exported.declarations?.includes(declaration)) ?? [];
+        if (own.length === 0) symbol = exported;
+        const all = own.length > 0 ? own : symbol.declarations ?? [];
+
+        if (!(symbol.flags & ts.SymbolFlags.Alias))
+        {
+            const declarations = all.filter(declaration => this.isTopLevel(declaration));
+            if (declarations.length === 0) return;
+            return { kind: "local", declarations, value: !!(symbol.flags & ts.SymbolFlags.Value), typeOnly };
+        }
+
+        const [node] = all;
+        if (!node) return;
+        if (ts.isExportAssignment(node)) return this.resolve(this.checker.getSymbolAtLocation(node.expression), typeOnly);
+
+        typeOnly ||= ts.isTypeOnlyImportOrExportDeclaration(node);
+        if (ts.isExportSpecifier(node) && !node.parent.parent.moduleSpecifier)
+        {
+            return this.resolve(this.checker.getExportSpecifierLocalTargetSymbol(node), typeOnly);
+        }
+        if (ts.isExportSpecifier(node)) return this.lookup(node.parent.parent.moduleSpecifier!, (node.propertyName ?? node.name).text, typeOnly);
+        if (ts.isImportSpecifier(node)) return this.lookup(node.parent.parent.parent.moduleSpecifier, (node.propertyName ?? node.name).text, typeOnly);
+        if (ts.isImportClause(node)) return this.lookup(node.parent.moduleSpecifier as ts.Expression, "default", typeOnly);
+        if (ts.isNamespaceImport(node)) return this.lookup(node.parent.parent.moduleSpecifier as ts.Expression, "*", typeOnly);
+        if (ts.isNamespaceExport(node)) return this.lookup(node.parent.moduleSpecifier!, "*", typeOnly);
+
+        throw new Error(`"${node.getText()}" is not supported`);
+    }
+
+    /** What `import { name } from specifier` gives. */
+    private lookup(specifier: ts.Expression, name: string, typeOnly: boolean): Target | undefined {
+        const file = this.localModule(specifier);
+        if (!file) return { kind: "external", module: (specifier as ts.StringLiteral).text, name, typeOnly };
+        if (name === "*") return { kind: "namespace", file, typeOnly };
+
+        const { names, stars } = this.exportsOf(file);
+        const found = names.get(name);
+        if (found) return this.resolve(found.symbol, typeOnly || found.typeOnly);
+
+        for (const [module, star] of stars)
+        {
+            const symbol = this.checker.getSymbolAtLocation(star.specifier);
+            // the only star is the only place it can come from, also when that package isn't built
+            if (stars.size > 1 && !(symbol && this.checker.tryGetMemberInModuleExports(name, symbol))) continue;
+            return { kind: "external", module, name, typeOnly: typeOnly || star.typeOnly };
+        }
+
+        throw new Error(`"${name}" is not exported by "${(specifier as ts.StringLiteral).text}"`);
+    }
+
+    private isTopLevel(declaration: ts.Node) {
+        const statement = ts.isVariableDeclaration(declaration) ? declaration.parent.parent : declaration;
+        return !!statement.parent
+            && ts.isSourceFile(statement.parent)
+            && ts.isExternalModule(statement.parent)
+            && this.isLocal(statement.parent.fileName);
+    }
+
+    // collecting
+    private entity(target: Target, written?: string): Entity {
+        const key = target.kind === "local" ? target.declarations[0]
+            : target.kind === "namespace" ? target.file
+                : `${target.module} ${target.name}`;
+
+        const existing = this.entities.get(key);
+        if (existing)
+        {
+            if (written) existing.written.add(written);
+            // one real import is enough to need the value
+            if (!target.typeOnly && existing.target.typeOnly) existing.target = target;
+            return existing;
+        }
+
+        const entity: Entity = { target, name: "", written: new Set(written ? [written] : []), exports: new Map(), members: new Map() };
+        this.entities.set(key, entity);
+
+        if (target.kind === "local")
+        {
+            for (const declaration of target.declarations)
+            {
+                const name = ts.getNameOfDeclaration(declaration);
+                if (name && ts.isIdentifier(name))
+                {
+                    entity.written.add(name.text);
+                    this.edit(name, name.getStart(), name.end, entity);
+                }
+                this.files.add(declaration.getSourceFile());
+                this.visit(declaration);
+            }
+        }
+        else if (target.kind === "namespace")
+        {
+            this.collectMembers(entity, target.file);
+        }
+
+        return entity;
+    }
+
+    private collectMembers(entity: Entity, file: ts.SourceFile) {
+        const { names, stars } = this.exportsOf(file);
+        for (const [name, { symbol, typeOnly }] of names)
+        {
+            const target = this.resolve(symbol, typeOnly);
+            if (target) entity.members.set(name, this.entity(target));
+        }
+
+        // a namespace can't hold `export *`, so those are listed one by one
+        for (const [module, { specifier, typeOnly }] of stars)
+        {
+            const symbol = this.checker.getSymbolAtLocation(specifier);
+            if (!symbol) throw new Error(`can't list the exports of "${module}", is it installed and built?`);
+            for (const { name } of this.checker.getExportsOfModule(symbol))
+            {
+                if (name === "default" || entity.members.has(name)) continue;
+                entity.members.set(name, this.entity({ kind: "external", module, name, typeOnly }));
+            }
+        }
+    }
+
+    private edit(node: ts.Node, start: number, end: number, entity: Entity, as?: string) {
+        const file = node.getSourceFile();
+        const edits = this.edits.get(file) ?? [];
+        edits.push({ start, end, entity, as });
+        this.edits.set(file, edits);
+    }
+
+    /** Finds what `node` refers to, and marks where those names are written. */
+    private visit(node: ts.Node): void {
+        if (ts.isIdentifier(node)) return this.visitIdentifier(node);
+        // only the start of a.b.c is a name of its own
+        if (ts.isQualifiedName(node)) return this.visit(node.left);
+        if (ts.isPropertyAccessExpression(node)) return this.visit(node.expression);
+
+        if (ts.isImportTypeNode(node))
+        {
+            this.visitImportType(node);
+            node.typeArguments?.forEach(argument => this.visit(argument));
+            return;
+        }
+
+        if (ts.isExportSpecifier(node))
+        {
+            const name = node.propertyName ?? node.name;
+            const target = this.resolve(this.checker.getExportSpecifierLocalTargetSymbol(node));
+            if (target) this.edit(node, node.getStart(), node.end, this.entity(target, name.text), node.name.text);
+            return;
+        }
+
+        ts.forEachChild(node, child => this.visit(child));
+    }
+
+    private visitIdentifier(node: ts.Identifier) {
+        const parent = node.parent as ts.Node & { name?: ts.Node, propertyName?: ts.Node };
+        if (parent.propertyName === node) return;
+        if (parent.name === node)
+        {
+            const opensScope = ts.isTypeParameterDeclaration(parent) || ts.isParameter(parent) || ts.isBindingElement(parent);
+            const inNamespace = ts.isModuleBlock(parent.parent) || (ts.isVariableDeclaration(parent) && !this.isTopLevel(parent));
+            if (opensScope || inNamespace) this.scoped.add(node.text);
+            return;
+        }
+
+        const symbol = this.checker.getSymbolAtLocation(node);
+        const target = this.resolve(symbol);
+        if (target) this.edit(node, node.getStart(), node.end, this.entity(target, node.text));
+        else if (!symbol?.declarations?.some(declaration => this.isLocal(declaration.getSourceFile().fileName))) this.globals.add(node.text);
+    }
+
+    /** `import("./file").Name` becomes `Name`, one from a package stays as it is. */
+    private visitImportType(node: ts.ImportTypeNode) {
+        if (!ts.isLiteralTypeNode(node.argument)) return;
+        const specifier = node.argument.literal as ts.StringLiteral;
+        if (!this.localModule(specifier)) return;
+
+        let first = node.qualifier;
+        while (first && ts.isQualifiedName(first)) first = first.left;
+
+        const target = this.lookup(specifier, first?.text ?? "*", !node.isTypeOf);
+        if (!target) return;
+
+        const { text } = node.getSourceFile();
+        const start = text.indexOf("import", node.getStart());
+        const end = first?.end ?? text.indexOf(")", node.argument.end) + 1;
+        this.edit(node, start, end, this.entity(target, first?.text));
+    }
+
+    // naming
+    private pickNames() {
+        const used = new Set<string>();
+        const entities = [...this.entities.values()];
+
+        // exports first, so they are the ones that keep their name
+        for (const entity of [...entities.filter(e => e.exports.size > 0), ...entities.filter(e => e.exports.size === 0)])
+        {
+            const own = this.ownName(entity);
+            const exported = [...entity.exports.keys()].filter(name => name !== "default");
+            const wanted = exported.length === 0 || exported.includes(own) ? own : exported[0];
+
+            const clashes = (name: string) => used.has(name)
+                || this.globals.has(name)
+                || (this.scoped.has(name) && [...entity.written].some(written => written !== name));
+
+            entity.name = wanted;
+            for (let i = 2; clashes(entity.name); i++) entity.name = `${wanted}_${i}`;
+            used.add(entity.name);
+        }
+    }
+
+    private ownName({ target, written }: Entity) {
+        if (target.kind === "external" && target.name !== "default" && target.name !== "*") return target.name;
+
+        const declared = target.kind === "local" && ts.getNameOfDeclaration(target.declarations[0]);
+        if (declared && ts.isIdentifier(declared)) return declared.text;
+
+        const [first] = written;
+        if (first) return first;
+        if (target.kind === "local") return "_default";
+
+        const source = target.kind === "external" ? target.module : path.basename(target.file.fileName, ".d.ts");
+        return source.replace(/^[^A-Za-z_$]+/, "").replace(/[^\w$]+/g, "_") || "_module";
+    }
+
+    // printing
+    print() {
+        const entities = [...this.entities.values()].sort((a, b) => compare(a.name.toLowerCase(), b.name.toLowerCase()) || compare(a.name, b.name));
+        const references = new Set([...this.files].flatMap(file => [
+            ...file.typeReferenceDirectives.map(reference => `/// <reference types="${reference.fileName}" />`),
+            ...file.libReferenceDirectives.map(reference => `/// <reference lib="${reference.fileName}" />`),
+        ]));
+
+        const imports = entities.flatMap(({ target, name }) => target.kind === "external" ? [{ module: target.module, line: printImport(target, name) }] : [])
+            .sort((a, b) => compare(a.module, b.module))
+            .map(({ line }) => line);
+
+        const blocks = [
+            [...references].join("\n"),
+            imports.join("\n"),
+            ...entities.flatMap(entity => this.printEntity(entity)),
+            [...this.stars].map(([module, { typeOnly }]) => `export ${typeOnly ? "type " : ""}* from '${module}';`).join("\n"),
+            ...this.augmentations.map(statement => this.text(statement, statement.getStart())),
+            "export { }",
+        ];
+
+        return blocks.filter(block => block !== "").join("\n\n").replace(/\r\n/g, "\n") + "\n";
+    }
+
+    private printEntity(entity: Entity) {
+        const { target, name } = entity;
+        const isTypeExport = (typeOnly: boolean) => typeOnly && !(target.kind === "local" && !target.value);
+
+        const own = entity.exports.get(name);
+        const inline = target.kind !== "external" && !!own && !isTypeExport(own.typeOnly);
+        const head = inline ? "export declare " : "declare ";
+
+        const blocks = new Array<string>();
+        if (target.kind === "local")
+        {
+            blocks.push(...target.declarations.map(declaration => this.printDeclaration(declaration, head, name)));
+        }
+        else if (target.kind === "namespace")
+        {
+            const members = [...entity.members].map(([as, member]) => `        ${rename(member.name, as)}`);
+            blocks.push(members.length === 0
+                ? `${head}namespace ${name} { }`
+                : `${head}namespace ${name} {\n    export {\n${members.join(",\n")}\n    }\n}`);
+        }
+
+        for (const [as, { typeOnly }] of entity.exports)
+        {
+            if (inline && as === name) continue;
+            blocks.push(`export ${isTypeExport(typeOnly) ? "type " : ""}{ ${rename(name, as)} }`);
+        }
+
+        return blocks;
+    }
+
+    private printDeclaration(declaration: ts.Declaration, head: string, name: string) {
+        const doc = ts.getJSDocCommentsAndTags(declaration).filter(ts.isJSDoc).at(-1);
+        const comment = doc ? doc.getText() + "\n" : "";
+
+        if (ts.isVariableDeclaration(declaration))
+        {
+            const { flags } = declaration.parent;
+            const keyword = flags & ts.NodeFlags.Const ? "const" : flags & ts.NodeFlags.Let ? "let" : "var";
+            return `${comment}${head}${keyword} ${this.text(declaration, declaration.getStart())};`;
+        }
+
+        const modifiers = ts.canHaveModifiers(declaration) ? ts.getModifiers(declaration) ?? [] : [];
+        const kept = modifiers.filter(modifier => !DROPPED_MODIFIERS.has(modifier.kind)).map(modifier => modifier.getText() + " ").join("");
+        let body = this.text(declaration, modifiers.at(-1)?.end ?? declaration.getStart()).trimStart();
+
+        // `export default function (): void`
+        if (!ts.getNameOfDeclaration(declaration)) body = body.replace(/^(function|class)\s*/, (_, keyword) => `${keyword} ${name}${keyword === "class" ? " " : ""}`);
+
+        return `${comment}${head}${kept}${body}`;
+    }
+
+    /** Source text of `node` from `start`, with every marked name replaced by the one its entity got. */
+    private text(node: ts.Node, start: number) {
+        const file = node.getSourceFile();
+        const edits = (this.edits.get(file) ?? [])
+            .filter(edit => edit.start >= start && edit.end <= node.end)
+            .sort((a, b) => a.start - b.start);
+
+        let text = "";
+        let at = start;
+        for (const { start, end, entity, as } of edits)
+        {
+            text += file.text.slice(at, start) + (as ? rename(entity.name, as) : entity.name);
+            at = end;
+        }
+        return text + file.text.slice(at, node.end);
+    }
+}
+
+function compare(a: string, b: string) {
+    return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function rename(name: string, as: string) {
+    return name === as ? name : `${name} as ${as}`;
+}
+
+function printImport(target: Target & { kind: "external" }, name: string) {
+    const what = target.name === "default" ? name
+        : target.name === "*" ? `* as ${name}`
+            : `{ ${rename(target.name, name)} }`;
+    return `import ${target.typeOnly ? "type " : ""}${what} from '${target.module}';`;
+}

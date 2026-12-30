@@ -66,13 +66,21 @@ function tsBundle(
 ): Promise<"skipped" | Array<{ input: string, logs: string[] }> | undefined>
 ```
 
-Emits declarations for every file under `src/` into `.temp/ts-bundle`, then rolls each `types` entry up into its output file. A `.ts` or `.tsx` source maps to its emitted `.d.ts`. Resolves `"skipped"` when nothing changed and every output exists, the entries that failed or logged warnings, or `undefined` on success. On a TypeScript emit error (with `noEmitOnError`, any type error) it prints the diagnostics and resolves every entry with them as `logs`.
+Emits declarations for every file under `src/` into `.temp/ts-bundle`, then rolls each `types` entry up into its output file. A `.ts` or `.tsx` source maps to its emitted `.d.ts`. Resolves `"skipped"` when nothing changed and every output exists, the entries that failed, or `undefined` on success. On a TypeScript emit error (with `noEmitOnError`, any type error) it prints the diagnostics and resolves every entry with them as `logs`.
 
 Entry points come from package.json through `getEntryPoints` in `@papit/bundle-js`, the same way the JavaScript bundle finds them. `options` lets a caller skip reading them again.
 
 Every entry except the main one (`bundle`) also keeps the package's own name external, so an extra entry like `./react` that imports `@papit/x` gets `import { X } from "@papit/x"` instead of a copy of the class, which wouldn't be assignable to the real one.
 
-API Extractor leaves module augmentations out of a rollup, so the entry file's own top-level `declare module "x" { ... }` and `declare global { ... }` blocks are copied into its `.d.ts` afterwards. That's how a React wrapper's `JSX.IntrinsicElements` reach consumers.
+The entry file's own top-level `declare module "x" { ... }` and `declare global { ... }` blocks are kept. That's how a React wrapper's `JSX.IntrinsicElements` reach consumers. Those in other files are left out.
+
+# What ends up in the file
+
+- Only what the exports need, directly or through another type. Packages stay imports.
+- Two things with the same name become `Options` and `Options_2`. The same happens when a name would shadow a global the file uses, or a type parameter. The exported name never changes.
+- `export type { X }` of a class stays type-only.
+- `export * as ring from "./ring"` becomes `declare namespace ring { export { ... } }`.
+- `export =` and `import x = ...` are not supported, and fail the entry with a message.
 
 # Flags
 
@@ -86,7 +94,7 @@ The `args` passed in are checked for these keys:
 
 # Design notes
 
-- The roll-up currently runs on `@microsoft/api-extractor`. The package exists to replace it with a from-scratch bundler, so the dependency is expected to go away.
+- The roll-up needs nothing but `typescript`. It follows names with the type checker and copies the emitted text, so declarations and their comments look the way TypeScript wrote them.
 - Change detection shares `hasChanged` with `@papit/bundle-js`, stored as `.temp/mstime.papit-bundle-ts.json`.
 
 # License
