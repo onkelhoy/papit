@@ -7,6 +7,8 @@ declare global {
         constant(context: BaseAudioContext, value: number, seconds?: number): AudioBuffer;
         sampleAt(rendered: AudioBuffer, time: number): number;
         live: import('@papit/audio').AudioMixer;
+        offlineMixer: import('@papit/audio').AudioMixer;
+        voices: import('@papit/audio').Voice[];
     }
 }
 
@@ -59,6 +61,27 @@ test.describe("@papit/audio fades", () => {
         });
         expect(values[0]).toBeCloseTo(1, 5);
         expect(values[1]).toBeCloseTo(0.75, 5);
+    });
+
+    // WebKit drops the JS wrapper of an AudioParam nobody holds, and the fade state with it
+    test("fades survive garbage collection", async ({ page }) => {
+        await page.evaluate(() => {
+            const context = window.offline(1);
+            window.offlineMixer = new window.papitAudio.AudioMixer({ context });
+            window.offlineMixer.add("one", window.constant(context, 1));
+            window.voices = Array.from({ length: 20 }, () => window.offlineMixer.play("one").fadeTo(0.25));
+            window.offlineMixer.bus("sfx").fadeTo(0.25);
+            window.offlineMixer.master.volume = 0.25;
+        });
+        // a new task per collection, so nothing is kept alive by the stack
+        for (let i = 0; i < 3; i++) await page.requestGC();
+
+        const result = await page.evaluate(() => ({
+            voices: window.voices.map(voice => voice.target),
+            bus: window.offlineMixer.bus("sfx").target,
+            volume: window.offlineMixer.master.volume,
+        }));
+        expect(result).toEqual({ voices: Array(20).fill(0.25), bus: 0.25, volume: 0.25 });
     });
 
     test("custom sample curves interpolate", async ({ page }) => {

@@ -5,17 +5,20 @@ import type { FadeOptions } from "./types";
 export class Bus {
     readonly gain: GainNode;
 
+    // held on purpose: WebKit drops an unreferenced AudioParam wrapper, and its fade state with it
+    private readonly param: AudioParam;
     private volumeBeforeMute = 1;
     private isMuted = false;
 
     constructor(readonly name: string, readonly context: BaseAudioContext, output: AudioNode) {
         this.gain = context.createGain();
+        this.param = this.gain.gain;
         this.gain.connect(output);
     }
 
     /** Current volume, mid-fade included. */
     get volume(): number {
-        return valueAt(this.gain.gain, this.context.currentTime);
+        return valueAt(this.param, this.context.currentTime);
     }
 
     /** Sets the volume right away. */
@@ -25,7 +28,7 @@ export class Bus {
 
     /** Volume the bus is heading to. */
     get target(): number {
-        return targetOf(this.gain.gain);
+        return targetOf(this.param);
     }
 
     get muted(): boolean {
@@ -34,7 +37,7 @@ export class Bus {
 
     fadeTo(volume: number, options: FadeOptions = {}): this {
         this.isMuted = false;
-        fade(this.gain.gain, this.context, volume, options.seconds ?? 1, options.curve);
+        fade(this.param, this.context, volume, options.seconds ?? 1, options.curve);
         return this;
     }
 
