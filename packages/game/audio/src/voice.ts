@@ -59,6 +59,8 @@ export class Voice {
     /** Called once when the voice ends or is stopped. */
     onended: (() => void) | null = null;
 
+    // held on purpose: WebKit drops an unreferenced AudioParam wrapper, and its fade state with it
+    private readonly param: AudioParam;
     private ended = false;
     private cancelStop: (() => void) | null = null;
 
@@ -71,6 +73,7 @@ export class Voice {
         private readonly release: (voice: Voice) => void,
     ) {
         this.gain = context.createGain();
+        this.param = this.gain.gain;
         this.panner = panner;
 
         source.connect(this.gain);
@@ -101,12 +104,12 @@ export class Voice {
 
     /** Current volume, mid-fade included. */
     get volume(): number {
-        return valueAt(this.gain.gain, this.context.currentTime);
+        return valueAt(this.param, this.context.currentTime);
     }
 
     /** Volume the voice is heading to. */
     get target(): number {
-        return targetOf(this.gain.gain);
+        return targetOf(this.param);
     }
 
     /** Fades the volume. Cancels a pending `stop()` fade, which revives the voice. */
@@ -114,7 +117,7 @@ export class Voice {
         if (this.ended) return this;
         this.cancelStop?.();
         this.cancelStop = null;
-        fade(this.gain.gain, this.context, volume, options.seconds ?? 1, options.curve);
+        fade(this.param, this.context, volume, options.seconds ?? 1, options.curve);
         return this;
     }
 

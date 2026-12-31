@@ -7,7 +7,7 @@
         "typescript",
         "confetti"
     ],
-    "version": "0.0.4",
+    "version": "0.0.5",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -59,7 +59,7 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/audio": "0.0.1",
+        "@papit/audio": "0.0.2",
         "@papit/game-engine": "0.3.0",
         "@papit/web-component": "0.0.14"
     },

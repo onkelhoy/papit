@@ -62,6 +62,7 @@ export function targetOf(param: AudioParam): number {
 /**
  * Fades a param from its current value to `to`, scheduled on the audio thread.
  * Interrupting a running fade continues smoothly from where it is.
+ * Keep a reference to `param` while it fades: WebKit can drop an unheld one, and its fade state with it.
  */
 export function fade(param: AudioParam, context: BaseAudioContext, to: number, seconds = 1, curve: Curve = "linear"): void {
     const now = context.currentTime;
