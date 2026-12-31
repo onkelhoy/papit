@@ -97,30 +97,25 @@ export default abstract class Node extends EventTarget {
     }
     protected _textContent: string | null = null;
     set textContent(value: unknown) {
-        this._childNodes.forEach(child => this.removeChild(child));
-        this._textContent = String(value).trim();
-        this._dirty.delete("textContent")
-        this.dirty("textContent");
-        this.dirty("innerHTML");
-        this._dirty.add("children");
+        for (const child of [...this._childNodes]) this.removeChild(child);
+
+        const text = String(value).trim();
+        if (this.ownerDocument)
+        {
+            if (text) this.appendChild(this.ownerDocument.createTextNode(text));
+            return;
+        }
+
+        // made without a document, so there is nothing to create a text node with
+        this.changed();
+        this._textContent = text;
+        this._dirty.delete("textContent");
     }
 
     appendChild(child: Node) {
-        if (child.parentNode)
-        {
-            child.parentNode.removeChild(child)
-        }
-
-        child.parentNode = this;
-        child.ownerDocument = this.ownerDocument;
-        if (this.nodeType === Node.ELEMENT_NODE) 
-        {
-            child.parentElement = this as unknown as Element;
-        }
-        this.dirty("textContent");
-        this.dirty("innerHTML");
-        this._dirty.add("children");
+        this.adopt(child);
         this._childNodes.push(child);
+        this.changed();
     }
     removeChild(child: Node) {
         const index = this._childNodes.findIndex(c => c == child);
@@ -128,18 +123,17 @@ export default abstract class Node extends EventTarget {
 
         child._parentNode = null;
         child._parentElement = null;
-        this.dirty("textContent");
-        this.dirty("innerHTML");
-        this._dirty.add("children");
-        return this._childNodes.splice(index, 1).length > 0;
+        this._childNodes.splice(index, 1);
+        this.changed();
+        return true;
     }
     insertBefore(node: Node, child: Node) {
-        const index = this._childNodes.findIndex(n => n === child);
-        if (index < 0) throw new NotFoundError("Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.");
+        if (!this._childNodes.includes(child)) throw new NotFoundError("Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.");
+        if (node === child) return;
 
-        this.dirty("textContent");
-        this.dirty("innerHTML");
-        this.childNodes = this._childNodes.slice(0, index).concat(node).concat(this._childNodes.slice(index, this._childNodes.length));
+        this.adopt(node);
+        this._childNodes.splice(this.getChildPosition(child), 0, node);
+        this.changed();
     }
     remove() {
         if (this.parentNode)
@@ -148,8 +142,27 @@ export default abstract class Node extends EventTarget {
         }
     }
     replaceChild(node: Node, child: Node) {
+        if (node === child) return;
+
         this.insertBefore(node, child);
         child.remove();
+    }
+
+    private adopt(child: Node) {
+        child.parentNode?.removeChild(child);
+        child.parentNode = this;
+        child.ownerDocument = this.ownerDocument;
+        if (this.nodeType === Node.ELEMENT_NODE) child.parentElement = this as unknown as Element;
+    }
+
+    // the child list is different, so everything read from it is out of date
+    private changed() {
+        for (const key of ["textContent", "innerHTML"])
+        {
+            this._dirty.add(key);
+            this.dirty(key);
+        }
+        this._dirty.add("children");
     }
 
     protected _dirty = new Set<string>();

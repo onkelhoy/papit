@@ -1,14 +1,8 @@
 # @papit/build
 
-Build tool for @papit packages — opinionated, fast, and designed to work seamlessly inside any Papit-based workspace.
+Bundles a papit package with esbuild and rolls up its type declarations. Reads the entry points from package.json, so most packages need no configuration.
 
-This package is intended to be used **from within another package**, where you simply run:
-
-```bash
-npx @papit/build
-```
-
-and get a fully bundled JavaScript output **plus rolled-up TypeScript declarations**, with zero or minimal configuration.
+![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
 ---
 
@@ -18,7 +12,7 @@ and get a fully bundled JavaScript output **plus rolled-up TypeScript declaratio
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/build
@@ -34,7 +28,7 @@ This is the **recommended usage**.
 
 ---
 
-## Usage
+# Usage
 
 Inside any package that follows the Papit conventions, simply run:
 
@@ -46,16 +40,16 @@ The build tool will:
 
 1. Detect entry points automatically
 2. Bundle JavaScript using **esbuild**
-3. Generate and roll up TypeScript declarations using **TypeScript + API Extractor**
+3. Generate and roll up TypeScript declarations using **TypeScript** and [@papit/bundle-ts](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/bundle-ts)
 4. Respect `package.json` `exports`, `bin`, and custom entry definitions
 5. Output files into `lib/`
 6. Automatically handle CLI binaries (shebang + permissions)
 
 ---
 
-## What gets built?
+# What gets built?
 
-### JavaScript
+## JavaScript
 
 - Bundled via **esbuild**
 - Minified
@@ -69,7 +63,7 @@ The build tool will:
   - `dependencies`
   - `peerDependencies`
 
-### TypeScript declarations
+## TypeScript declarations
 
 - Generated with `tsc --emitDeclarationOnly`
 - Rolled up into a single `.d.ts` file per entry
@@ -77,19 +71,13 @@ The build tool will:
 
 ---
 
-## Entry points resolution
+# Entry points resolution
 
-Entry points are resolved **in the following order**:
+Every `main`, `types`, `entryPoints`, `bin` and `exports` path in the `package.json` is built. A path in `lib/` maps to the same path in `src/`, as `.ts`, else `.tsx`, else `src/index.ts`.
 
-1. `--entry` CLI flag
-2. `package.json → entryPoints`
-3. `package.json → exports`
-4. `package.json → bin`
-5. Fallback: `src/index.ts`
+## Examples
 
-### Examples
-
-#### Using `exports`
+### Using `exports`
 
 ```json
 {
@@ -108,7 +96,7 @@ This will map to:
 src/index.ts → lib/bundle.js
 ```
 
-#### CLI binaries
+### CLI binaries
 
 ```json
 {
@@ -126,63 +114,36 @@ The build tool will:
 
 ---
 
-## Configuration
+# CLI Flags
 
-### `.config` (required)
+| Flag | Description |
+| --- | --- |
+| `--dev` | Development build: not minified, with source maps |
+| `--prod` | Use `tsconfig.prod.json` |
+| `--error` | Print why a package failed, and exit 1 if any package failed (including TypeScript errors) |
+| `--info`, `--verbose` | More output |
+| `--force`, `-f` | Build even when nothing changed |
+| `--ci` | Don't relink changed bins, no `npm install` |
+| `--no-install` | No `npm install` after a bin changed |
 
-A `.config` file must exist in the package root.
-
-It is used to determine things like:
-
-- Target platform (`node` vs browser)
-- Template behavior
-- Build assumptions
-
-If missing, the build will fail.
-
----
-
-## CLI Flags
-
-| Flag        | Description                                |
-| ----------- | ------------------------------------------ |
-| `--dev`     | Use development mode                       |
-| `--prod`    | Use production mode (default)              |
-| `--verbose` | Show detailed build output                 |
-| `--error`   | Print why a package failed, and exit 1 if any package failed (including TypeScript errors) |
-| `--clean`   | Ignore cached build metadata               |
-| `--force`   | Force rebuild even if metadata exists      |
-| `--ci`      | CI mode (no bin reinstall, no cache write) |
-| `--entry`   | Override entry points                      |
+Which packages it builds follows the [flags of @papit/information](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/information#cli-flags): only the current one, or every package from the root. `--ancestors` adds what the package needs.
 
 ---
 
-## Caching & performance
+# Caching
 
-- Build metadata is cached in:
-
-  ```
-  .papit/build-meta/{dev|prod}.json
-  ```
-
-- Cache is skipped when using:
-
-  - `--clean`
-  - `--force`
-  - `--ci`
-
-This keeps builds fast during local development.
+A package is skipped when none of its source files changed since the last build. The times are kept in its `.temp/` folder. `--force` builds anyway.
 
 ---
 
-## Requirements
+# Requirements
 
 - Node.js **>= 18**
 - TypeScript project
 
 ---
 
-## License
+# License
 
 Licensed under the **@Papit License 1.0**
 Copyright (c) 2024 Henry Pap (@onkelhoy)

@@ -5,25 +5,16 @@ import { DOMTokenList } from "./utility";
 import type Document from "./document";
 import type DocumentType from "./document-type";
 
-import { Builder, Queue } from "../util";
+import { Builder } from "../util";
 import { Query } from "../query";
+import type { Query as SelectorPart } from "../query/parser";
 
 const VOID_ELEMENTS = new Set(['meta', 'link', 'br', 'hr', 'img', 'input', 'area', 'base', 'col', 'embed', 'param', 'source', 'track', 'wbr'])
-type QueryQueue = Queue<ReturnType<typeof Query>[number]>;
 export default class Element extends Node {
     public constructor(ownerDocument?: Document, tagName = "") {
         super(ownerDocument);
         this.nodeType = Node.ELEMENT_NODE;
         this._tagName = tagName;
-    }
-
-    override appendChild(child: Node): void {
-        this._innerHTML = null;
-        return super.appendChild(child);
-    }
-    override removeChild(child: Node): boolean {
-        this._innerHTML = null;
-        return super.removeChild(child);
     }
 
     private _children: Element[] | null = null;
@@ -40,18 +31,16 @@ export default class Element extends Node {
     get previousElementSibling(): Element | null {
         if (!this.parentElement) return null;
         const children = this.parentElement.children;
-        const index = this.parentElement.getChildPosition(this);
-        return children[index + 1] ?? null;
+        return children[children.indexOf(this) - 1] ?? null;
     }
     get nextElementSibling(): Element | null {
         if (!this.parentElement) return null;
         const children = this.parentElement.children;
-        const index = this.parentElement.getChildPosition(this);
-        return children[index - 1] ?? null;
+        return children[children.indexOf(this) + 1] ?? null;
     }
 
-    get firstElementChild(): Element | null { return this.children.pop() ?? null }
-    get lastElementChild(): Element | null { return this.children[0] ?? null }
+    get firstElementChild(): Element | null { return this.children[0] ?? null }
+    get lastElementChild(): Element | null { return this.children[this.children.length - 1] ?? null }
 
     get className() {
         const value = this._attributes.get("class");
@@ -82,7 +71,7 @@ export default class Element extends Node {
     get innerHTML() {
         if (!this._innerHTML || this._dirty.has("innerHTML"))
         {
-            this._innerHTML = (!this._dirty.has("textContent") && this._textContent ? this._textContent : "") + this._childNodes.map(child => {
+            this._innerHTML = this._childNodes.length === 0 ? this.textContent : this._childNodes.map(child => {
                 if (child instanceof Element) return child.outerHTML;
                 if (child.nodeType === Node.COMMENT_NODE) return `<!-- ${child.textContent} -->`
                 if (child.nodeType === Node.DOCUMENT_TYPE_NODE) return `<!DOCTYPE ${(child as DocumentType).name}>`
@@ -148,6 +137,7 @@ export default class Element extends Node {
     get tokens() { return this._tokens }
 
     setHTML(value: string) {
+        for (const child of [...this._childNodes]) this.removeChild(child);
         this._tokens = Builder(this, value);
         this._outerHTML = null;
     }
@@ -175,64 +165,33 @@ export default class Element extends Node {
         this.dirty("innerHTML");
         return this._attributes.delete(name);
     }
-    matches(selector: string) {
-        const query = Element.getQuery("matches", selector);
-        const last = query.pop();
-        if (last)
-        {
-            return Element.matches(this, last);
-        }
+    matches(selector: string): boolean {
+        return Element.matchesAll(this, Element.getQuery("matches", selector));
     }
-    querySelector(selector: string | QueryQueue) {
-        const queue = Element.getQuery("querySelector", selector);
-        // return Element.queryInternal(this, query, false);
-        // return Element.matchesDeep(this, queue);
-
-        const allmatches: Element[] = [];
-        this.children.forEach(child => {
-            Element.findChain(child, queue, false, allmatches);
-        });
-
-        return allmatches.at(0) ?? null;
+    querySelector(selector: string): Element | null {
+        return Element.find(this, Element.getQuery("querySelector", selector));
     }
-    querySelectorAll(selector: string | QueryQueue) {
-        const queue = Element.getQuery("querySelectorAll", selector);
-
-        const allmatches: Element[] = [];
-        this.children.forEach(child => {
-            Element.findChain(child, queue, true, allmatches);
-        });
-
-        return allmatches;
+    querySelectorAll(selector: string): Element[] {
+        const matches: Element[] = [];
+        Element.find(this, Element.getQuery("querySelectorAll", selector), matches);
+        return matches;
     }
-    closest(selector: string | QueryQueue) {
-        const query = Element.getQuery("closest", selector).pop();
-        if (!query) return null;
+    closest(selector: string): Element | null {
+        const queries = Element.getQuery("closest", selector);
 
         let current: Element | null = this;
+        while (current && !Element.matchesAll(current, queries)) current = current.parentElement;
 
-        while (current)
-        {
-            if (Element.matches(current, query))
-            {
-                return current;
-            }
-            current = current.parentElement;
-        }
-
-        return null;
+        return current;
     }
 
-    private static getQuery(name: string, selector: string | QueryQueue) {
-        if (selector === "") throw new SyntaxError(`Failed to execute '${name}' on 'Element': The provided selector is empty.`);
-        if (typeof selector === "string")
-        {
-            return new Queue<ReturnType<typeof Query>[number]>([...Query(selector)].reverse());
-        }
+    private static getQuery(name: string, selector: string): SelectorPart[] {
+        const queries = Query(selector);
+        if (queries.length === 0) throw new SyntaxError(`Failed to execute '${name}' on 'Element': The provided selector is empty.`);
 
-        return selector;
+        return queries;
     }
-    private static matches(elm: Element, query: ReturnType<typeof Query>[number]): boolean {
+    private static matches(elm: Element, query: SelectorPart): boolean {
         if (query.tag && elm.tagName !== query.tag) return false;
 
         if (query.id && elm.id !== query.id) return false;
@@ -253,41 +212,42 @@ export default class Element extends Node {
         return true;
     }
 
-    private static findChain(element: Element, queue: QueryQueue, all = false, allmatches: Element[] = []) {
-        const matched = this.checkChain(element, queue.copy());
-        if (matched) 
+    // the last part has to match the element itself, the parts before it are searched outward from there
+    private static matchesAll(element: Element, queries: SelectorPart[], index = queries.length - 1): boolean {
+        if (!Element.matches(element, queries[index])) return false;
+        if (index === 0) return true;
+
+        const relation = queries[index - 1].relation;
+        if (relation === "sibling")
         {
-            allmatches.push(matched);
-            if (!all) return allmatches;
+            const previous = element.previousElementSibling;
+            return previous !== null && Element.matchesAll(previous, queries, index - 1);
         }
 
-        for (const child of element.children)
+        let parent = element.parentElement;
+        if (relation === "child") return parent !== null && Element.matchesAll(parent, queries, index - 1);
+
+        while (parent)
         {
-            this.findChain(child, queue, all, allmatches);
-            if (!all && allmatches.length > 0) return allmatches;
+            if (Element.matchesAll(parent, queries, index - 1)) return true;
+            parent = parent.parentElement;
         }
+
+        return false;
     }
 
-    private static checkChain(element: Element, queue: QueryQueue, isdescendant = false): Element | null {
-        const query = queue.pop();
-        if (!query) return element;
-
-        if (!isdescendant && !Element.matches(element, query)) return null;
-
-        // If queue is now empty, we matched the full selector
-        if (queue.length === 0) return element;
-
-        if (query.relation === "sibling")
+    // in document order: the first match, or every match when there is a list to collect them in
+    private static find(root: Element, queries: SelectorPart[], matches?: Element[]): Element | null {
+        for (const child of root.children)
         {
-            if (!element.nextElementSibling) return null;
-            return this.checkChain(element.nextElementSibling, queue);
-        }
+            if (Element.matchesAll(child, queries))
+            {
+                if (!matches) return child;
+                matches.push(child);
+            }
 
-        for (const child of element.children)
-        {
-            const copy = queue.copy();
-            const matched = this.checkChain(child, copy, query.relation === "descendant");
-            if (matched) return matched;
+            const match = Element.find(child, queries, matches);
+            if (match) return match;
         }
 
         return null;

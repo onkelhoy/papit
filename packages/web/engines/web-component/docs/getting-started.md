@@ -1,44 +1,59 @@
-# Getting Started
-
-## Installation
+# Getting started
 
 ```bash
 npm install @papit/web-component
 ```
 
-## Your First Component
+The decorators are TypeScript's legacy ones. Set this in `tsconfig.json`:
+
+```json
+{ "compilerOptions": { "experimentalDecorators": true, "useDefineForClassFields": false } }
+```
+
+## A component
 
 ```ts
-import { CustomElement, html } from "@papit/web-component";
+import { bind, CustomElement, html, property } from "@papit/web-component";
 
-class HelloWorld extends CustomElement {
-  render() {
-    return html`<h1>Hello World</h1>`;
-  }
+class MyCounter extends CustomElement {
+    @property({ type: Number, rerender: true }) count = 0;
+
+    @bind
+    private handleclick() {
+        this.count++;
+    }
+
+    render() {
+        return html`<button @click=${this.handleclick}>Clicked ${this.count} times</button>`;
+    }
 }
 
-customElements.define("hello-world", HelloWorld);
+customElements.define("my-counter", MyCounter);
 ```
-
----
-
-## Usage in HTML
 
 ```html
-<script type="module" src="./HelloWorld.js"></script>
-<hello-world></hello-world>
+<my-counter count="5"></my-counter>
 ```
 
----
+- `@property` ties `count` to the attribute. `rerender` draws again when it changes.
+- `render()` says what the component looks like. Only what changed is updated.
+- `@bind` keeps `this` right in a listener.
 
-## Usage in React
+## Styles
 
-> NOTE: react suppoet is not yet implemented
+```ts
+import { CustomElement } from "@papit/web-component";
+import sheet from "./style.css" with { type: "css" };
 
-```jsx
-import { HelloWorld } from "@papit/web-component/react";
-
-export default function App() {
-  return <HelloWorld />;
+class MyCounter extends CustomElement {
+    static sheet = sheet;
 }
 ```
+
+`@papit/build` turns the import into a `CSSStyleSheet`. Without a build step, make one with `new CSSStyleSheet()` and `replaceSync()`.
+
+## In a package
+
+`npm run create` sets all of this up, with tests and a demo page. [@papit/react](https://github.com/onkelhoy/papit/tree/main/packages/runtime/cli/react) then makes a React version of it.
+
+Next: [what a template can hold](./html/README.md) and [the lifecycle](./custom-element.md).

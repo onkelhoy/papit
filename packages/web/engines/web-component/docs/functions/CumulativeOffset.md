@@ -1,9 +1,5 @@
 # `CumulativeOffset` — Element Position Calculator
 
-> File: `docs/functions/CumulativeOffset.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-13
-
 ## Overview
 
 `CumulativeOffset` calculates the **total offset** of an HTML element relative to the document’s top-left corner.

@@ -12,7 +12,7 @@ An accessible, swipeable carousel built from parts: a scrolling gallery plus pre
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/carousel
@@ -24,7 +24,7 @@ import "@papit/carousel"; // registers all five elements
 
 ---
 
-## Usage
+# Usage
 
 The carousel holds the state, the gallery shows the slides, and the controls go wherever your layout wants them. Nothing is rendered for you, so every part is yours to place and style.
 
@@ -44,7 +44,7 @@ The carousel holds the state, the gallery shows the slides, and the controls go 
 </pap-carousel>
 ```
 
-### Controls somewhere else
+## Controls somewhere else
 
 A control drives the carousel it sits in. Outside it, name the carousel with `aria-controls` (an id, not a selector).
 
@@ -57,7 +57,7 @@ A control drives the carousel it sits in. Outside it, name the carousel with `ar
 <pap-carousel-next aria-controls="news"></pap-carousel-next>
 ```
 
-### Your own controls
+## Your own controls
 
 Anything can drive it through the API, and follow it through `change`.
 
@@ -71,7 +71,7 @@ Anything can drive it through the API, and follow it through `change`.
 news.addEventListener("change", () => console.log(`${news.slide + 1} / ${news.slidecount}`));
 ```
 
-### Autoplay
+## Autoplay
 
 ```html
 <pap-carousel autoplay duration="4000" aria-label="Highlights">
@@ -82,7 +82,7 @@ news.addEventListener("change", () => console.log(`${news.slide + 1} / ${news.sl
 
 Rotation pauses while the pointer is over the carousel or focus is inside it.
 
-### Several slides per view ("bleed")
+## Several slides per view ("bleed")
 
 Size the slides with `--size` and align them to the start. Slides then snap to, and navigate to, the scroll-padding edge, so a gutter on the scroll container lines the first slide up with your page content while the track runs to the edge.
 
@@ -107,9 +107,9 @@ Without loop, the last slides can't scroll to the snap point, so they share one 
 
 ---
 
-## API
+# API
 
-### `<pap-carousel>`
+## `<pap-carousel>`
 
 The wrapper: holds the state and the navigation. It renders only its children.
 
@@ -137,7 +137,7 @@ The wrapper: holds the state and the navigation. It renders only its children.
 | --- | --- |
 | `--duration` | Set from `duration`, e.g. `5000ms` |
 
-### `<pap-carousel-gallery>`
+## `<pap-carousel-gallery>`
 
 The slides: scrolling, snapping and the loop. Inside a carousel it takes `slide`, `loop` and `autoplay` from it; on its own, set them on the gallery.
 
@@ -164,20 +164,22 @@ The slides: scrolling, snapping and the loop. Inside a carousel it takes `slide`
 | --- | --- |
 | `change` | The active slide changed (not fired for the initial value) |
 
-### `<pap-carousel-prev>` / `<pap-carousel-next>`
+## `<pap-carousel-prev>` / `<pap-carousel-next>`
 
 Outline icon buttons (`pap-button`) that call `prev()` / `next()`. Without loop they are `disabled` at the ends: prev on the first slide, next on the last position.
 
 | Attribute | Description |
 | --- | --- |
 | `aria-controls` | Id of the carousel, when the button is not inside it |
+| `variant` | `outline` (default), `filled` or `clear`, as on `pap-button` |
+| `color` | A `pap-button` colour, default `secondary` |
 | `aria-label` | Set for you from `aria.prev` / `aria.next` (English until a language is loaded); one you set yourself is kept |
 
 | Slot | Description |
 | --- | --- |
 | `icon` | Replaces the default chevron, which is then not rendered (so never fetched) |
 
-### `<pap-carousel-dots>`
+## `<pap-carousel-dots>`
 
 One dot per position the gallery can scroll to (one per slide, unless several fit in view without loop), plus the autoplay pause/play button. Renders nothing until the carousel has slides.
 
@@ -203,7 +205,7 @@ pap-carousel-dots {
 
 ---
 
-## Accessibility
+# Accessibility
 
 Follows the [WAI-ARIA Carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/).
 
@@ -218,7 +220,7 @@ Follows the [WAI-ARIA Carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns
 
 ---
 
-## i18n
+# i18n
 
 Labels come from `@papit/translator`. Override these keys in your translation files:
 
@@ -233,7 +235,7 @@ Labels come from `@papit/translator`. Override these keys in your translation fi
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -248,7 +250,7 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class
 - [@papit/translator](https://github.com/onkelhoy/papit/tree/main/packages/web/tools/translator): i18n singleton used for accessible labels

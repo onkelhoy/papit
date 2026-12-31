@@ -12,13 +12,13 @@ A form-associated file input with drag-and-drop, a file indicator and upload pro
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/file-input
 ```
 
-### HTML
+## HTML
 
 ```html
 <script type="module" defer>
@@ -28,7 +28,7 @@ npm install @papit/file-input
 <pap-file-input></pap-file-input>
 ```
 
-### JavaScript / TypeScript
+## JavaScript / TypeScript
 
 ```ts
 import "@papit/file-input";
@@ -36,33 +36,33 @@ import "@papit/file-input";
 
 ---
 
-## Usage
+# Usage
 
-### Basic
+## Basic
 
 ```html
 <pap-file-input></pap-file-input>
 ```
 
-### With indicator (shows selected files)
+## With indicator (shows selected files)
 
 ```html
 <pap-file-input indicator></pap-file-input>
 ```
 
-### Dropzone
+## Dropzone
 
 ```html
 <pap-file-input dropzone indicator></pap-file-input>
 ```
 
-### Multiple files
+## Multiple files
 
 ```html
 <pap-file-input multiple indicator></pap-file-input>
 ```
 
-### Restrict accepted file types
+## Restrict accepted file types
 
 ```html
 <pap-file-input accept="image/*,.pdf"></pap-file-input>
@@ -76,7 +76,7 @@ Custom accept text via slot:
 </pap-file-input>
 ```
 
-### Upload on demand
+## Upload on demand
 
 ```html
 <pap-file-input id="fi" uploadurl="/api/upload" indicator></pap-file-input>
@@ -85,7 +85,7 @@ Custom accept text via slot:
 
 ---
 
-## Properties
+# Properties
 
 | Property       | Attribute      | Type              | Default     | Description                                                                                   |
 | -------------- | -------------- | ----------------- | ----------- | --------------------------------------------------------------------------------------------- |
@@ -99,9 +99,9 @@ Custom accept text via slot:
 
 ---
 
-## Methods
+# Methods
 
-### `upload(): Promise<void>`
+## `upload(): Promise<void>`
 
 Triggers file upload to `uploadurl`.
 
@@ -115,7 +115,7 @@ await fi.upload();
 
 Throws if any individual upload fails. For batch, rejects on non-2xx status.
 
-### `files` (getter)
+## `files` (getter)
 
 Returns the currently selected `File[]` array.
 
@@ -125,7 +125,7 @@ const files = fi.files; // File[]
 
 ---
 
-## Events
+# Events
 
 | Event    | Detail              | Description                                  |
 | -------- | ------------------- | -------------------------------------------- |
@@ -144,7 +144,7 @@ fi.addEventListener("upload", (e) => {
 
 ---
 
-## CSS Parts
+# CSS Parts
 
 | Part        | Element        | Description                                                     |
 | ----------- | -------------- | --------------------------------------------------------------- |
@@ -156,7 +156,7 @@ fi.addEventListener("upload", (e) => {
 | `indicator` | `<section>`    | The file list container                                         |
 | `file-link` | `<a>`          | Each file's anchor link in the indicator                        |
 
-### CSS States
+## CSS States
 
 | State              | Description                                                        |
 | ------------------ | ------------------------------------------------------------------ |
@@ -177,7 +177,7 @@ pap-file-input:state(dragging)::part(dropzone) {
 
 ---
 
-## Slots
+# Slots
 
 | Slot     | Description                                                        |
 | -------- | ------------------------------------------------------------------ |
@@ -185,7 +185,7 @@ pap-file-input:state(dragging)::part(dropzone) {
 
 ---
 
-## Form Association
+# Form Association
 
 `pap-file-input` is a form-associated custom element. It works inside `<form>` like a native `<input type="file">`:
 
@@ -200,7 +200,7 @@ The `name` attribute controls the FormData field name. Multiple files are append
 
 ---
 
-## Accessibility (WCAG)
+# Accessibility (WCAG)
 
 - Label is associated with the input via `for`/`id`
 - File indicator uses `aria-live="polite"` — additions and deletions are announced to screen readers
@@ -211,7 +211,7 @@ The `name` attribute controls the FormData field name. Multiple files are append
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -222,7 +222,7 @@ Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelho
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core base class, decorators, and utilities
 - [@papit/button](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/button): Button component used internally

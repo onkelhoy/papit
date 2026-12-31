@@ -12,13 +12,13 @@ A form-associated text input with optional format masking, a password visibility
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/input
 ```
 
-### To use in **html**
+## To use in **html**
 
 ```html
 <script type="module" defer>
@@ -28,9 +28,9 @@ npm install @papit/input
 <pap-input name="email" type="email" placeholder="you@example.com"></pap-input>
 ```
 
-## Usage
+# Usage
 
-### Format masking
+## Format masking
 
 Use `x` as a placeholder character in `format`. Typed input is inserted into the mask automatically and non-`x` characters are treated as literals.
 
@@ -39,7 +39,7 @@ Use `x` as a placeholder character in `format`. Typed input is inserted into the
 <pap-input format="xxxx-xxxx-xxxx-xxxx" placeholder="Card number"></pap-input>
 ```
 
-### Password field
+## Password field
 
 When `type="password"`, an eye icon button is shown to toggle visibility.
 
@@ -47,7 +47,7 @@ When `type="password"`, an eye icon button is shown to toggle visibility.
 <pap-input type="password" name="password"></pap-input>
 ```
 
-### Clearable
+## Clearable
 
 Set `clear` to show a button that resets the value once it's non-empty.
 
@@ -55,7 +55,7 @@ Set `clear` to show a button that resets the value once it's non-empty.
 <pap-input clear placeholder="Search..."></pap-input>
 ```
 
-### Form association
+## Form association
 
 `pap-input` participates in native forms via `ElementInternals`. Setting `defaultvalue` restores that value on `form.reset()`.
 
@@ -68,7 +68,7 @@ Set `clear` to show a button that resets the value once it's non-empty.
 
 Enter in the field submits the form, like a native input (not while an IME is composing).
 
-### Accessibility
+## Accessibility
 
 The textbox is the native `<input>` inside the shadow root. The host forwards its naming to it:
 
@@ -80,7 +80,7 @@ The textbox is the native `<input>` inside the shadow root. The host forwards it
 
 IDs are resolved on connect and when these attributes change. The clear and password buttons are named "Clear" and "Show password" (with `aria-pressed`), translatable through the `aria.clear` and `aria.password` keys.
 
-## Attributes
+# Attributes
 
 | Attribute                 | Type                       | Default  | Description                         |
 | ------------------------- | -------------------------- | -------- | ----------------------------------- |
@@ -97,7 +97,7 @@ IDs are resolved on connect and when these attributes change. The clear and pass
 | `accept`                  | `string`                   | —        | Accepted file types (`type="file"`) |
 | `autocomplete`            | `string`                   | `"on"`   | Native autocomplete                 |
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -110,7 +110,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class
 - [@papit/field](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/field): Base class providing labels, error states, and form field layout

@@ -1,6 +1,6 @@
 {
     "name": "@papit/vector",
-    "description": "A high‑performance vector math library for games, graphics, physics, and real‑time simulations.",
+    "description": "A high-performance vector math library for games, graphics, physics, and real-time simulations.",
     "keywords": [
         "papit",
         "node",

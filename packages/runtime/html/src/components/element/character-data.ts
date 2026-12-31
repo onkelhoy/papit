@@ -12,6 +12,7 @@ export default abstract class CharacterData extends Node {
   override set textContent(value: string) { 
     this._textContent = value.trim();
     this.dirty("textContent");
+    this.dirty("innerHTML");
   }
 
   get data() { return this.textContent }

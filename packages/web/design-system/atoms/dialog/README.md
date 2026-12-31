@@ -12,13 +12,13 @@ An accessible wrapper around the native dialog element with slot composition and
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/dialog
 ```
 
-### Use in HTML
+## Use in HTML
 
 ```html
 <script type="module" defer>
@@ -30,9 +30,9 @@ npm install @papit/dialog
 
 ---
 
-## Usage
+# Usage
 
-### Basic modal
+## Basic modal
 
 Pair any element that has `commandfor` and `command="show-modal"` with the dialog's `id` — no JavaScript required.
 
@@ -48,7 +48,7 @@ Pair any element that has `commandfor` and `command="show-modal"` with the dialo
 </pap-dialog>
 ```
 
-### Non-modal dialog
+## Non-modal dialog
 
 ```html
 <button commandfor="info-dialog" command="show">Open non-modal</button>
@@ -58,7 +58,7 @@ Pair any element that has `commandfor` and `command="show-modal"` with the dialo
 </pap-dialog>
 ```
 
-### Imperative API
+## Imperative API
 
 ```js
 const dialog = document.querySelector("pap-dialog");
@@ -69,7 +69,7 @@ dialog.showPopover(); // opens via Popover API
 dialog.close(); // closes the dialog
 ```
 
-### Close on backdrop click
+## Close on backdrop click
 
 ```html
 <pap-dialog header="Click outside to dismiss" close-outside-click>
@@ -77,7 +77,7 @@ dialog.close(); // closes the dialog
 </pap-dialog>
 ```
 
-### Custom header slot
+## Custom header slot
 
 When the `header` slot is filled it takes precedence over the `header` attribute.
 
@@ -91,7 +91,7 @@ When the `header` slot is filled it takes precedence over the `header` attribute
 </pap-dialog>
 ```
 
-### Footer slot
+## Footer slot
 
 The footer area is hidden (zero padding) when no content is slotted into it, so it never introduces unwanted whitespace.
 
@@ -107,9 +107,9 @@ The footer area is hidden (zero padding) when no content is slotted into it, so 
 
 ---
 
-## API
+# API
 
-### Attributes / Properties
+## Attributes / Properties
 
 | Name                  | Type      | Default | Description                                                                  |
 | --------------------- | --------- | ------- | ---------------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ The footer area is hidden (zero padding) when no content is slotted into it, so 
 | `close-outside-click` | `boolean` | `false` | When set to `true`, clicking outside the dialog (on the backdrop) closes it. |
 | `modal`               | `boolean` | `true`  | Whether `open` and `toggle()` use `showModal()` (`true`) or `show()` (`false`). |
 
-### Events
+## Events
 
 Fired on the host for every open state change after the initial render: methods, the `open` property/attribute, `Escape` and backdrop clicks.
 
@@ -127,7 +127,7 @@ Fired on the host for every open state change after the initial render: methods,
 | `open`  | `Event` | The dialog was opened.  |
 | `close` | `Event` | The dialog was closed.  |
 
-### Methods
+## Methods
 
 | Method          | Description                                                               |
 | --------------- | ------------------------------------------------------------------------- |
@@ -137,7 +137,7 @@ Fired on the host for every open state change after the initial render: methods,
 | `close()`       | Closes the dialog.                                                        |
 | `toggle()`      | Toggles between open and closed. Uses `modal` property to determine mode. |
 
-### Slots
+## Slots
 
 | Name        | Description                                              |
 | ----------- | -------------------------------------------------------- |
@@ -145,7 +145,7 @@ Fired on the host for every open state change after the initial render: methods,
 | `header`    | Custom header content. Overrides the `header` attribute. |
 | `footer`    | Footer content (e.g. action buttons). Hidden when empty. |
 
-### CSS Parts
+## CSS Parts
 
 | Part     | Description                            |
 | -------- | -------------------------------------- |
@@ -154,7 +154,7 @@ Fired on the host for every open state change after the initial render: methods,
 | `main`   | The scrollable main content area.      |
 | `footer` | The footer slot container.             |
 
-### Command API
+## Command API
 
 The component integrates with the native `command` / `commandfor` attribute pattern:
 
@@ -169,7 +169,7 @@ The component also responds to `popovertarget` to open via the Popover API.
 
 ---
 
-## Accessibility
+# Accessibility
 
 `pap-dialog` follows the [WAI-ARIA Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/):
 
@@ -185,7 +185,7 @@ The component also responds to `popovertarget` to open via the Popover API.
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -198,7 +198,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class
 - [@papit/icon](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/icon): Icon for the close button, loaded lazily when the dialog first renders

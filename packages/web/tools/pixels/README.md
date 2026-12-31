@@ -12,13 +12,13 @@ Reads images and canvases pixel by pixel in the browser. Reach for it when game 
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/pixels
 ```
 
-## Usage
+# Usage
 
 ```typescript
 import { Pixels } from "@papit/pixels";
@@ -40,9 +40,9 @@ Read what is on a canvas, by element or by query:
 const pixels = Pixels.FromCanvas("canvas");
 ```
 
-## API
+# API
 
-### Pixels
+## Pixels
 
 ```typescript
 new Pixels(imageData: ImageData)
@@ -59,7 +59,7 @@ new Pixels(imageData: ImageData)
 
 A cross-origin image without CORS headers can't be read: the browser throws on `getImageData`.
 
-### LoadImage
+## LoadImage
 
 ```typescript
 LoadImage(src: string): Promise<HTMLImageElement>
@@ -67,16 +67,16 @@ LoadImage(src: string): Promise<HTMLImageElement>
 
 Resolves once the image has loaded. It never settles if the image fails to load.
 
-### Pixel
+## Pixel
 
 `{ r, g, b, a, index, col, row }`, with colors and alpha from 0 to 255.
 
-## Design notes
+# Design notes
 
 - **Reads once.** `Pixels` is a copy of the image at that moment. Read again after drawing.
 - **One object per pixel.** Fine for maps and sprites. Don't run it every frame on a full-screen canvas.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -89,7 +89,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [`@papit/moore-neighborhood`](https://www.npmjs.com/package/@papit/moore-neighborhood): traces outlines from these pixels
 - [`@papit/game-engine`](https://www.npmjs.com/package/@papit/game-engine): the canvas engine

@@ -1,13 +1,13 @@
 {
     "name": "@papit/server",
-    "description": "a simple but powerful dev server that can locate locale assets and package and even dependency assets",
+    "description": "Development server for papit workspaces that serves a package together with its workspace dependencies through an import map, bundles TypeScript on request and reloads the page when files change.",
     "keywords": [
         "papit",
         "node",
         "typescript",
         "dev-server"
     ],
-    "version": "1.0.17",
+    "version": "1.0.18",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -59,7 +59,7 @@
         "@papit/build": "0.0.12",
         "@papit/bundle-js": "0.0.4",
         "@papit/deep-merge": "0.0.2",
-        "@papit/html": "0.0.2",
+        "@papit/html": "0.0.3",
         "@papit/information": "0.0.13",
         "@papit/lexer": "0.0.2",
         "@papit/terminal": "0.0.3",

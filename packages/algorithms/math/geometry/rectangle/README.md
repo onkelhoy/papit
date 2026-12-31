@@ -2,7 +2,7 @@
 
 A 2D rectangle you can build from a size, coordinates or points. Reach for it in geometry code that needs bounds, corners or a center.
 
-![Logo](https://github.com/onkelhoy/papit/blob/main/asset/logo.svg)
+![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
 ---
 
@@ -13,7 +13,7 @@ A 2D rectangle you can build from a size, coordinates or points. Reach for it in
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Features](#features)
 - [Installation](#installation)
@@ -29,7 +29,7 @@ A 2D rectangle you can build from a size, coordinates or points. Reach for it in
 
 ---
 
-## Features
+# Features
 
 - 🎯 **Multiple Constructor Signatures** – create rectangles in 6 different ways
 - 📐 **Flexible Input** – accepts numbers, arrays, objects, and Vector types
@@ -40,7 +40,7 @@ A 2D rectangle you can build from a size, coordinates or points. Reach for it in
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/rectangle
@@ -48,27 +48,27 @@ npm install @papit/rectangle
 
 ---
 
-## Usage
+# Usage
 
-### Constructor Overloads
+## Constructor Overloads
 
 The `Rectangle` class provides multiple flexible ways to create instances:
 
-#### 1. Square at origin
+### 1. Square at origin
 
 ```typescript
 const square = new Rectangle(4);
 // { x: 0, y: 0, w: 4, h: 4 }
 ```
 
-#### 2. Direct (x, y, width, height)
+### 2. Direct (x, y, width, height)
 
 ```typescript
 const rect = new Rectangle(10, 20, 100, 50);
 // { x: 10, y: 20, w: 100, h: 50 }
 ```
 
-#### 3. Array [x, y, width, height]
+### 3. Array [x, y, width, height]
 
 ```typescript
 const rect = new Rectangle([10, 20, 100, 50]);
@@ -78,7 +78,7 @@ const square = new Rectangle([0, 0, 5]);
 // { x: 0, y: 0, w: 5, h: 5 } (height defaults to width)
 ```
 
-#### 4. Rectangle Object
+### 4. Rectangle Object
 
 ```typescript
 // Using w/h
@@ -88,7 +88,7 @@ const rect1 = new Rectangle({ x: 10, y: 20, w: 100, h: 50 });
 const rect2 = new Rectangle({ x: 10, y: 20, width: 100, height: 50 });
 ```
 
-#### 5. Two points (opposite corners) – **order matters**
+### 5. Two points (opposite corners) – **order matters**
 
 ```typescript
 const rect = new Rectangle(
@@ -100,7 +100,7 @@ const rect = new Rectangle(
 
 > **Note:** Unlike the bounding box method, two‑point construction does **not** normalise order. The first point becomes `(x, y)` and the second becomes `(w, h)`. If you need a bounding box that works in any order, use three or more points.
 
-#### 6. Three or more points (bounding box)
+### 6. Three or more points (bounding box)
 
 ```typescript
 const rect = new Rectangle(
@@ -115,7 +115,7 @@ Works with any number of points, in any order.
 
 ---
 
-### Properties & Getters
+## Properties & Getters
 
 ```typescript
 const rect = new Rectangle(10, 20, 100, 50);
@@ -130,7 +130,7 @@ console.log(rect.height); // 50  (getter alias for h)
 
 ---
 
-### RectangleObject Type
+## RectangleObject Type
 
 The `RectangleObject` type is used for object‑based construction and supports either `w`/`h` or `width`/`height`:
 
@@ -151,9 +151,9 @@ const rect3 = new Rectangle({ x: 0, y: 0, w: 100, height: 50 }); // mixed works 
 
 ---
 
-## Examples
+# Examples
 
-### Creating rectangles
+## Creating rectangles
 
 ```typescript
 import { Rectangle } from "@papit/rectangle";
@@ -182,7 +182,7 @@ const boundingRect = new Rectangle(
 );
 ```
 
-### Working with vector library
+## Working with vector library
 
 ```typescript
 import { Vector2 } from "@papit/vector";
@@ -198,7 +198,7 @@ const rect = new Rectangle(p1, p2);
 
 ---
 
-## Development
+# Development
 
 ```bash
 # Clone the repository
@@ -219,7 +219,7 @@ npm run build
 
 ---
 
-## Contributing
+# Contributing
 
 Contributions are welcome! Please follow these guidelines:
 
@@ -233,7 +233,7 @@ All contributions must maintain the existing constructor overloads and be fully 
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -248,6 +248,6 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-## Support
+# Support
 
 For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/onkelhoy/papit).

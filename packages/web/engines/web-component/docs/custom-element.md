@@ -1,241 +1,81 @@
-# CustomElement Base Class
+# CustomElement
 
-> File: `docs/custom-element.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-11
+The base class: it attaches a shadow root, renders into it and patches it on each update. Its members and settings are in the [README](../README.md#customelement).
 
----
+## Lifecycle
 
-## Introduction
+| When | What happens |
+| --- | --- |
+| Constructed | The shadow root is attached (not with `lightDOM`). Nothing is rendered and no attribute is written, so `document.createElement` works |
+| Connected | Properties set so far are written to their attributes, then the first `update()` runs |
+| First update | `firstRender()` adopts the stylesheets, then `first-render` fires. This happens even when `render()` returns nothing |
+| Each update | `render()` runs, the changed parts are patched, then `@query` references are looked up |
+| Disconnected | Nothing. Remove your own listeners and observers here |
 
-The `CustomElement` base class in `@papit/web-component` provides:
-
-* A **declarative rendering system** using the [`html`](./html/README.md) tagged template.
-* **Efficient DOM updates** via `TemplateInstance` and the [parts system](./parts.md).
-* Integration with **decorators** (`@property`, `@query`, `@bind`, `@debounce`).
-* Built-in **debounced updates** to avoid unnecessary re-rendering.
-* Standardized lifecycle handling for custom elements.
-
-This base class is intended for **composition** — you extend it to create your own elements with minimal boilerplate.
-
----
-
-## 1. Class Structure
+Call `super` in every callback you override. Without `super.firstRender()` there are no styles, without `super.connectedCallback()` nothing is rendered.
 
 ```ts
-export class CustomElement extends HTMLElement {
-  static observedAttributes = [];
+import { bind, CustomElement, html } from "@papit/web-component";
 
-  get root(): HTMLElement | ShadowRoot { ... }
+class MyWidth extends CustomElement {
+    connectedCallback() {
+        super.connectedCallback();
+        window.addEventListener("resize", this.handleresize);
+    }
 
-  constructor(shadowRootInit?: ShadowRootInit & Partial<Setting>) { ... }
+    disconnectedCallback() {
+        window.removeEventListener("resize", this.handleresize);
+        super.disconnectedCallback();
+    }
 
-  connectedCallback() { ... }
-  disconnectedCallback() { ... }
-  attributeChangedCallback(name, oldValue, newValue) { ... }
+    @bind
+    private handleresize() {
+        this.requestUpdate();
+    }
 
-  firstRender() {}
-  update() { ... }
-  requestUpdate() {}
-
-  querySelector<T extends Element>(selectors: string) { ... }
-  querySelectorAll<T extends Element>(selectors: string) { ... }
-
-  render(): string | Element { ... }
-
-  private findQueries() { ... }
+    render() {
+        return html`<p>${window.innerWidth}px</p>`;
+    }
 }
 ```
 
----
+## Updating
 
-## 2. Rendering Pipeline
+| Method | Use it for |
+| --- | --- |
+| `requestUpdate()` | The default. Waits until changes have been quiet for 50 ms, then renders once |
+| `throttleUpdate()` | Continuous changes, like dragging. Renders right away, then at most every 50 ms |
+| `update()` | When the result is needed immediately |
 
-The `CustomElement` rendering cycle works like this:
-
-1. **Construction**
-
-   * Merges default settings with any provided `shadowRootInit`.
-   * Calls `attachShadow(settings)` if shadow DOM is used.
-   * Wraps `update()` with `debounceFn()` and assigns it to `requestUpdate()`.
-
-2. **Connection**
-
-   * `connectedCallback()` → triggers the **first render** by calling `update()`.
-
-3. **Update**
-
-   * Calls `this.render()` → returns either:
-
-     * **String** → converted to a DOM fragment via [`html()`](./html/README.md).
-     * **Element** → used directly.
-     * **`null` / `undefined` / `""`** → nothing: what was rendered is removed and the update stops.
-   * If the output comes from a different template than the mounted one (another `html` call site, or a different string), the mounted nodes are removed first and `@query` references into them reset.
-   * If no `TemplateInstance` exists:
-
-     * Appends the rendered DOM to `root`.
-     * Creates a new `TemplateInstance` bound to the rendered DOM.
-     * On the first render with content only: calls `firstRender()` and dispatches `first-render` event.
-   * Calls `TemplateInstance.update(values)` to patch DOM parts.
-   * Calls `findQueries()` to resolve `@query` decorators.
-
-4. **Subsequent Updates**
-
-   * Call `this.requestUpdate()` to schedule a re-render (debounced).
-   * The `TemplateInstance` updates only changed values — **no full re-render**.
-
----
-
-## 3. Lifecycle Hooks
-
-* **`connectedCallback()`** → Called when element is added to DOM.
-* **`disconnectedCallback()`** → Called when element is removed.
-* **`attributeChangedCallback(name, old, new)`** → Syncs observed attributes to decorated properties.
-* **`firstRender()`** → Hook for initial setup (e.g., event listeners, style injection).
-* **`update()`** → Renders or updates DOM.
-* **`requestUpdate()`** → Schedules debounced update.
-
----
-
-## 4. Styling
-
-`CustomElement` supports built-in styling via two optional **static** properties:
+A property with `rerender: true` calls `requestUpdate()` itself. Change the waits in the constructor:
 
 ```ts
-static style: string;
-static styles: string[];
-```
+import { CustomElement } from "@papit/web-component";
 
-These are automatically injected into a `<style>` tag inside the component’s render root after the first render.
-
-**How it works**
-
-* On the initial render, `firstRender()` calls `renderStyle()`
-* `renderStyle()` merges `static styles` and `static style` into one CSS string via `getStyle()`
-* This CSS is applied to the component’s root (`ShadowRoot` by default)
-
-**Merge order**
-
-1. All entries from `static styles` (array)
-2. `static style` (string), appended last
-
-```ts
-class MyStyledElement extends CustomElement {
-  static style = `:host { display: block; }`;
-  static styles = [
-    `:host { padding: 0.5rem; }`,
-    `button { background: coral; color: white; }`
-  ];
-
-  render() {
-    return html`<button>Click me</button>`;
-  }
+class MyElement extends CustomElement {
+    constructor() {
+        super({ requestUpdateTimeout: 0, delegatesFocus: true });
+    }
 }
 ```
 
-**Notes**
+In a test, wait for the result rather than reading the DOM straight after a change.
 
-* Always call `super.firstRender()` if you override it, to ensure styles are applied.
-* You can update styles dynamically by changing the static properties and calling `renderStyle()` again.
-* Styles are scoped to the Shadow DOM unless shadow DOM is disabled.
+## What render() may return
 
----
+| Value | Result |
+| --- | --- |
+| An `html` template | Patched in place while it's the same template |
+| Another template | Replaces what's there |
+| A string | Parsed as HTML, replaced when it changes |
+| `null`, `undefined` or `""` | Nothing is shown |
 
-## 5. Decorators Integration
+Replacing also resets the `@query` references into the old content.
 
-The base class supports:
+## Styles
 
-* **`@property`** → Syncs attributes ↔ properties.
-* **`@query`** → Auto-queries DOM after each render.
-* **`@bind`** → Auto-binds methods to the instance.
-* **`@debounce`** → Debounces method calls.
+`static sheets` are adopted first, then `static sheet`. In light DOM mode there is no shadow root, so neither is used and the page has to style the element.
 
-Example:
+## Finding elements
 
-```ts
-class CounterElement extends CustomElement {
-  @property({ type: Number }) count = 0;
-  @query("#output") output!: HTMLElement;
-  @bind increment() {
-    this.count++;
-    this.requestUpdate();
-  }
-  @debounce(300) logChange() {
-    console.log("Count changed:", this.count);
-  }
-
-  render() {
-    return html`
-      <button @click=${this.increment}>+</button>
-      <span id="output">${this.count}</span>
-    `;
-  }
-
-  update() {
-    super.update();
-    this.logChange();
-  }
-}
-```
-
----
-
-## 6. Debounced Updates
-
-By default, `requestUpdate()` is debounced with `STANDARD_DELAY` (50 ms) unless overridden:
-
-```ts
-new MyElement({ requestUpdateTimeout: 200 });
-```
-
-This avoids unnecessary reflows when multiple changes happen quickly.
-
----
-
-## 7. Query Resolution
-
-After each render, `findQueries()`:
-
-* Iterates over `this.queryMeta`
-* For each entry:
-
-  * Runs `root.querySelector(meta.selector)`
-  * Assigns the found element to the decorated property
-  * Calls `meta.load(elm)` if provided
-
----
-
-## 8. Extending `CustomElement`
-
-Minimal:
-
-```ts
-class HelloWorld extends CustomElement {
-  render() {
-    return html`<p>Hello, world!</p>`;
-  }
-}
-customElements.define("hello-world", HelloWorld);
-```
-
-With properties:
-
-```ts
-class Greeting extends CustomElement {
-  @property({ type: String }) name = "Friend";
-  render() {
-    return html`<p>Hello, ${this.name}!</p>`;
-  }
-}
-customElements.define("x-greeting", Greeting);
-```
-
----
-
-## 9. Related Links
-
-* [HTML Tagged Templates](./html/README.md)
-* [Parts System](./parts.md)
-* [Decorators](./decorators/README.md)
-* [Advanced Rendering Internals](./advanced.md)
-* [CustomElementInternals](./custom-element-internals.md) — Extended base class with `ElementInternals` for form-associated elements.
+`shadowClosest(selector)` and `shadowQuery(selector)` search upward through shadow roots, where the native methods stop. For a lasting reference use [`@query`](./decorators/query.md).

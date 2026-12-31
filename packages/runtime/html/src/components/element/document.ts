@@ -45,6 +45,11 @@ export default class Document extends Element {
     super.appendChild(child);
   }
 
+  override removeChild(child: Node): boolean {
+    if (child === this._doctype) this._doctype = null;
+    return super.removeChild(child);
+  }
+
   createTextNode(content:string) {
     return new Text(this, content);
   }

@@ -1,4 +1,4 @@
-# `@query` decorator
+# @query
 
 Gives a property a reference to an element: one in the component's own shadow root, or, with `outside`, one around the component.
 

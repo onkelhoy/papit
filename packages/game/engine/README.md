@@ -12,25 +12,25 @@ A canvas game engine for 2D and 3D, with stacked layers, one game loop, game obj
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/game-engine
 ```
 
-## Usage
+# Usage
 
 A game is a tree of objects drawn onto layers. Extend `GameObject`, add it to the engine and start.
 
 ```typescript
-import { GameEngine, GameObject } from "@papit/game-engine";
+import { GameEngine, GameObject, type Layer2D } from "@papit/game-engine";
 
 class Ball extends GameObject {
   update(dt: number) {
     this.position.x += 100 * dt; // pixels per second
   }
 
-  render({ ctx }) {
+  render({ ctx }: Layer2D) {
     ctx.beginPath();
     ctx.arc(0, 0, 20, 0, Math.PI * 2); // 0, 0 is this object
     ctx.fill();
@@ -73,7 +73,7 @@ icon.layer = "models";
 A WebGPU layer gets its device asynchronously, so make pipelines and buffers in `setup`. It draws once that is done:
 
 ```typescript
-import { GameEngine, GameObject, createPipeline } from "@papit/game-engine";
+import { GameEngine, GameObject, createPipeline, type LayerGPU } from "@papit/game-engine";
 
 const engine = new GameEngine({ name: "main", query: "canvas", type: "webgpu" });
 const layer = engine.layers.main;
@@ -84,7 +84,7 @@ layer.setup(async ({ device }) => {
 });
 
 class Triangle extends GameObject {
-  render({ pass }) {
+  render({ pass }: LayerGPU) {
     pass.setPipeline(pipeline);
     pass.draw(3);
   }
@@ -101,9 +101,9 @@ engine.loop((milliseconds, seconds) => {
 
 The `views/` folder has a demo for each part: `layers`, `objects`, `camera`, `camera-3d`, `webgpu` and `input`.
 
-## API
+# API
 
-### GameEngine
+## GameEngine
 
 ```typescript
 new GameEngine(...selectors: (string | Partial<Setting>)[])
@@ -145,7 +145,7 @@ A frame runs: resize, `fixedUpdate` steps, `update`, `lateUpdate`, cameras, `ren
 
 With `theme: true` the engine reads the theme on creation and follows both the system setting and `data-theme` on `<html>`. A switch emits `theme`, and a stopped game draws one frame so the new colours show. Without it `theme` stays `"light"`.
 
-### Layers
+## Layers
 
 One canvas each. A name you pass is typed, so `engine.layers.map` autocompletes. A layer resizes itself to its element, in device pixels, right from creation and then before each frame.
 
@@ -166,7 +166,7 @@ One canvas each. A name you pass is typed, so `engine.layers.map` autocompletes.
 
 The first object drawing on a layer in a frame clears it. A layer no object draws on keeps what you painted. The `Layer3D` methods throw on failure, and `createProgramSafe`, `createShaderSafe`, `useProgramSafe` and `deleteProgramSafe` log instead.
 
-### GameObject
+## GameObject
 
 ```typescript
 class Player extends GameObject { }
@@ -194,11 +194,11 @@ Override what you need:
 | `find(nameOrCheck)`                    | The first match under this object                                    |
 | `on`, `off`, `emit`                    | Events, it emits `start` and `destroy` itself                        |
 
-### Transform
+## Transform
 
 Position, rotation and scale are the source of truth, and `localMatrix` and `worldMatrix` are derived on read. Change the vectors in place. Rotation is Euler angles in radians, applied Z, then X, then Y. Parent through `object.add`, or `transform.parent` when using one on its own.
 
-### Camera
+## Camera
 
 ```typescript
 new Camera(setting?: CameraSetting)
@@ -235,7 +235,7 @@ Its position is the point at the center of the view. Set it with `layer.camera`.
 
 A `follow` target is a `GameObject` or anything with a `position`. A controller is `{ start?, update(camera, dt), destroy? }`, so writing your own is short.
 
-### Input
+## Input
 
 `engine.input` gives you the `InputEvents` of the default layer, without pointer lock. Create your own for other settings. A plain `new InputEvents(canvas)` requests pointer lock on click, so pass `{ mouse: { pointerlock: undefined } }` to avoid that.
 
@@ -256,7 +256,7 @@ input.on("mouse-down", () => console.log("pressed at", input.position));
 | `Touches`     | Every active touch in `touches`, and `last-down`, `last-up`, `last-move` for the primary one |
 | `Keyboard`    | `key(name)` with lowercase names, and the events `<key>`, `<key>-down`, `<key>-up` |
 
-### WebGPU
+## WebGPU
 
 These work without a `GameEngine` too. Everything takes and returns the browser's own WebGPU objects, so you can mix in plain WebGPU anywhere. With TypeScript, add `@webgpu/types` as a dev dependency.
 
@@ -289,7 +289,7 @@ uniforms.bind(surface.pass, 0, matrix.toFloat32()); // @group(0) @binding(0)
 surface.pass.draw(36);
 ```
 
-#### Device
+### Device
 
 | Function                  | Description                                                                                   |
 | ------------------------- | --------------------------------------------------------------------------------------------- |
@@ -298,7 +298,7 @@ surface.pass.draw(36);
 
 Options are `powerPreference` and `features`, the ones you can't do without. Timestamps, `shader-f16`, subgroups, `indirect-first-instance` and filterable float textures are switched on when the GPU has them, check `device.features`. Buffer and compute limits are raised to what the GPU allows.
 
-#### Pipelines
+### Pipelines
 
 | Function                                | Description                                                        |
 | --------------------------------------- | ------------------------------------------------------------------ |
@@ -320,7 +320,7 @@ Options are `powerPreference` and `features`, the ones you can't do without. Tim
 
 Compute options are `shader`, `entry`, `layout`, `constants` and `label`.
 
-#### Buffers
+### Buffers
 
 | Function                                          | Description                                                       |
 | ------------------------------------------------- | ----------------------------------------------------------------- |
@@ -329,8 +329,9 @@ Compute options are `shader`, `entry`, `layout`, `constants` and `label`.
 | `createIndirect(device, values)`                  | Arguments of an indirect draw, for a compute shader to fill in    |
 | `createBindGroup(device, layout, resources)`      | Buffers, textures and samplers in binding order                   |
 | `readBuffer(device, buffer)`                      | A copy on the CPU. Waits for the GPU, so not for every frame      |
+| `align(value, step)`                              | Rounded up to a multiple of `step`, for buffer offsets            |
 
-#### Compute
+### Compute
 
 | Function                                               | Description                                             |
 | ------------------------------------------------------ | ------------------------------------------------------- |
@@ -339,7 +340,7 @@ Compute options are `shader`, `entry`, `layout`, `constants` and `label`.
 
 `workgroups` is `[x, y?, z?]`, or a buffer another compute pass wrote.
 
-#### Textures
+### Textures
 
 | Function                                 | Description                                                 |
 | ---------------------------------------- | ----------------------------------------------------------- |
@@ -350,7 +351,7 @@ Compute options are `shader`, `entry`, `layout`, `constants` and `label`.
 
 Options are `mipmaps` (`true`), `format` (`"rgba8unorm-srgb"`, use `"rgba8unorm"` for data like normal maps) and `label`.
 
-#### Surface
+### Surface
 
 ```typescript
 new Surface(device, canvas, { clear?, alpha?, samples? })
@@ -366,7 +367,7 @@ new Surface(device, canvas, { clear?, alpha?, samples? })
 
 `DrawUniforms` has `layout` for the pipeline and `bind(pass, group, values)` per draw.
 
-## Design notes
+# Design notes
 
 - **One engine, split by canvas.** A layer is 2D, WebGL or WebGPU, so one scene can mix them.
 - **No fallback from WebGPU to WebGL.** The shaders differ. Check `supported()` and pick the layer type. A camera belongs to one of them, since their depth ranges differ: 0 to 1 on WebGPU, -1 to 1 on WebGL.
@@ -374,7 +375,7 @@ new Surface(device, canvas, { clear?, alpha?, samples? })
 - **Matrices are derived.** Moving an object allocates nothing. A `Vector3` can't report a change, so a read compares 9 numbers against the last ones used.
 - **Input in controllers is native.** Pan, zoom, orbit and fps use pointer, wheel and pointer lock events, on the parent of the canvas so they still work under a stacked layer.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -387,7 +388,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [`@papit/vector`](https://www.npmjs.com/package/@papit/vector): the vectors in a transform
 - [`@papit/matrix`](https://www.npmjs.com/package/@papit/matrix): the matrices behind it

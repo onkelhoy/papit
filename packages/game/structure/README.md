@@ -65,6 +65,9 @@ library.add({
 | `surfaceModules(colours)` | Smooth terrain modules from the `@papit/marching-cubes` table |
 | `deform(mesh, frame, rotation, mirror)` | Warps a unit cube mesh into a cell, normals included |
 | `touchingSides(pattern)` | Sides a pattern reaches, to give them one socket |
+| `socketOf(candidate, edge)` | Socket of a placed module at cell edge 0–3, `"top"` or `"bottom"` |
+| `blockGeometry(pattern, colours?)`, `surfaceGeometry(pattern, colours?)` | The mesh of one pattern, for modules of your own |
+| `blockCollision(pattern)` | One box (8 points) per filled eighth |
 | `StructureObject(structure)` | `GameObject` that draws on a WebGL2 `Layer3D` |
 
 | Option | Description |

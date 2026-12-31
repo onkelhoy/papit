@@ -1,186 +1,56 @@
-# HTML Tagged Template System
+# html
 
-> File: `docs/html/README.md`  
-> Author: Henry Pap (GitHub: @onkelhoy)  
-> Created: 2025-08-11
-
----
-
-## Introduction
-
-`@papit/web-component` uses a **tagged template literal** system to turn HTML-like syntax into a **DOM fragment** with **dynamic value placeholders** (markers).  
-This is the foundation for efficient, partial DOM updates.
-
-The key pieces are:
-
-- **`html()`** → entry point for creating template instances from template literals.
-- **`compile()`** → transforms static HTML strings into a `DocumentFragment` with markers.
-- **Markers** → comment nodes (`<!--marker-->` and `<!--list-marker-->`) that indicate dynamic insertion points.
-- **`getValues()`** → extracts dynamic values and creates **Part descriptors**.
-- **`TemplateInstance`** → uses descriptors to bind values to parts.
-
----
-
-## 1. `html()` Usage
+A tagged template that describes a component's content. The browser parses it once. After that only the values are updated.
 
 ```ts
-import { html } from "@papit/web-component/html";
+import { html } from "@papit/web-component";
 
-const template = html`
-  <div class="card">
-    <h2>${title}</h2>
-    <p>${content}</p>
-    <ul>
-      ${items.map((item) => html`<li key=${item.id}>${item.label}</li>`)}
-    </ul>
-  </div>
+const greeting = (name: string) => html`<p>Hello <b>${name}</b></p>`;
+```
+
+## What a value can be
+
+| Place | Value | Result |
+| --- | --- | --- |
+| Content | Text or a number | A text node, never parsed as HTML |
+| Content | `null`, `undefined`, `false`, `""` | Nothing. `0` is shown |
+| Content | Another `html` template or a DOM node | Inserted |
+| Content | An array | One item per value |
+| Content | `unsafeHTML(text)` | Parsed as HTML. Only for text you trust |
+| `class="card ${x}"` | Anything | Written as text. The attribute is removed when all of it is empty |
+| `<button ${on && "disabled"}>` | A name or a falsy value | That attribute is added or removed |
+| `@click=${fn}` or `onclick=${fn}` | A function | A listener, replaced when the function changes |
+
+## Lists
+
+Give each item a `key`, so it keeps its element when the order changes:
+
+```ts
+import { html } from "@papit/web-component";
+
+const list = (items: { id: string, name: string }[]) => html`
+    <ul>${items.map(item => html`<li key=${item.id}>${item.name}</li>`)}</ul>
 `;
 ```
 
-**Key Points:**
+Without one, the position is the key. It has to be on the root element of the item, and isn't written to the DOM.
 
-- The `html` function **returns an `Element`** (the root of your template).
-- Dynamic values (`${}`) are not inserted immediately — they are replaced with markers in the initial DOM.
-- When `TemplateInstance` runs `.update(values)`, the markers are replaced with the correct dynamic content.
-
----
-
-## 2. How Compilation Works
-
-When `html()` is called:
-
-1. **Static strings** from the template literal are joined with **marker placeholders** where dynamic values go.
-2. This HTML string is parsed into a `DocumentFragment` using a `<template>` element internally.
-3. Every dynamic position is replaced by:
-
-   - A **comment node** marker (`<!--marker-->`) for single values.
-   - A **comment node** list marker (`<!--list-marker-->`) for arrays.
-
-4. A set of **Part descriptors** is generated to record:
-
-   - Where the marker is in the DOM.
-   - Whether it’s an attribute, event, text node, or list.
-
----
-
-## 3. Markers
-
-Markers are special invisible nodes inserted where dynamic values will be rendered.
-
-- **`<!--marker-->`** → A single-slot placeholder for a `ValuePart` or `NestedPart`.
-- **`<!--list-marker-->`** → Marks a list location for a `ListPart`.
-
-**Example:**
-
-```html
-<div>
-  <!--marker-->
-</div>
-```
-
-Later, `ValuePart.apply("Hello")` changes this to:
-
-```html
-<div>Hello</div>
-```
-
----
-
-## 4. `getValues()`
-
-**Purpose:**
-Walks the DOM of a compiled template and **returns a flat array of initial dynamic values**
-and a **parallel array of Part descriptors**.
-
-- For each dynamic position:
-
-  - If it’s an attribute: create an `AttributePart` descriptor.
-  - If it’s an event: create an `EventPart` descriptor.
-  - If it’s in text/child position: create a `ValuePart` descriptor.
-  - If it’s an array position: create a `ListPart` descriptor.
-
-**Signature:**
+## Conditions
 
 ```ts
-function getValues(root: Element): any[] | null;
+import { html } from "@papit/web-component";
+
+const status = (busy: boolean, error?: string) => html`
+    ${busy ? html`<progress></progress>` : null}
+    ${error && html`<p role="alert">${error}</p>`}
+`;
 ```
 
-If no dynamic values are found, returns `null`.
+## Pitfalls
 
----
+- **A list must be an array from the first render.** Its place is marked as a list the first time the template is used. Start with `undefined` and a later array is printed as text. Use `${(items ?? []).map(...)}`.
+- **Only attributes, no properties.** There is no `.value=` or `?disabled=`, they end up as attributes with those names. Set a property through [`@query`](../decorators/query.md), and switch an attribute with `${on && "disabled"}`.
+- **`undefined` in a quoted attribute is the text "undefined".** Write `title="${title ?? ""}"`.
+- **An empty attribute is removed**, so `alt="${""}"` leaves no `alt`. Write a fixed empty one as plain HTML.
 
-## 5. Example: Under the Hood
-
-Given:
-
-```ts
-const tmpl = html`<button @click=${onClick}>${label}</button>`;
-```
-
-**`compile()` output:**
-
-```html
-<button>
-  <!--marker-->
-</button>
-```
-
-**Part descriptors:**
-
-```json
-[
-  { "kind": "event", "element": "button", "name": "click" },
-  { "kind": "value", "marker": "<!--marker-->" }
-]
-```
-
-**Values:**
-
-```json
-[ onClick, label ]
-```
-
-`TemplateInstance.update(values)` then:
-
-- Sets `@click` listener.
-- Inserts label into the text position.
-
----
-
-## 6. Nesting Templates
-
-You can pass the result of `html()` into another `html()`:
-
-```ts
-const sub = html`<span>${subtext}</span>`;
-const main = html`<div>${sub}</div>`;
-```
-
-When `main` updates, the `ValuePart` detects that its new value is a template root element, and upgrades to a `NestedPart`.
-
----
-
-## 7. Lists
-
-Arrays are rendered using `ListPart` and `<!--list-marker-->`:
-
-```ts
-html`<ul>
-  ${items.map((item) => html`<li key=${item.id}>${item.label}</li>`)}
-</ul>`;
-```
-
-When updated:
-
-- `ListPart` diffs old/new arrays by key.
-- Reuses or creates `ValuePart`s for each array element.
-- Removes orphaned DOM nodes.
-
----
-
-## 8. Related Links
-
-- [Parts System](../parts.md)
-- [Advanced Rendering Internals](../advanced.md)
-- [Custom Elements](../custom-element.md)
-- [Decorators](../decorators/README.md)
+How it works inside is in [How rendering works](../advanced.md).

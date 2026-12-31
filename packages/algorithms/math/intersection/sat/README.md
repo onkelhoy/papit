@@ -12,13 +12,13 @@ Separating Axis Theorem collision for polygons, returning the contact normal and
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/sat
 ```
 
-## Usage
+# Usage
 
 ```typescript
 import { SAT } from "@papit/sat";
@@ -43,9 +43,9 @@ SAT({ vertices: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }] }, other);
 
 `npm run view` opens a demo: click to place vertices, click the first one to close, then drag polygons into each other.
 
-## API
+# API
 
-### SAT
+## SAT
 
 ```typescript
 SAT(polygonA: Polygon, polygonB: Polygon): { normal: Vector2, overlap: number } | false
@@ -53,7 +53,7 @@ SAT(polygonA: Polygon, polygonB: Polygon): { normal: Vector2, overlap: number } 
 
 Returns `false` when the polygons don't touch. Otherwise `normal` is a unit vector pointing from A towards B, and `overlap` is how far they intersect along it.
 
-### Polygon
+## Polygon
 
 `vertices` is all that's required. A concave polygon needs its convex pieces, and the first of these found is used:
 
@@ -66,13 +66,13 @@ Returns `false` when the polygons don't touch. Otherwise `normal` is a unit vect
 
 `@papit/polygon` provides these for you.
 
-## Design notes
+# Design notes
 
 - **2D only:** for 3D, rotated boxes or curved shapes use [`@papit/gjk`](https://www.npmjs.com/package/@papit/gjk).
 - **Broad phase first:** bounding boxes are compared before any axis is tested.
 - **Convex pieces:** each piece of A is tested against each piece of B, so the cost grows with pieces A × B × edges.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -85,7 +85,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [`@papit/polygon`](https://www.npmjs.com/package/@papit/polygon): the polygon to pass in
 - [`@papit/box-intersection`](https://www.npmjs.com/package/@papit/box-intersection): the bounding box check

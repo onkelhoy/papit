@@ -12,13 +12,13 @@ A page-aware table of contents that builds a tree from the page's headings and h
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/table-of-content
 ```
 
-### HTML
+## HTML
 
 ```html
 <script type="module" defer>
@@ -28,7 +28,7 @@ npm install @papit/table-of-content
 <pap-table-of-content></pap-table-of-content>
 ```
 
-### JavaScript / TypeScript
+## JavaScript / TypeScript
 
 ```ts
 import "@papit/table-of-content";
@@ -36,7 +36,7 @@ import "@papit/table-of-content";
 
 ---
 
-## Usage
+# Usage
 
 Place `<pap-table-of-content>` anywhere on the page. By default it scans the **root node** (document or shadow root) for all heading elements and `role="heading"` elements, excluding those with `aria-hidden` or `data-skipped`.
 
@@ -53,7 +53,7 @@ Place `<pap-table-of-content>` anywhere on the page. By default it scans the **r
 
 As the user scrolls, the items corresponding to visible headings receive the `marked` class and the host gains the `:state(scrolling)` custom state.
 
-### Custom query
+## Custom query
 
 Override which elements are observed by setting the `query` attribute or property:
 
@@ -62,7 +62,7 @@ Override which elements are observed by setting the `query` attribute or propert
 <pap-table-of-content query="h2, h3"></pap-table-of-content>
 ```
 
-### Icons
+## Icons
 
 Add a `data-icon` attribute to a heading to render a `pap-icon` beside its label in the tree:
 
@@ -70,7 +70,7 @@ Add a `data-icon` attribute to a heading to render a `pap-icon` beside its label
 <h2 data-icon="star">Highlights</h2>
 ```
 
-### Reading the active set
+## Reading the active set
 
 ```ts
 const toc = document.querySelector("pap-table-of-content");
@@ -81,7 +81,7 @@ toc.addEventListener("change", () => {
 
 ---
 
-## Properties
+# Properties
 
 | Property | Attribute | Type                               | Default               | Description                                                           |
 | -------- | --------- | ---------------------------------- | --------------------- | --------------------------------------------------------------------- |
@@ -91,7 +91,7 @@ toc.addEventListener("change", () => {
 
 ---
 
-## Events
+# Events
 
 | Event    | Detail | Description                                                                              |
 | -------- | ------ | ---------------------------------------------------------------------------------------- |
@@ -99,7 +99,7 @@ toc.addEventListener("change", () => {
 
 ---
 
-## CSS Parts
+# CSS Parts
 
 | Part     | Element              | Description                       |
 | -------- | -------------------- | --------------------------------- |
@@ -109,7 +109,7 @@ toc.addEventListener("change", () => {
 
 ---
 
-## Custom States
+# Custom States
 
 | State               | Description                                                                 |
 | ------------------- | --------------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ toc.addEventListener("change", () => {
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -133,7 +133,7 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-## Related packages
+# Related packages
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — Core utilities, decorators, and base component class
 - [@papit/treeview](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/treeview) — Tree view and tree item components used for rendering

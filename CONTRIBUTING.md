@@ -54,13 +54,14 @@ Commits get squashed at merge time, and the `changelog:` in the squash message i
 
 ## 4. Definition of done
 
-A package is done when it has all five:
+A package is done when it has all of these:
 
 - **code**: `src/`, zero runtime dependencies outside `@papit/*` (build it from scratch)
 - **tests**: real tests in `tests/`, not the scaffold stubs (`should work`, `available in DOM`)
 - **asset**: `asset/` (translations, icons, images the package ships)
 - **README**: following the package README skeleton, not the scaffold template
 - **package.json description**: one or two clear, correctly spelled sentences
+- **views**: a demo in `views/` for web and game packages, and wherever seeing it run helps
 
 Public API also carries JSDoc: short, and only what the signature can't already tell you.
 
@@ -128,4 +129,4 @@ A package is **new** when npm doesn't have its version. A version bump is what m
 
 Each run lists one line per package, with its logs folded, and a table on the run's summary page.
 
-`bin/` and `.github/workflows/` are also in the `create` project template. `npm run check:template` fails when they differ, and the pull request pipeline runs it.
+`bin/` and `.github/workflows/` are also in the `create` project template. `npm run check:template` fails when they differ, and the pull request pipeline runs it. `npm run check:docs` finds dead links and missing documentation.

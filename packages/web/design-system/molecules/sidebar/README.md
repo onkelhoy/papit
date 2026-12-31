@@ -12,13 +12,13 @@ A collapsible sidebar navigation panel that expands on click or hover and collap
 
 ---
 
-## installation
+# Installation
 
 ```bash
 npm install @papit/sidebar
 ```
 
-### to use in **html**
+# Usage
 
 ```html
 <script type="module" defer>
@@ -35,13 +35,13 @@ npm install @papit/sidebar
 </pap-sidebar>
 ```
 
-## Attributes
+# Attributes
 
 | Attribute | Type    | Default | Description                    |
 | --------- | ------- | ------- | ------------------------------ |
 | `open`    | boolean | `false` | Expands or collapses the panel |
 
-## Slots
+# Slots
 
 | Slot      | Description                                    |
 | --------- | ---------------------------------------------- |
@@ -49,7 +49,7 @@ npm install @papit/sidebar
 | `header`  | Shown at the top, next to the hamburger button |
 | `footer`  | Pinned to the bottom of the panel              |
 
-## CSS Parts
+# CSS Parts
 
 | Part        | Description                                 |
 | ----------- | ------------------------------------------- |
@@ -60,14 +60,14 @@ npm install @papit/sidebar
 | `nav`       | Navigation region                           |
 | `footer`    | Footer region                               |
 
-## Behavior
+# Behavior
 
 - Click the hamburger button, or the empty nav area while collapsed, to open the sidebar.
 - Hovering the collapsed nav area previews the expand icon via a `hover` custom state.
 - `Escape` closes the sidebar and returns focus to the hamburger button.
 - A tooltip on the hamburger button announces "Open sidebar" / "Close sidebar" depending on state.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -80,7 +80,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class
 - [@papit/button](https://github.com/onkelhoy/papit): Toggle button used for the hamburger

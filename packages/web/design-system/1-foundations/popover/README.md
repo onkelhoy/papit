@@ -12,13 +12,13 @@ A positioned overlay built on the native Popover API and CSS Anchor Positioning.
 
 ---
 
-## installation
+# Installation
 
 ```bash
 npm install @papit/popover
 ```
 
-### to use in **html**
+# Usage
 
 ```html
 <script type="module" defer>
@@ -29,13 +29,9 @@ npm install @papit/popover
 <pap-popover id="my-pop"> content goes here </pap-popover>
 ```
 
----
-
-## usage
-
 Connect any trigger element using the standard `popovertarget` attribute. The popover anchors itself automatically — no coordinate math needed.
 
-### trigger actions
+## Trigger actions
 
 Control behaviour via `popovertargetaction` on the trigger:
 
@@ -52,7 +48,7 @@ Control behaviour via `popovertargetaction` on the trigger:
 <pap-popover id="tip" placement="top">tooltip text</pap-popover>
 ```
 
-### placement
+## Placement
 
 The `placement` attribute controls where the popover appears relative to its trigger. Single-axis values (`top`, `bottom`, `left`, `right`) resolve to their centered variant.
 
@@ -66,7 +62,7 @@ left-bottom                         right-bottom
 bottom-left  bottom / bottom-center  bottom-right
 ```
 
-### multiple triggers
+## Multiple triggers
 
 Any number of triggers can target the same popover. Each activation re-anchors it to the triggering element.
 
@@ -76,7 +72,7 @@ Any number of triggers can target the same popover. Each activation re-anchors i
 <pap-popover id="ctx" placement="bottom-left">context menu</pap-popover>
 ```
 
-### programmatic control
+## Programmatic control
 
 ```ts
 const popover = document.querySelector("pap-popover");
@@ -88,14 +84,14 @@ popover.toggle(triggerElement); // toggle, anchored to element
 
 ---
 
-## properties
+# Properties
 
 | Property    | Type      | Default    | Description                                        |
 | ----------- | --------- | ---------- | -------------------------------------------------- |
 | `open`      | `boolean` | `false`    | Whether the popover is visible                     |
 | `placement` | `string`  | `"bottom"` | Preferred placement relative to the trigger anchor |
 
-## keyboard
+# Keyboard
 
 | Key   | Behaviour     |
 | ----- | ------------- |
@@ -103,7 +99,7 @@ popover.toggle(triggerElement); // toggle, anchored to element
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -116,6 +112,6 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class

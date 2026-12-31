@@ -12,13 +12,13 @@ A form-associated button web component with minimal default styling. It submits 
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/button
 ```
 
-### HTML
+## HTML
 
 ```html
 <script type="module" defer>
@@ -28,7 +28,7 @@ npm install @papit/button
 <pap-button>Click me</pap-button>
 ```
 
-### ESM
+## ESM
 
 ```js
 import "@papit/button";
@@ -36,7 +36,7 @@ import "@papit/button";
 
 ---
 
-## Usage
+# Usage
 
 ```html
 <!-- Colors -->
@@ -76,9 +76,9 @@ import "@papit/button";
 
 ---
 
-## API
+# API
 
-### Attributes / Properties
+## Attributes / Properties
 
 | Attribute  | Type                                                                             | Default   | Description                                            |
 | ---------- | -------------------------------------------------------------------------------- | --------- | ------------------------------------------------------ |
@@ -90,12 +90,12 @@ import "@papit/button";
 | `disabled` | `boolean`                                                                        | —         | Disables all interaction                               |
 | `readonly` | `boolean`                                                                        | —         | Disables all interaction without visual disabled state |
 
-### Variants and text color
+## Variants and text color
 
 - `filled` — accent background; text picks the contrasting color with `contrast-color()`, falling back to `--button-text` in browsers without it.
 - `outline` / `clear` — transparent background; the accent is the text color, and hover/active tint the background.
 
-### CSS Custom Properties
+## CSS Custom Properties
 
 | Property               | Description                                            |
 | ---------------------- | ------------------------------------------------------ |
@@ -108,7 +108,7 @@ import "@papit/button";
 | `--button-information` | Information accent override                            |
 | `--button-text`        | Filled text fallback (default `--text-inverse`)        |
 
-### Keyboard interaction
+## Keyboard interaction
 
 | Key               | Behavior                                                       |
 | ----------------- | -------------------------------------------------------------- |
@@ -119,13 +119,13 @@ import "@papit/button";
 
 ---
 
-## Related
+# Related
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — core utilities, decorators, and base component class
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap ([@onkelhoy](https://github.com/onkelhoy))
 

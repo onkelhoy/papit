@@ -12,13 +12,13 @@ Classic data structures that don't ship with JavaScript, written in TypeScript w
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/data-structure
 ```
 
-## What's included
+# What's included
 
 | Structure          | Import                               | Notes                                        |
 | ------------------ | ------------------------------------ | -------------------------------------------- |
@@ -35,9 +35,9 @@ All structures are generic over the value type `T`, and every structure that mak
 
 ---
 
-## Usage
+# Usage
 
-### LinkedList / DoubleLinkedList
+## LinkedList / DoubleLinkedList
 
 ```ts
 import { LinkedList, DoubleLinkedList } from "@papit/data-structure";
@@ -53,7 +53,7 @@ const dlist = new DoubleLinkedList(["a", "b", "c"]);
 dlist.insert("z"); // inserted before front by default
 ```
 
-### Queue
+## Queue
 
 ```ts
 import { Queue } from "@papit/data-structure";
@@ -64,7 +64,7 @@ queue.dequeue(); // 1
 queue.peek(); // 2
 ```
 
-### PriorityQueue
+## PriorityQueue
 
 Backed by a binary min-heap; lower `priority` values dequeue first.
 
@@ -79,7 +79,7 @@ pq.dequeue(); // "high priority"
 pq.peekWithPriority(); // { value: "low priority", priority: 10 }
 ```
 
-### Stack
+## Stack
 
 ```ts
 import { Stack } from "@papit/data-structure";
@@ -91,7 +91,7 @@ stack.pop(); // 2
 stack.peek(); // 1
 ```
 
-### Tree
+## Tree
 
 An N-ary tree where each node tracks its own children and parent.
 
@@ -107,13 +107,12 @@ tree.size(); // 3
 tree.height(); // 2
 tree.getLeaves(); // [TreeNode<"grandchild">]
 
-tree.traverseDepthFirst?.(); // available on TreeNode instances
-root.traverseBreadthFirst((node) => {
+root.traverseBreadthFirst(node => {
   console.log(node.value);
-});
+}); // traverseDepthFirst too, on any node
 ```
 
-### BinarySearchTree
+## BinarySearchTree
 
 Values are compared automatically for `string` and `number` types, or via a `compareTo` method on custom objects. A custom comparator can also be passed to `find`.
 
@@ -133,7 +132,7 @@ bst.DFS("pre"); // root, left, right
 bst.DFS("post"); // left, right, root
 ```
 
-### Graph
+## Graph
 
 A directed graph with typed edges, BFS-based ancestor/descendant lookups, subgraph extraction, and Kahn/DFS-style topological sorting with cycle detection.
 
@@ -160,11 +159,11 @@ By default a `Graph` is `strict`, meaning `toposort()` throws on cycles. Pass `f
 
 ---
 
-## Development
+# Development
 
 This package is part of the [`@papit`](https://github.com/onkelhoy/papit) monorepo. See the root repository for build, test, and contribution tooling shared across all `@papit` packages.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 

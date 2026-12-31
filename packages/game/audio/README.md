@@ -128,7 +128,7 @@ All three share `fadeTo(volume, { seconds?, curve? })`, `volume` (current, mid-f
 
 ## Curves
 
-`"linear" | "ease-in" | "ease-out" | "ease-in-out" | "equal-power"`, a function `(t) => number`, or an array of samples 0..1 spread over the fade. Lower level: `fade(param, context, to, seconds, curve)`, `valueAt(param, time)`, `targetOf(param)`. With these, keep a reference to the `AudioParam` itself (`const param = node.gain`): Safari can garbage collect an unheld one, which loses its fade.
+`"linear" | "ease-in" | "ease-out" | "ease-in-out" | "equal-power"`, a function `(t) => number`, or an array of samples 0..1 spread over the fade. Lower level: `fade(param, context, to, seconds, curve)`, `valueAt(param, time)`, `targetOf(param)`, and `after(context, seconds, fn)`, which waits in audio time and returns a cancel function. With these, keep a reference to the `AudioParam` itself (`const param = node.gain`): Safari can garbage collect an unheld one, which loses its fade.
 
 # Design notes
 

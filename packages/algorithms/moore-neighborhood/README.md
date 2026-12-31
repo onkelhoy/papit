@@ -12,13 +12,13 @@ Turns an image into polygons by tracing the outline of its filled pixels. Reach 
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/moore-neighborhood
 ```
 
-## Usage
+# Usage
 
 ```typescript
 import { MooreNeighborhood } from "@papit/moore-neighborhood";
@@ -33,9 +33,9 @@ for (const polygon of polygons)
 
 White and fully transparent pixels count as empty, everything else as filled. It runs in the browser, because it reads the image through a canvas.
 
-## API
+# API
 
-### MooreNeighborhood
+## MooreNeighborhood
 
 ```typescript
 MooreNeighborhood(
@@ -59,13 +59,13 @@ MooreNeighborhood(
 | `top-left`, `top-right`, `bottom-left`, `bottom-right`     | That corner of every pixel                                 |
 | `center`                                                   | The center of every pixel                                  |
 
-## Design notes
+# Design notes
 
 - **Time** is linear in the number of pixels, since every pixel is visited and each shape traced once.
 - **Collinear points** are removed, so straight runs become one edge.
 - **One pixel wide parts** have no area, so they are dropped. A shape joined only by such a bridge comes back as one polygon per side.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -78,7 +78,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [`@papit/pixels`](https://www.npmjs.com/package/@papit/pixels): reads the image
 - [`@papit/polygon`](https://www.npmjs.com/package/@papit/polygon): the polygons it returns

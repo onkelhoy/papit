@@ -12,13 +12,13 @@ Bone rig math with forward and inverse kinematics in 3D, which covers 2D too. Re
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/armature
 ```
 
-## Usage
+# Usage
 
 Build a rig, then read where the bones ended up:
 
@@ -136,9 +136,9 @@ class Rig extends GameObject {
 
 Moving, parenting or mirroring that `GameObject` moves the whole rig, so `scale.x = -1` makes it face the other way.
 
-## API
+# API
 
-### Armature
+## Armature
 
 ```ts
 new Armature(bones?: Bone[])
@@ -153,7 +153,7 @@ new Armature(bones?: Bone[])
 | `update()` | Runs FK, then every constraint in the order they were added. Call it once a frame. |
 | `bones`, `constraints` | What it holds, parents first. |
 
-### Bone
+## Bone
 
 Create bones with `armature.add` or `new Bone(name, options)`. A bone points along its own +X from `head` to `tail`.
 
@@ -181,7 +181,7 @@ Create bones with `armature.add` or `new Bone(name, options)`. A bone points alo
 
 World means the armature's own space.
 
-### IK
+## IK
 
 An IK constraint, made with `armature.ik`. It runs inside `armature.update`.
 
@@ -206,7 +206,7 @@ All of these except `chain` are properties you can change at any time. `target` 
 
 A chain of 2 is solved exactly with the law of cosines, longer chains use FABRIK.
 
-### BoneLimit
+## BoneLimit
 
 ```ts
 type BoneLimit =
@@ -219,7 +219,7 @@ type BoneLimit =
 | `hinge` | Only turns around one axis in the parent's space, `[0, 0, 1]` for 2D, between `min` and `max` radians. |
 | `cone` | Stays within an angle of the parent's X. |
 
-### Degenerate input
+## Degenerate input
 
 | Input | Result |
 | --- | --- |
@@ -229,7 +229,7 @@ type BoneLimit =
 | Chain of zero length | Nothing happens |
 | `pointAt` a point on the head | Nothing happens |
 
-## Complexity
+# Complexity
 
 | Operation | Time | Measured |
 | --- | --- | --- |
@@ -238,7 +238,7 @@ type BoneLimit =
 | IK, longer chain | O(bones × iterations) | about 36 µs for 100 bones |
 | IK, `free` | O(bones) | about 32 µs for 100 bones |
 
-## Design notes
+# Design notes
 
 - **3D only.** 2D is 3D with every rotation around Z and z at 0, so there's no second version to keep in step. 2D input stays in its plane.
 - **Pure math.** It has no engine or DOM dependency and doesn't draw. Place the rig with whatever owns it, read `worldMatrix` and draw from that.
@@ -248,7 +248,7 @@ type BoneLimit =
 - **Limits are best effort.** A target the limits can't allow gets as close as it can. A hinge never adds twist, so aim it through the parent's own pose, and give a chain of 2 a pole on the side its hinge allows.
 - **No allocations in the frame loop.** IK reuses its own buffers.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -261,7 +261,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [@papit/quaternion](https://github.com/onkelhoy/papit/tree/main/packages/algorithms/math/algebra/quaternion)
 - [@papit/vector](https://github.com/onkelhoy/papit/tree/main/packages/algorithms/math/algebra/vector)

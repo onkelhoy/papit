@@ -12,13 +12,15 @@ An extensible base class for form field web components. It handles constraint va
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/field
 ```
 
-### Use as an HTML wrapper
+# Usage
+
+## Around a native input
 
 ```html
 <script type="module" defer>
@@ -30,7 +32,7 @@ npm install @papit/field
 </pap-field>
 ```
 
-### Extend in TypeScript
+## Extend in TypeScript
 
 ```ts
 import { Field } from "@papit/field";
@@ -49,9 +51,9 @@ customElements.define("my-input", MyInput);
 
 ---
 
-## API
+# API
 
-### Properties
+## Properties
 
 | Property       | Type                                                                     | Default | Description                                                                                           |
 | -------------- | ------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------- |
@@ -60,7 +62,11 @@ customElements.define("my-input", MyInput);
 | `errorState`   | `Partial<Record<keyof ValidityState, string>>`                           | `{}`    | _(context, rerender)_ Resolved error messages currently active. Read by descendant components.        |
 | `warningState` | `Partial<Record<keyof ValidityState, string>>`                           | `{}`    | _(context, rerender)_ Resolved warning messages currently active. Read by descendant components.      |
 
-### CSS Parts
+| Attribute     | Property     | Type      | Default | Description                                      |
+| ------------- | ------------ | --------- | ------- | ------------------------------------------------ |
+| `hide-states` | `hideStates` | `boolean` | `false` | Don't show the messages. Validation still works. |
+
+## CSS Parts
 
 | Part       | Element | Description                                        |
 | ---------- | ------- | -------------------------------------------------- |
@@ -69,7 +75,7 @@ customElements.define("my-input", MyInput);
 | `warnings` | `<ul>`  | Container for active warning messages.             |
 | `warning`  | `<li>`  | Individual warning item. Also has `data-key` attr. |
 
-### Protected methods
+## Protected methods
 
 | Method           | Description                                                                                                                                           |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -77,7 +83,7 @@ customElements.define("my-input", MyInput);
 
 ---
 
-## Error & Warning message resolution
+# Error & Warning message resolution
 
 For each truthy `ValidityState` key, the message is resolved in this priority order:
 
@@ -93,7 +99,7 @@ The `fieldName` used in translation lookups resolves as:
 2. `name` attribute on the wrapped form control
 3. Empty string (disables field-scoped lookups)
 
-### Translation file example
+## Translation file example
 
 ```json
 {
@@ -116,7 +122,7 @@ The `fieldName` used in translation lookups resolves as:
 
 ---
 
-## Errors vs Warnings
+# Errors vs Warnings
 
 | Concern        | Trigger                                               | Blocks submission |
 | -------------- | ----------------------------------------------------- | ----------------- |
@@ -127,7 +133,7 @@ Because `invalid` only fires for form-blocking failures, errors and warnings are
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -142,7 +148,7 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-## Related
+# Related
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — core utilities, decorators, and base component class
 - [@papit/translator](https://github.com/onkelhoy/papit/tree/main/packages/web/tools/translator) — signal-reactive translation singleton used for the message fallback chain

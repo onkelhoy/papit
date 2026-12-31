@@ -12,7 +12,7 @@ An accessible tabs web component following the WAI-ARIA Tabs pattern, built from
 
 ---
 
-## Overview
+# Overview
 
 `@papit/tabs` provides three custom elements — `<pap-tabs>`, `<pap-tab>`, and
 `<pap-tabpanel>` — that together form a fully accessible tabbed interface following
@@ -24,13 +24,13 @@ declarative and requiring no manual wiring.
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/tabs
 ```
 
-### HTML (module script)
+# Usage
 
 ```html
 <script type="module" defer>
@@ -46,7 +46,7 @@ npm install @papit/tabs
 </pap-tabs>
 ```
 
-### JavaScript / TypeScript
+## JavaScript / TypeScript
 
 ```typescript
 import "@papit/tabs";
@@ -55,9 +55,9 @@ import { Tabs, Tab, TabPanel } from "@papit/tabs";
 
 ---
 
-## Elements
+# Elements
 
-### `<pap-tabs>`
+## `<pap-tabs>`
 
 The root container. Manages a `<pap-group role="tablist">` internally and
 distributes children into the correct slots.
@@ -66,6 +66,11 @@ distributes children into the correct slots.
 | ------------------ | ---------------------------- | -------------- | ---------------------------------------- |
 | `aria-orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Orientation passed to the inner tablist. |
 | `value`            | `string`                     | first tab      | Value of the currently active tab.       |
+| `aria-label`       | `string`                     | —              | Name of the tablist (property `label`).  |
+
+| Event    | Description                                                    |
+| -------- | -------------------------------------------------------------- |
+| `change` | `value` changed, by the user or from code. Doesn't bubble.      |
 
 **CSS Part**
 
@@ -75,7 +80,7 @@ distributes children into the correct slots.
 
 ---
 
-### `<pap-tab>`
+## `<pap-tab>`
 
 A tab button element. Place inside `<pap-tabs>` alongside `<pap-tabpanel>` elements.
 
@@ -95,7 +100,7 @@ A tab button element. Place inside `<pap-tabs>` alongside `<pap-tabpanel>` eleme
 
 ---
 
-### `<pap-tabpanel>`
+## `<pap-tabpanel>`
 
 A content panel. Visibility is CSS-driven using the `:state(selected)` custom state.
 
@@ -114,11 +119,11 @@ A content panel. Visibility is CSS-driven using the `:state(selected)` custom st
 
 ---
 
-## Accessibility
+# Accessibility
 
 This component follows the [WAI-ARIA Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
 
-### ARIA roles, states, and properties
+## ARIA roles, states, and properties
 
 | Element          | Role       | Key ARIA attributes                                |
 | ---------------- | ---------- | -------------------------------------------------- |
@@ -127,7 +132,7 @@ This component follows the [WAI-ARIA Tabs pattern](https://www.w3.org/WAI/ARIA/a
 | `<pap-tab>`      | `tab`      | `aria-selected`, `aria-controls`                   |
 | `<pap-tabpanel>` | `tabpanel` | `aria-labelledby`                                  |
 
-### Keyboard interaction
+## Keyboard interaction
 
 | Key                                   | Behaviour                                                                         |
 | ------------------------------------- | --------------------------------------------------------------------------------- |
@@ -144,9 +149,9 @@ This component follows the [WAI-ARIA Tabs pattern](https://www.w3.org/WAI/ARIA/a
 
 ---
 
-## Styling
+# Styling
 
-### Show/hide panels
+## Show/hide panels
 
 Panel visibility is entirely CSS-driven. The recommended approach:
 
@@ -160,7 +165,7 @@ pap-tabpanel:state(selected) {
 }
 ```
 
-### Style the active tab
+## Style the active tab
 
 ```css
 pap-tab:state(selected) {
@@ -169,7 +174,7 @@ pap-tab:state(selected) {
 }
 ```
 
-### Target the tablist
+## Target the tablist
 
 ```css
 pap-tabs::part(tablist) {
@@ -181,9 +186,9 @@ pap-tabs::part(tablist) {
 
 ---
 
-## Examples
+# Examples
 
-### Vertical tabs
+## Vertical tabs
 
 ```html
 <pap-tabs aria-orientation="vertical">
@@ -195,7 +200,7 @@ pap-tabs::part(tablist) {
 </pap-tabs>
 ```
 
-### Programmatic selection
+## Programmatic selection
 
 ```javascript
 const tabs = document.querySelector("pap-tabs");
@@ -204,7 +209,7 @@ tabs.value = "billing";
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -219,7 +224,7 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-## Related components
+# Related components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — Core utilities, decorators, and base component class
 - [@papit/group](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/group) — Roving tabindex group used as the internal tablist

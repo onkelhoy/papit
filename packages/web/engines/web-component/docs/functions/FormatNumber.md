@@ -1,9 +1,5 @@
 # `FormatNumber` — Human-readable Number Formatting
 
-> File: `docs/functions/FormatNumber.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-13
-
 ## Overview
 
 `FormatNumber` converts large numbers into **human-readable strings** using suffixes like `k`, `m`, `bn`, and `tn`.
