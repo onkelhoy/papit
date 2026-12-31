@@ -179,6 +179,26 @@ The default export is called with no arguments. Read flags and the workspace thr
 
 They're listed next to the built-in ones and selected by name. The project runner has no custom templates.
 
+## Template variables
+
+Replaced in every file that's copied, in your own templates too.
+
+| Variable | Value | Runners |
+| --- | --- | --- |
+| `VARIABLE_NAME` | Name without scope, in a project `@<name>/root` | all |
+| `VARIABLE_FULL_NAME` | Name with scope | package, component |
+| `VARIABLE_CLASS_NAME` | Class name | package, component |
+| `VARIABLE_HTML_NAME` | Tag name, prefix included | package, component |
+| `VARIABLE_HTML_PREFIX` | The prefix alone | package |
+| `VARIABLE_DESCRIPTION` | Description | package, project |
+| `VARIABLE_LAYER_FOLDER` | Name of the layer's folder | package |
+| `VARIABLE_LOCAL_DESTINATION` | Path of the package in the repo | package |
+| `VARIABLE_LOGO` | URL of the logo | package, project |
+| `VARIABLE_PROJECTLICENSE` | License, `MIT` by default | package, project |
+| `VARIABLE_GITHUB_REPO` | Repository URL | package, project |
+| `VARIABLE_USER` | Your user name | package, project |
+| `VARIABLE_SCOPE`, `VARIABLE_TITLE` | `@<name>`, and the project's name | project |
+
 # Package templates
 
 Every package template has `package.json`, `README.md`, `tsconfig.json`, `tsconfig.prod.json`, `.gitignore` and `asset/translations/en.json`. Scripts include `build` (`npx @papit/build`), `test`, `start` and `component`.
@@ -237,6 +257,8 @@ A root `package.json` with npm workspaces (`packages/**/*`, excluding `asset/` a
 devDependencies: `@papit/build`, `@papit/bundle-js`, `@papit/bundle-ts`, `@papit/server`, `@papit/create`, `@papit/version`, `@papit/arguments`, `@papit/terminal`, `@papit/information`, `@papit/analyse`, `@papit/react`, `esbuild` and `typescript`. A project that uses `generate:react` adds `react` and `@types/react` as root devDependencies itself.
 
 Also included: `.gitignore` (ignores `packages/**/lib/`, `packages/**/dist/` and the generated `packages/**/analyse.json`; shipped as `gitignore` because npm never publishes `.gitignore` files), GitHub workflows for pull requests, publishing and a shared Playwright cache, `.vscode` settings, `.nvmrc`, `bin/` helpers and an example custom runner in `bin/runners/example-runner/`.
+
+`.claude/skills/papit/SKILL.md` points Claude Code at the [papit skill](https://github.com/onkelhoy/papit/blob/main/.claude/skills/papit/SKILL.md): reuse papit, no other dependencies, how to branch and commit.
 
 # Game project template
 

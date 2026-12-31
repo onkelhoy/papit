@@ -1,9 +1,5 @@
 # `generateUUID` — RFC 4122 v4 UUID Generator
 
-> File: `docs/functions/generateUUID.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-13
-
 ## Overview
 
 `generateUUID` creates a **universally unique identifier** (UUID) conforming to RFC 4122 version 4.

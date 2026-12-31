@@ -1,9 +1,5 @@
 # `nextParent` — Find Closest Parent Element or Host
 
-> File: `docs/functions/nextParent.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-13
-
 ## Overview
 
 `nextParent` returns the **next parent container** of a given DOM element.

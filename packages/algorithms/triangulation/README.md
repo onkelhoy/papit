@@ -1,9 +1,10 @@
 # @papit/triangulation
 
 Triangulates polygons with ear clipping and merges the result into convex pieces with Hertel-Mehlhorn. Reach for it before collision checks or rendering that need convex shapes.
-This package cleans up your polygon by removing collinear vertices, detects concavity, and computes a triangle mesh ready for rendering or physics.
 
-![Logo](https://github.com/onkelhoy/papit/blob/main/asset/logo.svg)
+It cleans up a polygon by removing collinear vertices, detects concavity, and computes a triangle mesh ready for rendering or physics.
+
+![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
 ---
 
@@ -13,35 +14,35 @@ This package cleans up your polygon by removing collinear vertices, detects conc
 
 ---
 
-## Features
+# Features
 
 - Ear‑clipping triangulation for simple polygons (convex or concave).
 - Optional Hertel–Mehlhorn convex decomposition (`Decomposition`) – merges triangles into convex pieces.
 - Pure functions: no mutation of the input polygon (except reading `vertices` and `triangles`).
 - Returns triangle or shape indices ready for WebGL, physics, or further processing.
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/triangulation
 ```
 
-## Usage
+# Usage
 
-### Triangulation
+## Triangulation
 
 ```typescript
-import { Triangulation, type Polygon } from "@papit/triangulation";
+import { Triangulation } from "@papit/triangulation";
 
 // Define a polygon – vertices are objects with x,y (or Vector2)
-const polygon: Polygon = {
+const polygon = {
   vertices: [
     { x: 0, y: 0 },
     { x: 4, y: 0 },
     { x: 4, y: 4 },
     { x: 0, y: 4 },
   ],
-  triangles: [], // placeholder, will be filled after triangulation
+  triangles: [] as number[], // placeholder, will be filled after triangulation
 };
 
 const result = Triangulation(polygon);
@@ -55,7 +56,7 @@ if (result.error === false) {
 }
 ```
 
-### Convex Decomposition
+## Convex Decomposition
 
 After triangulation, you can decompose the polygon into convex pieces:
 
@@ -72,7 +73,7 @@ if (decompResult.error === false) {
 }
 ```
 
-### Combined Workflow
+## Combined Workflow
 
 ```typescript
 const triResult = Triangulation(polygon);
@@ -85,9 +86,9 @@ if (triResult.error === false) {
 }
 ```
 
-## API
+# API
 
-### `Polygon` type
+## The polygon
 
 ```typescript
 type Polygon = {
@@ -98,14 +99,14 @@ type Polygon = {
 
 > **Note:** `triangles` must be present (can be an empty array) to satisfy the type, but `Triangulation` does not modify it – it returns the triangles separately.
 
-### `Triangulation(polygon: Polygon): { error: false | string, triangles: number[] }`
+## `Triangulation(polygon: Polygon): { error: false | string, triangles: number[] }`
 
 Runs the ear‑clipping algorithm and returns:
 
 - `error`: `false` on success, or a descriptive error string.
 - `triangles`: a flat array of vertex indices (3 per triangle) if successful.
 
-### `Decomposition(polygon: Polygon): { error: false | string, shapes: number[] }`
+## `Decomposition(polygon: Polygon): { error: false | string, shapes: number[] }`
 
 Performs Hertel–Mehlhorn convex decomposition on a triangulated polygon.
 
@@ -114,15 +115,15 @@ Performs Hertel–Mehlhorn convex decomposition on a triangulated polygon.
   - `error`: `false` on success, or an error string.
   - `shapes`: a flat array grouped as `[size1, i1, i2, …, size2, j1, j2, …]` where each group is a convex polygon.
 
-### `isConvex(shape: { x: number; y: number }[]): boolean`
+## `isConvex(shape: { x: number; y: number }[]): boolean`
 
 Utility to check if a polygon (array of points) is convex.  
 Accepts collinear points and is sign‑agnostic (works for both winding directions).
 
-## Example: Concave L‑Shape
+# Example: Concave L‑Shape
 
 ```typescript
-const Lshape: Polygon = {
+const Lshape = {
   vertices: [
     { x: 0, y: 0 },
     { x: 2, y: 0 },
@@ -145,16 +146,12 @@ if (triResult.error === false) {
 }
 ```
 
-## Dependencies
+# Dependencies
 
 - `@papit/vector` – provides `Vector2` and `VectorValue` types.
 - `@papit/triangle-intersection` – used for point‑in‑triangle tests during ear clipping.
 
-## Contributing
-
-Contributions are welcome! Please follow the development guidelines and ensure all tests pass before submitting a pull request.
-
-## License
+# License
 
 Licensed under the @Papit License 1.0 – Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -166,7 +163,3 @@ Licensed under the @Papit License 1.0 – Copyright (c) 2024 Henry Pap (@onkelho
 - ❌ Cannot resell the component itself as a standalone product
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
-
-## Support
-
-For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/onkelhoy/papit).

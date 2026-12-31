@@ -1,56 +1,67 @@
 # @papit
 
+Everything needed to build for the web, written from scratch and kept in one place: web components, a game engine, multiplayer, math, and the tools that build, serve and test them.
+
 ![papIT Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
+[![Tests](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml/badge.svg)](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml)
 ![GitHub contributors](https://img.shields.io/github/contributors/onkelhoy/papit)
 ![GitHub Release Date](https://img.shields.io/github/release-date/onkelhoy/papit)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/onkelhoy/papit)
-
-[![Tests](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml/badge.svg)](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml)
-
 ![GitHub Repo stars](https://img.shields.io/github/stars/onkelhoy/papit)
 
-## Ecosystem: An Overview
+**[See every package live](https://onkelhoy.github.io/papit/)** · [Figma](https://www.figma.com/design/axw69RwkUPkh5uW0kUvQu8/papit---WebComponents?node-id=1-3&t=9HXN5GBVYtbvCmi6-1)
 
-Welcome to the `@papit` ecosystem, an innovative framework designed to revolutionize the development and deployment of web components. Developed by me (Henry Pap), this ecosystem is built on a zero-dependency philosophy in production environments, promoting modular development, performance enhancement, and security. It offers a comprehensive toolkit for developers, encouraging efficiency and creativity in web application development.
+## Why
 
-**Author**: Henry Pap\
-**GitHub**: [onkelhoy](https://github.com/onkelhoy/papit)\
-**License**: @Papit License 1.0
+- **No dependencies in your page.** Every installed package is a stranger's code. The few outside tools, like TypeScript and esbuild, stay in development.
+- **Web standards first.** Custom elements that work in any framework, built on the WAI-ARIA patterns with WCAG as the goal.
+- **Small packages.** Each is published on its own, so you take one button or the whole toolchain.
 
-Figma link: [figma - papit](https://www.figma.com/design/axw69RwkUPkh5uW0kUvQu8/papit---WebComponents?node-id=1-3&t=9HXN5GBVYtbvCmi6-1)
+## Start
 
-### Ready, Set, Code
+Use a component:
 
-You are all set to begin developing with the framework. The setup has taken care of the necessary tooling and dependencies. Dive into creating, developing, and managing your components within our innovative ecosystem.
+```bash
+npm install @papit/button @papit/theme
+```
 
-For further guidance on developing components, managing assets, and utilizing framework commands, refer to the detailed documentation provided with the framework. Happy coding!
+```html
+<script type="module">
+    import "@papit/button";
+</script>
 
-## Abstract
+<pap-button>Save</pap-button>
+```
 
-By minimizing external dependencies, papIT ensures lean and efficient applications while providing developers the freedom to build, customize, and extend web components effortlessly. This document aims to be your detailed guide through the `@papit` landscape, from understanding its structure to creating, developing, and publishing your web components.
+Or start a project with the whole setup:
 
-Dive into the following sections for a deep dive into `@papit`, and join us in shaping the future of web development.
+```bash
+npm create @papit -- --project
+```
 
-## Contributions
+## What's inside
 
-We welcome community contributions, including bug reports, suggestions for improvements, and code contributions. Your involvement is highly valued. For more details on how to contribute, please visit our [Contributions page](./CONTRIBUTING.md).
+| Folder | Holds |
+| --- | --- |
+| [web](./packages/web) | [The component engine](./packages/web/engines/web-component/README.md), [the elements](./packages/web/design-system), [the theme](./packages/web/themes/theme/README.md), signals, translations and routing |
+| [game](./packages/game) | [2D and 3D engine](./packages/game/engine/README.md), meshes, physics, audio, touch controls |
+| [network](./packages/network) | [WebRTC](./packages/network/webrtc/README.md), its signal server, [multiplayer for games](./packages/network/game-network/README.md) |
+| [algorithms](./packages/algorithms) | Vectors and matrices, intersections, graphs, random, procedural generation |
+| [runtime](./packages/runtime) | [Create](./packages/runtime/cli/create/README.md), [build](./packages/runtime/cli/build/README.md), [serve](./packages/runtime/cli/server/README.md), [version](./packages/runtime/cli/version/README.md), and a lexer and HTML parser |
+
+## Guides
+
+1. [Getting started](./docs/getting-started.md): use a package, start a project, or work on papit
+2. [Architecture](./docs/architecture.md): why no dependencies, the layers, how the tools fit together
+3. [Anatomy of a package](./docs/package.md): files, types, scripts
+4. [The site](./docs/site.md): the showcase and GitHub Pages
+5. [Releasing](./docs/releasing.md): versions and publishing
+
+## Contributing
+
+Bug reports, suggestions and code are welcome, see [CONTRIBUTING](./CONTRIBUTING.md).
 
 ## License
 
-`@papit` is licensed under the @Papit License 1.0. This permissive license allows for maximum flexibility in using, modifying, and buildributing the software, provided attribution is given, and liability is not assumed. See the [LICENSE file](./LICENSE) for details.
-
-## Web Component Documentation
-
-The **[`@papit/web-component`](./packages/design-system/web-component/README.md)** package is the heart of the ecosystem — it contains all the major building blocks: decorators, HTML rendering utilities, reactive base classes, and standalone functions.
-If you want to understand how to build, extend, and optimize components, start here.
-
-## Further Reading
-
-Enhance your understanding and utilization of the `@papit` ecosystem with these resources:
-
-1. [How to Use `@papit`](./docs/how-to-use.md)
-2. [A Closer Look at `@papit`](./docs/global.md)
-3. [Individual Packages Overview](./docs/package.md)
-4. [Theming with `@papit`](./themes/README.md)
-5. [Understanding Versioning in `@papit`](./scripts/versioning/README.md)
+@Papit License 1.0, by Henry Pap ([onkelhoy](https://github.com/onkelhoy)). Free to use, also in commercial projects, and free to modify with attribution under the same license. The software itself can't be sold. See [LICENSE](./LICENSE).

@@ -1,9 +1,5 @@
 # `ExtractSlotValue` — DOM Utility Function
 
-> File: `docs/functions/ExtractSlotValue.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-13
-
 ## Overview
 
 `ExtractSlotValue` retrieves all **text values** from the flattened DOM tree assigned to a given `<slot>` element.

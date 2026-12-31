@@ -12,15 +12,15 @@ A slide-in drawer panel that anchors to the left, right, top or bottom edge of t
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/drawer
 ```
 
-## Usage
+# Usage
 
-### Declarative — `commandfor` / `command`
+## Declarative — `commandfor` / `command`
 
 Any element with `commandfor="<drawer-id>"` and a `command` attribute acts as a trigger. Supported commands: `toggle`, `show-modal`, `show`, `close`.
 
@@ -37,7 +37,7 @@ Any element with `commandfor="<drawer-id>"` and a `command` attribute acts as a 
 </pap-drawer>
 ```
 
-### Static (modal overlay)
+## Static (modal overlay)
 
 Use the `static` attribute for a drawer that overlays content instead of pushing it. It opens modally (backdrop, focus trap, Escape to close), also when opened through `open`, `show()` or `toggle`:
 
@@ -47,7 +47,7 @@ Use the `static` attribute for a drawer that overlays content instead of pushing
 </pap-drawer>
 ```
 
-### Imperative
+## Imperative
 
 ```js
 const drawer = document.querySelector("#my-drawer");
@@ -57,19 +57,19 @@ drawer.close();
 drawer.toggle();
 ```
 
-## API
+# API
 
-### Attributes
+## Attributes
 
 | Attribute             | Type                                     | Default    | Description                                         |
 | --------------------- | ---------------------------------------- | ---------- | --------------------------------------------------- |
 | `placement`           | `"left" \| "right" \| "top" \| "bottom"` | `"right"`  | Which edge the drawer slides in from                |
 | `open`                | `boolean`                                | `false`    | Open state; opens modally when `static` is set      |
 | `label`               | `string`                                 | `"drawer"` | `aria-label` on the panel — use a descriptive value |
-| `close-outside-click` | `boolean`                                | `true`     | Whether clicking the backdrop closes the drawer     |
+| `close-outside-click` | `boolean`                                | `true`     | Whether clicking the backdrop closes the drawer (property `closeoutsideclick`) |
 | `static`              | `boolean`                                | `false`    | Modal overlay when true, in-flow non-modal panel when false |
 
-### Methods
+## Methods
 
 | Method     | Description                                                          |
 | ---------- | -------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ drawer.toggle();
 | `close()`  | Closes the drawer                                                    |
 | `toggle()` | Toggles between open and closed                                      |
 
-### Events
+## Events
 
 Fired on the host for every open state change after the initial render, including Escape and backdrop clicks.
 
@@ -86,13 +86,13 @@ Fired on the host for every open state change after the initial render, includin
 | `open`  | `Event` | The drawer was opened. |
 | `close` | `Event` | The drawer was closed. |
 
-### CSS Parts
+## CSS Parts
 
 | Part    | Description                                                                                                        |
 | ------- | ------------------------------------------------------------------------------------------------------------------ |
 | `panel` | The `<dialog>` element that slides in. The `::backdrop` pseudo-element can be styled via `::part(panel)::backdrop` |
 
-### CSS Custom Properties
+## CSS Custom Properties
 
 | Property        | Default   | Description              |
 | --------------- | --------- | ------------------------ |
@@ -104,14 +104,14 @@ Fired on the host for every open state change after the initial render, includin
 
 Under `prefers-reduced-motion: reduce` the timing properties are `0ms`, so the drawer opens and closes without animating.
 
-## Accessibility
+# Accessibility
 
 - A `static` drawer opens with `showModal()`: the browser traps focus, makes the page inert and closes it on Escape. Focus returns to the triggering element on close
 - The default (non-static) drawer is an in-flow panel opened with `show()`. It is not a modal dialog, so there is no focus trap and Escape does nothing
 - `aria-label` on the panel describes the drawer to screen readers — always set a meaningful `label`
 - The `static` drawer follows the [WAI-ARIA Dialog (Modal) Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -124,7 +124,7 @@ Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelho
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — Core utilities, decorators, and base component class
 - [@papit/dialog](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/atoms/dialog) — Full-screen modal dialog using the same command pattern

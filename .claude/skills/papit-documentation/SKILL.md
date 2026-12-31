@@ -47,7 +47,8 @@ Sections in this order. Leave out a section that has nothing real to say. Never 
 ### Rules
 - Every code example must actually run against the current API. Check it against `src/`.
 - Headings must describe the package, not the template. `## Contributing` boilerplate isn't needed; the repo's `CONTRIBUTING.md` covers it.
-- Don't link `packages/system/core` (it no longer exists, and 35 READMEs still do). The engine lives at `packages/web/engines/web-component`. Fix the link whenever you touch one of those READMEs.
+- `npm run check:docs` finds dead links and headings, an intro that differs from the description, and packages missing in `.claude/CATALOG.md`. It runs on every pull request.
+- A package with too much for its README gets a `docs/` folder (see `web-component`). The README stays the reference, `docs/` says how and warns about pitfalls. Guides about papit itself live in the root `docs/`.
 - The showcase generates a web component's page from its `analyse.json`. Give the class an `@example` with realistic markup, it's the playground's sample. Its texts and realistic samples go in `views/showcase.md` (tagline, then a `##` per point). Only add a `views/showcase` folder for a demo that can't be generated.
 
 ## JSDoc
@@ -73,10 +74,9 @@ JSDoc goes on the **public API**: exported classes, functions, public methods an
 - **The first sentence under the README title is plain text, always.** No `*`, backticks, links or `<tags>`. npm listings render it raw, so markdown shows up as stray symbols.
 - Say what it is and when to reach for it. No "a simple…" filler, no marketing.
 - Update `keywords` alongside it (`papit` + domain terms).
-- Known bad ones to fix when touched: `deep-merge` ("witg"), "complient"/"comlient" in several web packages, `runtime/cli/create` (missing).
 
 ## Checklist before calling docs done
-- [ ] README follows the skeleton, no template leftovers, all links resolve
+- [ ] README follows the skeleton, no template leftovers, `npm run check:docs` passes
 - [ ] Every README example runs against current `src/`
 - [ ] Public exports have lean JSDoc
 - [ ] package.json `description` + `keywords` updated

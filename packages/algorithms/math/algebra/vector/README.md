@@ -1,12 +1,12 @@
 # @papit/vector
 
-A high‑performance vector math library for games, graphics, physics, and real‑time simulations.
+A high-performance vector math library for games, graphics, physics, and real-time simulations.
 
 ![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
-It provides **arbitrary‑dimension vectors** plus specialized **Vector2 and Vector3** classes, with a clean, chainable API suitable for **graphics pipelines**, **linear algebra**, and **engine‑level computations**.
+It provides **arbitrary-dimension vectors** plus specialized **Vector2 and Vector3** classes, with a clean, chainable API suitable for **graphics pipelines**, **linear algebra**, and **engine-level computations**.
 
-The library is intentionally **low‑level, allocation‑aware, and predictable** — ideal for hot paths in physics loops or rendering.
+The library is intentionally **low-level, allocation-aware, and predictable** — ideal for hot paths in physics loops or rendering.
 
 ---
 
@@ -16,10 +16,10 @@ The library is intentionally **low‑level, allocation‑aware, and predictable*
 
 ---
 
-## Features
+# Features
 
 - ✅ **Float64Array-backed vectors** (JS numbers, no rounding), `toFloat32` for WebGL
-- ✅ General **N‑dimensional vectors** via `Vector`
+- ✅ General **N-dimensional vectors** via `Vector`
 - ✅ Specialized **Vector2** and **Vector3** classes
 - ✅ Chainable **mutating instance API**
 - ✅ Functional **static helpers** (immutable style)
@@ -30,7 +30,7 @@ The library is intentionally **low‑level, allocation‑aware, and predictable*
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/vector
@@ -38,7 +38,7 @@ npm install @papit/vector
 
 ---
 
-## Quick Start
+# Usage
 
 ```ts
 import { Vector3 } from "@papit/vector";
@@ -54,9 +54,9 @@ All instance methods **mutate** the vector and return `this` for chaining.
 
 ---
 
-## Vector Types
+# Vector Types
 
-### `Vector`
+## `Vector`
 
 General-purpose **N-dimensional vector**:
 
@@ -73,7 +73,7 @@ Useful for:
 
 ---
 
-### `Vector2`
+## `Vector2`
 
 Specialized **2D vector**:
 
@@ -91,7 +91,7 @@ Includes:
 
 ---
 
-### `Vector3`
+## `Vector3`
 
 Specialized **3D vector**:
 
@@ -108,9 +108,9 @@ Includes:
 
 ---
 
-## Vector Operations
+# Vector Operations
 
-### Arithmetic
+## Arithmetic
 
 ```ts
 v.add([1, 2, 3]);
@@ -120,7 +120,7 @@ v.divide([2, 2, 2]);
 v.lerp([1, 2, 3], 0.5); // moves v halfway there
 ```
 
-### Normalization & Magnitude
+## Normalization & Magnitude
 
 ```ts
 v.normalize(); // unit vector
@@ -128,7 +128,7 @@ v.magnitude; // length
 v.magnitude = 10; // scale to new length
 ```
 
-### Dot & Cross Products
+## Dot & Cross Products
 
 ```ts
 Vector3.dot(a, b);
@@ -136,13 +136,13 @@ Vector3.cross(a, b);
 Vector2.cross(a, b); // scalar in 2D
 ```
 
-### Distance
+## Distance
 
 ```ts
 Vector.distance(a, b);
 ```
 
-### WebGL (float32)
+## WebGL (float32)
 
 Vectors hold float64 like every JS number. Convert once where WebGL needs float32:
 
@@ -153,15 +153,15 @@ v.toFloat32(buffer, offset); // into an existing Float32Array, no allocation
 
 ---
 
-## Mutating vs Functional Style
+# Mutating vs Functional Style
 
-### Mutating (fast, no allocations)
+## Mutating (fast, no allocations)
 
 ```ts
 v.add([1, 0, 0]).rotateY(Math.PI / 4);
 ```
 
-### Functional (immutable)
+## Functional (immutable)
 
 ```ts
 const v2 = Vector3.add(a, b);
@@ -172,7 +172,7 @@ Static helpers automatically clone vectors.
 
 ---
 
-## Design Philosophy
+# Design Philosophy
 
 - ⚡ **Performance first**
 - 🧠 Explicit math (no hidden magic)
@@ -183,11 +183,11 @@ This library is a **math primitive**, not a scene graph or engine.
 
 ---
 
-## Related Packages
+# Related Packages
 
 - [`@papit/matrix`](https://www.npmjs.com/package/@papit/matrix) — Matrix math for transformations and graphics pipelines
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 

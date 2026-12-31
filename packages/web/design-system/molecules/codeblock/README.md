@@ -12,7 +12,7 @@ A web component that syntax-highlights and live-previews HTML, CSS and JavaScrip
 
 ---
 
-## Features
+# Features
 
 - Syntax highlighting for HTML, CSS, and JavaScript via `@papit/lexer`
 - Live preview panel with optional splitter (`display="both"`)
@@ -24,7 +24,7 @@ A web component that syntax-highlights and live-previews HTML, CSS and JavaScrip
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/codeblock
@@ -32,7 +32,7 @@ npm install @papit/codeblock
 
 ---
 
-## Usage
+# Usage
 
 ```html
 <script type="module">
@@ -52,7 +52,7 @@ npm install @papit/codeblock
 
 Slot any HTML content directly — the component captures the raw HTML, formats it, and syntax-highlights it. `<style>` and `<script>` tags are detected and highlighted accordingly.
 
-### With live preview
+## With live preview
 
 ```html
 <pap-codeblock display="both">
@@ -67,7 +67,7 @@ Slot any HTML content directly — the component captures the raw HTML, formats 
 
 ---
 
-## Attributes
+# Attributes
 
 | Attribute | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -78,7 +78,7 @@ Slot any HTML content directly — the component captures the raw HTML, formats 
 |----------|------|-------------|
 | `code` | `string` | Markup to show and copy instead of the slotted content's, for a preview that changes after it was created |
 
-### `color` values
+## `color` values
 
 - `checker` — checkerboard pattern, useful for spotting transparency
 - `canvas` — solid canvas color from the design token
@@ -86,7 +86,7 @@ Slot any HTML content directly — the component captures the raw HTML, formats 
 
 ---
 
-## Color scheme
+# Color scheme
 
 The component tracks the ambient `color-scheme` from its parent elements and the system preference. The toggle in the header flips between the ambient scheme and its opposite — so if the page is in dark mode, the toggle switches to light, and vice versa.
 
@@ -94,7 +94,7 @@ If the ambient scheme changes (e.g. a parent element's class is toggled), the co
 
 ---
 
-## CSS custom properties
+# CSS custom properties
 
 The code block exposes its theme tokens for customization:
 
@@ -115,7 +115,7 @@ All tokens use `light-dark()` and respond to the component's `color-scheme`.
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -129,7 +129,7 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
 
 ---
 
-## Related
+# Related
 
 - [`@papit/lexer`](https://github.com/onkelhoy/papit/tree/main/packages/runtime/lexer) — tokenizer powering the syntax highlighting
 - [`@papit/web-component`](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — base component class, decorators, and utilities

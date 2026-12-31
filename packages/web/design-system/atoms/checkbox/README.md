@@ -12,13 +12,13 @@ An accessible, form-associated checkbox web component with an indeterminate stat
 
 ---
 
-## installation
+# Installation
 
 ```bash
 npm install @papit/checkbox
 ```
 
-### to use in **html**
+# Usage
 
 ```html
 <script type="module" defer>
@@ -28,7 +28,7 @@ npm install @papit/checkbox
 <pap-checkbox>Subscribe to newsletter</pap-checkbox>
 ```
 
-## indeterminate state
+## Indeterminate state
 
 Useful for "select all" controls representing a partial selection:
 
@@ -38,7 +38,7 @@ Useful for "select all" controls representing a partial selection:
 
 Activating an indeterminate checkbox (via click or Space) clears `indeterminate` and moves it to `checked`, per the [ARIA Checkbox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
 
-## grouped selection (`aria-controls`)
+## Grouped selection (`aria-controls`)
 
 A `pap-checkbox` can act as a "select all" for a set of other checkboxes — native `<input type="checkbox">` or other `pap-checkbox` elements — by pointing `aria-controls` at their IDs:
 
@@ -67,7 +67,7 @@ Behavior:
 
 Controlled elements are resolved by ID from the same root as the group checkbox (document or shadow root), so this works whether the children are plain light-DOM elements or siblings inside the same shadow tree.
 
-## forms
+# Forms
 
 `pap-checkbox` is form-associated. Use `name` and `value` to submit its state, and `defaultchecked` to control what a `<form>` reset restores it to:
 
@@ -78,7 +78,7 @@ Controlled elements are resolved by ID from the same root as the group checkbox 
 </form>
 ```
 
-## disabled & readonly
+## Disabled and readonly
 
 - `disabled` removes the checkbox from the tab order (`tabindex` is dropped) and blocks all interaction, per the APG.
 - `readonly` keeps the checkbox focusable and announced normally, but blocks state changes from click or Space — useful when you want the value visible and reachable but not editable.
@@ -88,7 +88,7 @@ Controlled elements are resolved by ID from the same root as the group checkbox 
 <pap-checkbox readonly checked>Visible, but locked</pap-checkbox>
 ```
 
-## reference
+# API
 
 | Attribute        | Type      | Description                                                                                         |
 | ---------------- | --------- | --------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ Controlled elements are resolved by ID from the same root as the group checkbox 
 
 > **Note:** the marker currently uses the browser's native checkbox appearance — there's no custom fill/sizing for the `checked`/`indeterminate` states yet, and the marker-to-label gap is present in the stylesheet but currently commented out (no gap renders between them today).
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -127,7 +127,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class
 - [@papit/radio](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/atoms/radio): Mutually-exclusive selection within a named group

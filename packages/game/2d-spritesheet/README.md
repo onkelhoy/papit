@@ -12,13 +12,13 @@ Draws frames from a 2D spritesheet on a canvas and plays frame animations.
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/2d-spritesheet
 ```
 
-## Usage
+# Usage
 
 ```typescript
 import { Spritesheet, SpriteAnimator } from "@papit/2d-spritesheet";
@@ -37,9 +37,9 @@ function draw(milliseconds: number) {
 }
 ```
 
-## API
+# API
 
-### Spritesheet
+## Spritesheet
 
 ```typescript
 new Spritesheet(image: HTMLImageElement | string, row: number, col: number, padding = 0)
@@ -59,7 +59,7 @@ new Spritesheet(image: HTMLImageElement | string, config: { row?, col?, padding?
 | `width`, `height` | frame size | Size on the canvas                              |
 | `pivotx`, `pivoty` | `0`       | Percent, which point of the sprite `x, y` is    |
 
-### SpriteAnimator
+## SpriteAnimator
 
 ```typescript
 new SpriteAnimator(animations: Record<Name, SpriteAnimation>, initial: Name)
@@ -75,7 +75,7 @@ new SpriteAnimator(animations: Record<Name, SpriteAnimation>, initial: Name)
 
 `onComplete` runs when a clip without `loop` reaches its last frame.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -88,7 +88,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [`@papit/pixels`](https://www.npmjs.com/package/@papit/pixels): loads the image
 - [`@papit/game-engine`](https://www.npmjs.com/package/@papit/game-engine): a loop to draw it from

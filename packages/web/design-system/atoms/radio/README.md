@@ -12,13 +12,13 @@ An accessible, form-associated radio button web component following the WAI-ARIA
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/radio
 ```
 
-### HTML (ESM)
+## HTML (ESM)
 
 ```html
 <script type="module" defer>
@@ -29,7 +29,7 @@ npm install @papit/radio
 <pap-radio name="plan" value="pro" defaultchecked>Pro</pap-radio>
 ```
 
-### JavaScript / TypeScript
+## JavaScript / TypeScript
 
 ```ts
 import "@papit/radio";
@@ -39,9 +39,9 @@ import { Radio } from "@papit/radio";
 
 ---
 
-## Usage
+# Usage
 
-### Standalone
+## Standalone
 
 ```html
 <pap-radio name="plan" value="free">Free</pap-radio>
@@ -52,7 +52,7 @@ import { Radio } from "@papit/radio";
 Radios sharing the same `name` form a group — only one can be checked at a
 time. Arrow-key navigation moves between them automatically.
 
-### With `pap-group`
+## With `pap-group`
 
 Wrap in `pap-group` to control layout and orientation semantics:
 
@@ -64,7 +64,7 @@ Wrap in `pap-group` to control layout and orientation semantics:
 </pap-group>
 ```
 
-### Inside a form
+## Inside a form
 
 ```html
 <form>
@@ -81,7 +81,7 @@ Wrap in `pap-group` to control layout and orientation semantics:
 form when the radio is checked; on reset, each radio returns to its
 `defaultchecked` state (or unchecked if `defaultchecked` is absent).
 
-### Disabled & readonly
+## Disabled & readonly
 
 ```html
 <!-- Cannot be interacted with at all -->
@@ -93,7 +93,7 @@ form when the radio is checked; on reset, each radio returns to its
 
 ---
 
-## Attributes
+# Attributes
 
 | Attribute        | Type      | Default | Description                                                   |
 | ---------------- | --------- | ------- | ------------------------------------------------------------- |
@@ -106,7 +106,7 @@ form when the radio is checked; on reset, each radio returns to its
 
 ---
 
-## CSS Custom Properties
+# CSS Custom Properties
 
 | Property        | Default        | Description                                  |
 | --------------- | -------------- | -------------------------------------------- |
@@ -115,7 +115,7 @@ form when the radio is checked; on reset, each radio returns to its
 | `--info`        | —              | Inner dot fill colour when checked           |
 | `--accentColor` | `currentColor` | Accent colour (used via `--accent`)          |
 
-### Parts
+## Parts
 
 | Part     | Description            |
 | -------- | ---------------------- |
@@ -134,7 +134,7 @@ pap-radio {
 
 ---
 
-## Events
+# Events
 
 | Event    | Bubbles | Description                  |
 | -------- | ------- | ---------------------------- |
@@ -142,7 +142,7 @@ pap-radio {
 
 ---
 
-## Keyboard Interaction
+# Keyboard Interaction
 
 Follows the [WAI-ARIA Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
 
@@ -159,7 +159,7 @@ Follows the [WAI-ARIA Radio Group Pattern](https://www.w3.org/WAI/ARIA/apg/patte
 
 ---
 
-## ARIA
+# ARIA
 
 | Attribute / Role | Value                                                                               |
 | ---------------- | ----------------------------------------------------------------------------------- |
@@ -172,7 +172,7 @@ with `aria-label` or `aria-labelledby`).
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 — Copyright © 2024 Henry Pap (@onkelhoy)
 
@@ -185,7 +185,7 @@ Licensed under the @Papit License 1.0 — Copyright © 2024 Henry Pap (@onkelhoy
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component) — Core utilities, decorators, and base class
 - [@papit/group](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/group) — Layout and orientation wrapper for radio groups

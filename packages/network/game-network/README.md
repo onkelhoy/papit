@@ -1,13 +1,26 @@
 # @papit/game-network
 
-Peer-to-peer multiplayer for browser games: a lobby, games joined by a short code, messages. Built on
-[`@papit/webrtc`](https://github.com/onkelhoy/papit/tree/main/packages/network/webrtc).
+Peer-to-peer multiplayer for browser games: lobby, games joined by code, resume after reload.
+
+![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
+
+---
+
+![Type](https://img.shields.io/badge/Type-network-orange)
+[![Tests](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml/badge.svg)](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml)
+[![NPM version](https://img.shields.io/npm/v/@papit/game-network.svg?logo=npm)](https://www.npmjs.com/package/@papit/game-network)
+
+---
+
+# Installation
 
 ```bash
 npm install @papit/game-network
 ```
 
-## Quick start
+Built on [`@papit/webrtc`](https://github.com/onkelhoy/papit/tree/main/packages/network/webrtc), and needs a running [`@papit/signal-server`](https://github.com/onkelhoy/papit/tree/main/packages/network/signal-server) to find the lobby.
+
+# Usage
 
 ```ts
 import { GameNetwork } from "@papit/game-network";
@@ -49,7 +62,7 @@ await net.listGames(); // public, open games
 await net.listPlayers(); // who's around
 ```
 
-## How it works
+# How it works
 
 ```
 signal server ── sees one network: the lobby ("my-game")
@@ -88,9 +101,9 @@ signal server ── sees one network: the lobby ("my-game")
   So anyone can step in, every player keeps the host's state (password, kicks, who's who). Tokens are
   only shared as hashes: a stand-in knows a returning player, but can't pretend to be one.
 
-## Settings
+# Settings
 
-|           |                      |                                                                                             |
+| Setting   | Default              | Description                                                                                 |
 | --------- | -------------------- | ------------------------------------------------------------------------------------------- |
 | `signal`  | required             | `ws://` / `wss://` signal server. `/health` and `/networks` are fetched from its HTTP side. |
 | `app`     | required             | The lobby's name. Also prefixes game ids and storage keys.                                  |
@@ -101,7 +114,7 @@ signal server ── sees one network: the lobby ("my-game")
 | `timing`  | see `DEFAULT_TIMING` | Every wait and interval, in ms.                                                             |
 | `storage` | `sessionStorage`     | Where the last game is remembered. `null` turns resume off.                                 |
 
-## API
+# API
 
 **`GameNetwork`**: `ready`, `status`, `game`, `createGame(options)`, `joinGame(code, options)`, `leaveGame()`,
 `resume()`, `reconnecting`, `cancel()`, `last`, `inviteLink(code?)`, `listGames()`, `listPlayers()`, `setProfile()`, `close()`.
@@ -114,7 +127,7 @@ Events: `join`, `leave`, `update`, `reconnecting`, `reconnected`, `end`.
 
 `joinGame` rejects with a `GameError`; its `reason` is `not-found`, `full`, `locked`, `password`, `kicked` or `gone`.
 
-### Connection codes
+## Connection codes
 
 When connecting fails, show `error.code` (also `trying.code` while it still tries, and `net.trace.code` any time): four
 digits a player can read out. `explainCode(code)` puts them in words.
@@ -130,7 +143,7 @@ data). Two strict networks can't reach each other directly. `directTrouble(code)
 players to use the same Wi-Fi or one phone's hotspot, and to turn off a VPN. `strictNetwork(code)` looks at this device's
 network alone, to warn a host who's still waiting.
 
-## Files
+# Files
 
 ```
 src/
@@ -148,7 +161,7 @@ src/
     memory.ts       the tab's last game, for reloads
 ```
 
-## Tests
+# Tests
 
 ```bash
 npm test                      # all browsers; the game tests run in chromium only
@@ -158,12 +171,12 @@ npm run test:chrome
 The game tests use real WebRTC between browser contexts, through a local signal server
 (`@papit/signal-server` on port 3599, started by `tests/playwright.config.ts`).
 
-## Known gaps
+# Known gaps
 
 - A player that only lost its own link to the host can step in alone (a split). Rare in small games.
 - The directory's lists live on one peer each, fine for a few hundred players.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 

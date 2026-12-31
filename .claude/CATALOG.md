@@ -93,6 +93,9 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `corner-lookup`: generated marching squares/cubes case table, canonical case + rotation/mirror per pattern
 - `wave-function-collapse`: seeded wave function collapse over any graph (callbacks), region re-solve, conflict fallback
 - `marching-cubes`: scalar field to surface, marching squares (2D lines) and cubes (3D triangles), generated table, ambiguity modes, warp transform
+- `polygon`, `rectangle` (`math/geometry`): 2D shapes with bounds and center, a polygon triangulates itself
+- `triangulation`: ear clipping, and merging into convex pieces
+- `moore-neighborhood`: traces the filled pixels of an image into polygons
 - `vector`, `matrix`: fast math for games and graphics
 - `quaternion`: 3D rotations that compose and blend without gimbal lock
 - intersection (`math/intersection`), cheapest first:
@@ -114,8 +117,9 @@ Before building, look here. If a part looks or behaves like an existing one, com
 
 ## game
 
-- `engine`: 2D and 3D game engine, layers on canvas 2D, WebGL or WebGPU. Its WebGPU part (device, WGSL pipelines, buffers, compute, indirect draws, textures, canvas surface) works without a `GameEngine`
+- `game-engine` (`packages/game/engine`): 2D and 3D game engine, layers on canvas 2D, WebGL or WebGPU. Its WebGPU part (device, WGSL pipelines, buffers, compute, indirect draws, textures, canvas surface) works without a `GameEngine`
 - `game-shape`: circle, rectangle, line, polygon with draw and `support` (fits `@papit/gjk`)
+- `2d-spritesheet`: draws frames of a spritesheet and plays frame animations
 - `confetti`: confetti web component
 - `joystick`: touch joystick + buttons web component, fixed/floating, player-editable layout, values read per frame
 - `audio`: Web Audio mixer: buses, layered music, biome crossfades, 3D sound, iOS unlock

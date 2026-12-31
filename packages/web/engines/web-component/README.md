@@ -65,7 +65,7 @@ customElements.define("my-counter", MyCounter);
 
 # API
 
-Full per-feature docs live in [`docs/`](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component/docs).
+How to use each part, and the pitfalls, are in [`docs/`](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component/docs).
 
 ## CustomElement
 
@@ -130,10 +130,10 @@ Tagged template. The first render builds the DOM once; later renders update only
 | Binding | Example |
 | ------- | ------- |
 | Text or node | `<p>${text}</p>` |
-| Attribute | `<div class="card ${cls}">` |
+| Attribute, no `.property` or `?boolean` syntax | `<div class="card ${cls}">` |
 | Standalone attribute (a falsy value or `"false"` removes it) | `<option ${selected && "selected"}>` |
 | Event listener (`@` or `on` prefix) | `<button @click=${this.handleClick}>` |
-| List | `${items.map(i => html`<li key=${i.id}>${i.name}</li>`)}` |
+| List, an array from the first render on | `${items.map(i => html`<li key=${i.id}>${i.name}</li>`)}` |
 | Raw HTML | `${unsafeHTML("<b>trusted only</b>")}` |
 
 Listeners are attached as passed, so bind methods with `@bind`. `getValues(node)` returns the values bound into a template node; the element uses it internally.
@@ -216,13 +216,6 @@ Attribute reflection and `after` hooks are deferred until the element is connect
 | `resolve(value)` | Awaits a value, a promise or a function returning either |
 
 `STANDARD_DELAY` (`300`) is exported too.
-
----
-
-# Known issues
-
-- Keyed lists can reuse the wrong DOM nodes when items are reordered ([#99](https://github.com/onkelhoy/papit/issues/99)).
-- Some references are kept after disconnect ([#83](https://github.com/onkelhoy/papit/issues/83)).
 
 ---
 

@@ -18,7 +18,26 @@ It is **not** a browser DOM and does not aim to be one.
 [![Tests](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml/badge.svg)](https://github.com/onkelhoy/papit/actions/workflows/pull-request.yml)
 [![NPM version](https://img.shields.io/npm/v/@papit/html.svg?logo=npm)](https://www.npmjs.com/package/@papit/html)
 
-## Features
+# Installation
+
+```bash
+npm install @papit/html
+```
+
+# Usage
+
+```ts
+import { Document } from "@papit/html";
+
+const doc = new Document();
+const root = doc.createElement("div");
+root.innerHTML = `<p id="intro" class="lead">Hello <b>you</b></p>`;
+
+root.querySelector(".lead")?.textContent;
+root.outerHTML;
+```
+
+# Features
 
 - ✅ Zero dependencies
 - ✅ Small footprint
@@ -34,9 +53,9 @@ It is **not** a browser DOM and does not aim to be one.
 
 ---
 
-## Core Concepts
+# Core Concepts
 
-### Document as the Node Factory
+## Document as the Node Factory
 
 All nodes should be created via `Document`.
 
@@ -54,9 +73,9 @@ el.appendChild(text);
 
 ---
 
-## Nodes
+# Nodes
 
-### Node
+## Node
 
 Base class for all nodes.
 
@@ -72,7 +91,7 @@ Properties:
 
 ---
 
-### Text
+## Text
 
 Represents text nodes.
 
@@ -85,15 +104,15 @@ const text = doc.createTextNode("Hello");
 
 ---
 
-### Element
+## Element
 
 Represents HTML elements.
 
 ```ts
-const el = doc.createElement("div", {
-  attributes: { id: "main" },
-  className: "foo bar",
-});
+const el = doc.createElement("div");
+el.id = "main";
+el.className = "foo bar";
+el.setAttribute("title", "Hello");
 ```
 
 Properties:
@@ -102,19 +121,25 @@ Properties:
 - `attributes: Map<string, string | true>`
 - `className`
 - `classList`
-- `children`
+- `children`, `firstElementChild`, `lastElementChild`
+- `previousElementSibling`, `nextElementSibling`
+- `innerHTML`, `outerHTML`
 
 Methods:
 
 - `appendChild`
+- `insertBefore`
+- `replaceChild`
 - `removeChild`
+- `getAttribute`, `setAttribute`, `hasAttribute`, `toggleAttribute`, `removeAttribute`
+- `matches`
 - `closest`
 - `querySelector`
 - `querySelectorAll`
 
 ---
 
-### HTMLElement
+## HTMLElement
 
 ```ts
 class HTMLElement<T = string> extends Element {}
@@ -125,7 +150,7 @@ to enable future specialization and typing improvements.
 
 ---
 
-## NodeList
+# NodeList
 
 `childNodes` and `children` return a **read-only, array-like NodeList**.
 
@@ -141,7 +166,7 @@ The list itself cannot be mutated, but the nodes inside it can.
 
 ---
 
-## classList
+# classList
 
 `classList` behaves like a **simplified DOMTokenList**.
 
@@ -156,12 +181,12 @@ Changes are reflected in `className`.
 
 ---
 
-## HTML Serialization
+# HTML Serialization
 
-### innerHTML
+## innerHTML
 
 - Serializes child nodes
-- Setting it rebuilds the subtree
+- Setting it replaces the content
 
 ```ts
 el.innerHTML = "<span>Hello</span>";
@@ -169,7 +194,7 @@ el.innerHTML = "<span>Hello</span>";
 
 ---
 
-### outerHTML
+## outerHTML
 
 - Serializes the node including its own tag
 - Produces valid HTML strings
@@ -178,7 +203,7 @@ el.innerHTML = "<span>Hello</span>";
 
 ---
 
-## Querying
+# Querying
 
 Limited, deterministic selector support:
 
@@ -187,20 +212,25 @@ Limited, deterministic selector support:
 - Attribute selectors: `[id=main]`
 - Text selectors: `{Hello}`
 - Combined selectors: `div.foo[id=bar]{Hello}`
-- Descendant and child combinators: ` `, `>`
+- Combinators: descendant (`ul li`), child (`ul > li`) and next sibling (`li + li`)
 
-> The sibling (`+`) combinator is parsed but currently treated as a descendant.
-> Proper sibling matching may be implemented in a future release.
+`querySelector`, `querySelectorAll`, `matches` and `closest` all use the whole selector. A selector may start at an ancestor outside the element you search in, as in the browser.
+
+Not supported:
+
+- Lists (`p, a`), `~` and pseudo-classes. They find nothing.
+- `.`, `#` or a space inside an attribute value, like `[href="a.js"]`. It finds nothing.
+- Several attributes on one element: only the last one counts.
 
 This is **not CSS-complete by design**.
 
 ---
 
-## Why not jsdom?
+# Why not jsdom?
 
 `@papit/html` intentionally solves a different problem.
 
-### jsdom
+## jsdom
 
 - Full browser DOM emulation
 - Heavy
@@ -208,7 +238,7 @@ This is **not CSS-complete by design**.
 - Complex edge cases
 - Slow for simple HTML tasks
 
-### @papit/html
+## @papit/html
 
 - Deterministic
 - Lightweight
@@ -226,7 +256,11 @@ If you need control and predictability — use `@papit/html`.
 
 ---
 
-## License
+# Whitespace
+
+Text is trimmed when it's parsed: `Hello <b>you</b>` becomes `Hello<b>you</b>`. Text made only of whitespace is dropped.
+
+# License
 
 Licensed under the **@Papit License 1.0**
 Copyright (c) 2024 Henry Pap (@onkelhoy)

@@ -1,9 +1,5 @@
 # `lerp` & `lerpValue` — Math Utilities
 
-> File: `docs/functions/lerp.md`
-> Author: Henry Pap (GitHub: @onkelhoy)
-> Created: 2025-08-13
-
 ## Overview
 
 These functions provide **linear interpolation** utilities for mapping values within a range.

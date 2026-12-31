@@ -4,6 +4,8 @@ papit is a zero-dependency ecosystem of `@papit/*` npm packages, built from scra
 
 Read `.claude/CATALOG.md` before building or changing anything: it lists every package and what to reuse.
 
+The `papit` skill (`.claude/skills/papit`) is for projects that *use* papit. The global skill and new projects only point to it, so keep it correct when a rule or package changes.
+
 ## How we work
 - **Plan first.** For anything new, write an ordered task list to `.claude/plan.md` (gitignored) and get it confirmed. Then "do next task" runs one task and stops, so a smaller model can execute after `/clear`. Small fixes need a short plan in chat, not a file.
 - **Status after each task.** Keep it very short, the owner asks if they want more:
@@ -38,7 +40,7 @@ packages/runtime/      cli/{arguments,build,bundle-js,bundle-ts,create,informati
 packages/web/          engines/web-component, design-system/{1-foundations,atoms,molecules,pages},
                        themes/theme, tools/{router,signals,translator}
 ```
-`docs/` is outdated (#3), trust the code. Folders with only `lib/`/`.temp/` and no `package.json` are build leftovers.
+`docs/` has the guides (getting started, architecture, package, site, releasing). Folders with only `lib/`/`.temp/` and no `package.json` are build leftovers.
 
 Package layout: `src/index.ts` (exports), `src/component.ts`, `src/types.ts`, `tests/`, `asset/`, `views/<demo>/{index.html,main.js,style.css,public/}` (demo files like images, audio and models go in that demo's `public/`, loaded as `public/x`; see `create` templates), `README.md`, `package.json` (`papit.type` drives tooling).
 

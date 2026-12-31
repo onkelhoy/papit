@@ -12,13 +12,13 @@ Drawable 2D shapes for canvas games: circle, rectangle, line and polygon outline
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/game-shape
 ```
 
-## Usage
+# Usage
 
 ```typescript
 import { Circle, DrawPolygon, Line, Rectangle } from "@papit/game-shape";
@@ -33,9 +33,9 @@ DrawPolygon(new Polygon({ x: 0, y: 0 }, { x: 80, y: 0 }, { x: 40, y: 60 }), ctx)
 
 These shapes are for drawing. For plain geometry use `@papit/polygon` and `@papit/rectangle`, and for collisions the `algorithms/math/intersection` packages.
 
-## API
+# API
 
-### Circle
+## Circle
 
 ```typescript
 new Circle(center: VectorValue, radius: number)
@@ -49,7 +49,7 @@ new Circle(center: VectorValue, radius: number)
 | `draw(ctx, strokecolor?, fillcolor?)`          |                                             |
 | `Circle.toCircle(point, r)`                    | The same as the constructor                 |
 
-### Rectangle
+## Rectangle
 
 ```typescript
 new Rectangle(x: number, y: number, w: number, h: number)
@@ -64,7 +64,7 @@ new Rectangle(x: number, y: number, w: number, h: number)
 
 `supportFunction` isn't finished: it returns the top left corner whatever the direction.
 
-### Line
+## Line
 
 ```typescript
 new Line(a: VectorValue, b?: VectorValue)
@@ -77,7 +77,7 @@ Line.DirectionLine(a: Vector2, direction: Vector2)
 | `draw(ctx, color?, r?)`    | Without a `b` it draws an endless line through `a`           |
 | `Line.drawDot(v, ctx, color?, r?)` | Draws one point                                      |
 
-### DrawPolygon
+## DrawPolygon
 
 ```typescript
 DrawPolygon(polygon: Polygon, ctx: CanvasRenderingContext2D, setting?)
@@ -91,7 +91,7 @@ DrawPolygon(polygon: Polygon, ctx: CanvasRenderingContext2D, setting?)
 | `triangles`              | `false`            | Draws the triangles             |
 | `shapes`                 | `true`             | Draws the convex pieces         |
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -104,7 +104,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related
+# Related
 
 - [`@papit/polygon`](https://www.npmjs.com/package/@papit/polygon): the polygon `DrawPolygon` draws
 - [`@papit/moore-neighborhood`](https://www.npmjs.com/package/@papit/moore-neighborhood): polygons from an image

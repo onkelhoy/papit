@@ -35,6 +35,9 @@ jobs:
       - name: Check the create template
         run: npm run check:template --if-present
 
+      - name: Check the docs
+        run: npm run check:docs --if-present
+
       - name: Prepare tools
         env:
           CI: true

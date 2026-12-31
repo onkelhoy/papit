@@ -14,13 +14,13 @@ Point-in-polygon checks in 2D, by triangles or by ray casting.
 
 2D only: for 3D or shape-vs-shape collision see [`@papit/gjk`](https://www.npmjs.com/package/@papit/gjk).
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/polygon-intersection
 ```
 
-## Usage
+# Usage
 
 ```typescript
 import {
@@ -29,7 +29,7 @@ import {
 } from "@papit/polygon-intersection";
 ```
 
-### `isPointInPolygonRayCasting(point, polygon)`
+## `isPointInPolygonRayCasting(point, polygon)`
 
 - **point**: `{ x: number, y: number }` – the point to test.
 - **polygon**: `{ vertices: VectorValue[] }` – an array of vertices in order (clockwise or counter‑clockwise).
@@ -37,7 +37,7 @@ import {
 
 Uses the **even‑odd rule** (ray casting) – a horizontal ray is cast to the right; if it crosses the polygon edges an odd number of times, the point is inside.
 
-### `isPointInPolygonTriangles(point, polygon)` (deprecated)
+## `isPointInPolygonTriangles(point, polygon)` (deprecated)
 
 - **point**: as above.
 - **polygon**: `{ vertices: VectorValue[], triangles?: number[] }` – requires pre‑computed triangle indices (flat array of vertex indices, groups of 3).
@@ -47,9 +47,9 @@ Uses the **even‑odd rule** (ray casting) – a horizontal ray is cast to the r
 
 ---
 
-## Examples
+# Examples
 
-### Basic usage
+## Basic usage
 
 ```typescript
 import { isPointInPolygonRayCasting } from "@papit/polygon-intersection";
@@ -67,7 +67,7 @@ console.log(isPointInPolygonRayCasting({ x: 5, y: 5 }, square)); // true
 console.log(isPointInPolygonRayCasting({ x: 15, y: 5 }, square)); // false
 ```
 
-### With a concave polygon
+## With a concave polygon
 
 ```typescript
 const concave = {
@@ -86,7 +86,7 @@ console.log(isPointInPolygonRayCasting({ x: 2, y: 8 }, concave)); // true
 
 ---
 
-## API
+# API
 
 | Function                     | Parameters                               | Returns                                                      | Description                           |
 | ---------------------------- | ---------------------------------------- | ------------------------------------------------------------ | ------------------------------------- |
@@ -95,7 +95,7 @@ console.log(isPointInPolygonRayCasting({ x: 2, y: 8 }, concave)); // true
 
 ---
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 – Copyright (c) 2024 Henry Pap (@onkelhoy)
 

@@ -1,9 +1,9 @@
 # Decorators
 
-`@papit/web-component` provides decorators that simplify building reactive, maintainable web components.
-
-- [@property](./property.md) — Define reactive properties that sync with attributes.
-- [@query](./query.md) — Select and assign DOM elements directly to class fields after render.
-- [@debounce](./debounce.md) — Delay method execution to reduce high-frequency calls.
-- [@bind](./bind.md) — Ensure methods are always called with the correct `this` context.
-- [@context](./context.md) — Subscribe a property to a value provided by a parent element in the DOM tree.
+| Decorator | For |
+| --- | --- |
+| [@property](./property.md) | A value tied to an attribute |
+| [@query](./query.md) | A reference to an element |
+| [@context](./context.md) | A value from an element further up |
+| [@bind](./bind.md) | A method that keeps its `this` |
+| [@debounce and @throttle](./debounce.md) | A method that's called too often |

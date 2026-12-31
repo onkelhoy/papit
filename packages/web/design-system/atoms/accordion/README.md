@@ -14,13 +14,13 @@ An accessible accordion web component following the WAI-ARIA Accordion pattern, 
 
 Implements the [WAI-ARIA Accordion Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) using three composable custom elements. Keyboard navigation (Arrow keys, Home, End, Tab, Shift+Tab) is handled by `pap-group`. Each header exposes `aria-expanded` and `aria-controls` pointing to its associated panel container, and each panel container receives `role="region"` with `aria-labelledby` referencing the header button.
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/accordion
 ```
 
-## Usage
+# Usage
 
 ```html
 <script type="module" defer>
@@ -58,9 +58,9 @@ npm install @papit/accordion
 </pap-accordion>
 ```
 
-## Components
+# Components
 
-### `pap-accordion`
+## `pap-accordion`
 
 The root container. Manages which panels are open via a shared `value` context (array of open header ids).
 
@@ -68,7 +68,7 @@ The root container. Manages which panels are open via a shared `value` context (
 | --------- | ------------------------ | ---------- | ----------------------------------------------------- |
 | `mode`    | `"single" \| "multiple"` | `"single"` | Whether one or many panels can be open simultaneously |
 
-### `pap-accordion-header`
+## `pap-accordion-header`
 
 The interactive heading. Renders a button with `aria-expanded` and `aria-controls`. Place directly inside `pap-accordion` or inside a `div[role="region"]` wrapper.
 
@@ -77,7 +77,7 @@ The interactive heading. Renders a button with `aria-expanded` and `aria-control
 | `aria-level` | `number`  | `3`     | Heading level exposed to the accessibility tree |
 | `open`       | `boolean` | `false` | Whether the associated panel is open            |
 
-### `pap-accordion-panel`
+## `pap-accordion-panel`
 
 The collapsible content panel. Receives `open` via context from the accordion and exposes it as an attribute for CSS targeting.
 
@@ -85,7 +85,7 @@ The collapsible content panel. Receives `open` via context from the accordion an
 | --------- | ------------------- | --------- | ------------------------------------------- |
 | `open`    | `"true" \| "false"` | `"false"` | Reflects open state — use for CSS show/hide |
 
-## Keyboard Interaction
+# Keyboard Interaction
 
 | Key               | Behaviour                                |
 | ----------------- | ---------------------------------------- |
@@ -95,7 +95,7 @@ The collapsible content panel. Receives `open` via context from the accordion an
 | `Tab`             | Move focus out of the accordion forward  |
 | `Shift+Tab`       | Move focus out of the accordion backward |
 
-## Accessibility
+# Accessibility
 
 - `pap-accordion-header` sets `role="heading"` and `aria-level` on the host element
 - The internal button carries `aria-expanded` and `aria-controls` pointing to the panel container id
@@ -104,7 +104,7 @@ The collapsible content panel. Receives `open` via context from the accordion an
 
 See the [WAI-ARIA Accordion Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/) for full specification details.
 
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -117,7 +117,7 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
 
-## Related Components
+# Related Components
 
 - [@papit/web-component](https://github.com/onkelhoy/papit/tree/main/packages/web/engines/web-component): Core utilities, decorators, and base component class
 - [@papit/group](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/1-foundations/group): Roving tabindex keyboard navigation

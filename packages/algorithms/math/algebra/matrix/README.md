@@ -1,12 +1,12 @@
 # @papit/matrix
 
-A high‑performance column‑major matrix math library for games, WebGL, and real‑time simulations.
+A high-performance column-major matrix math library for games, WebGL, and real-time simulations.
 
 ![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
-It provides **general M×N matrices** plus optimized **3×3 and 4×4 transformation matrices**, with a clean, chainable API designed for **graphics pipelines**, **linear algebra**, and **engine‑level math**.
+It provides **general M×N matrices** plus optimized **3×3 and 4×4 transformation matrices**, with a clean, chainable API designed for **graphics pipelines**, **linear algebra**, and **engine-level math**.
 
-The library is intentionally low‑level, allocation‑aware, and predictable — suitable for hot paths in render loops.
+The library is intentionally low-level, allocation-aware, and predictable — suitable for hot paths in render loops.
 
 ---
 
@@ -16,21 +16,21 @@ The library is intentionally low‑level, allocation‑aware, and predictable �
 
 ---
 
-## Features
+# Features
 
-- ✅ **Column‑major storage** (WebGL / OpenGL friendly)
+- ✅ **Column-major storage** (WebGL / OpenGL friendly)
 - ✅ General **M×N matrices** via `Matrix`
 - ✅ Specialized `Matrix3` `Matrix4` and `MatrixN`
 - ✅ Chainable **mutating instance API**
 - ✅ Functional **static helpers** (immutable style)
-- ✅ Built‑in support for **TRS transforms**
+- ✅ Built-in support for **TRS transforms**
 - ✅ Perspective, orthographic & frustum projections
-- ✅ Right‑handed & left‑handed coordinate systems
+- ✅ Right-handed & left-handed coordinate systems
 - ✅ Zero external dependencies (except `@papit/vector`)
 
 ---
 
-## Installation
+# Installation
 
 ```bash
 npm install @papit/matrix
@@ -38,7 +38,7 @@ npm install @papit/matrix
 
 ---
 
-## Quick Start
+# Usage
 
 ```ts
 import { Matrix4 } from "@papit/matrix";
@@ -54,11 +54,11 @@ All instance methods **mutate** the matrix and return `this` for chaining.
 
 ---
 
-## Matrix Types
+# Matrix Types
 
-### `Matrix`
+## `Matrix`
 
-General‑purpose **M×N matrix** backed by `Float64Array` (JS numbers, no rounding).
+General-purpose **M×N matrix** backed by `Float64Array` (JS numbers, no rounding).
 WebGL wants float32, so convert once at upload: `gl.uniformMatrix4fv(location, false, m.toFloat32())`,
 or `m.toFloat32(buffer, offset)` into an existing `Float32Array`.
 
@@ -71,11 +71,11 @@ Useful for:
 
 - Arbitrary linear algebra
 - Data transforms
-- Non‑graphics use cases
+- Non-graphics use cases
 
 ---
 
-### `Matrix3`
+## `Matrix3`
 
 Optimized **3×3 matrix**, commonly used for:
 
@@ -90,7 +90,7 @@ m.rotate(Math.PI / 2);
 
 ---
 
-### `Matrix4`
+## `Matrix4`
 
 Optimized **4×4 homogeneous transform matrix** for 3D graphics.
 
@@ -108,15 +108,15 @@ const view = new Matrix4().lookAt([0, 0, 5], [0, 0, 0], [0, 1, 0]);
 
 ---
 
-## Transform Operations
+# Transform Operations
 
-### Translation
+## Translation
 
 ```ts
 m.translate(x, y, z);
 ```
 
-### Rotation
+## Rotation
 
 ```ts
 m.rotateX(angle);
@@ -124,13 +124,13 @@ m.rotateY(angle);
 m.rotateZ(angle);
 ```
 
-Or generic N‑dimensional rotation:
+Or generic N-dimensional rotation:
 
 ```ts
 m.rotate(angle, [0, 1]); // rotate plane (axis indices)
 ```
 
-### Scale
+## Scale
 
 ```ts
 m.scale(1, 2, 1);
@@ -138,9 +138,9 @@ m.scale(1, 2, 1);
 
 ---
 
-## Projection
+# Projection
 
-### Perspective
+## Perspective
 
 ```ts
 m.perspective(fovY, aspect, near, far);
@@ -149,13 +149,13 @@ m.perspective(fovY, aspect, near, far, "webgpu");
 
 WebGPU clips depth from 0 to 1 and WebGL from -1 to 1. Every projection takes `"webgl"` (default) or `"webgpu"` as its last argument.
 
-### Orthographic
+## Orthographic
 
 ```ts
 m.orthographic(left, right, bottom, top, near, far);
 ```
 
-### Frustum
+## Frustum
 
 ```ts
 m.frustum(left, right, bottom, top, near, far);
@@ -163,7 +163,7 @@ m.frustum(left, right, bottom, top, near, far);
 
 ---
 
-## Inversion
+# Inversion
 
 Optimized **TRS inverse** (translation, rotation, scale):
 
@@ -176,9 +176,9 @@ Gaussian elimination is planned but not yet implemented.
 
 ---
 
-## Mutating vs Functional Style
+# Mutating vs Functional Style
 
-### Mutating (fast)
+## Mutating (fast)
 
 On a `Matrix4`, `multiply` with another `Matrix4`, `translate`, `rotateX`, `rotateY`, `rotateZ`, `scale(array)` and the projections allocate nothing.
 
@@ -186,7 +186,7 @@ On a `Matrix4`, `multiply` with another `Matrix4`, `translate`, `rotateX`, `rota
 m.translate(1, 0, 0).rotateY(a);
 ```
 
-### Functional (immutable)
+## Functional (immutable)
 
 ```ts
 const m2 = Matrix4.rotateY(m, a);
@@ -196,9 +196,9 @@ Static helpers clone automatically.
 
 ---
 
-## Storage Layout
+# Storage Layout
 
-All matrices are **column‑major**:
+All matrices are **column-major**:
 
 ```
 index = column * rows + row
@@ -210,32 +210,28 @@ This matches:
 - GLSL expectations
 - OpenGL conventions
 
-Row‑major input (nested arrays) is automatically transposed on creation.
+Row-major input (nested arrays) is automatically transposed on creation.
 
 ---
 
-## Design Philosophy
+# Design Philosophy
 
 - ⚡ Performance first
 - 🧠 Explicit math (no hidden magic)
 - 🔁 Predictable mutation
-- 🎮 Game‑engine friendly
+- 🎮 Game-engine friendly
 
 This library is intended as a **math primitive**, not a scene graph or engine.
 
 ---
 
-## Related Packages
+# Related Packages
 
 - [`@papit/vector`](https://www.npmjs.com/package/@papit/vector) — Vector math used internally
 
 ---
 
-## Contributing
-
-Contributions are welcome! Please follow the development guidelines above and ensure all tests pass before submitting a pull request.
-
-## License
+# License
 
 Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 
@@ -247,7 +243,3 @@ Licensed under the @Papit License 1.0 - Copyright (c) 2024 Henry Pap (@onkelhoy)
 - ❌ Cannot resell the component itself as a standalone product
 
 See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for full details.
-
-## Support
-
-For issues, questions, or contributions, please visit the [GitHub repository](https://github.com/onkelhoy/papit).

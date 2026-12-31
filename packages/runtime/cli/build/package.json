@@ -1,6 +1,6 @@
 {
     "name": "@papit/build",
-    "description": "Build tool for @papit packages — opinionated, fast, and designed to work seamlessly inside any Papit-based workspace.",
+    "description": "Bundles a papit package with esbuild and rolls up its type declarations. Reads the entry points from package.json, so most packages need no configuration.",
     "keywords": [
         "papit",
         "node",

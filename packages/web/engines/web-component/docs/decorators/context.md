@@ -1,12 +1,4 @@
-**`docs/decorators/context.md`**
-
-# `@context` — Property decorator
-
-> File: `docs/decorators/context.md`  
-> Author: Henry Pap (GitHub: @onkelhoy)  
-> Created: 2025-08-11
-
-## Overview
+# @context
 
 The `@context` decorator subscribes a property to a value provided by an ancestor element in the DOM tree. When the provider updates, the consumer automatically receives the new value and optionally re-renders.
 
@@ -102,7 +94,7 @@ The lookup is [`findTarget`](../functions/findTarget.md): a single match in the 
 
 ## Gotchas & best practices
 
-- **Walk stops at `document.documentElement`**: if no provider is found, a warning is logged and the property keeps its class-field default.
+- **Walk stops at `document.documentElement`**: if no provider is found, the property keeps its default. Set `verbose: true` to log it.
 - **Nested consumers**: safe — the `_subcontext` marker ensures the walk skips fellow consumers and reaches the real provider.
 - **Disconnect/reconnect**: cleanup runs on disconnect; a fresh walk and subscription runs on reconnect.
 - **Plain elements**: only `setAttribute` triggers an update — direct property mutation on a `<div>` will not be observed.
