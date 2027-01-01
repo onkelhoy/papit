@@ -15,7 +15,7 @@ export type Options = {
     externals: string[];
     esoptions: BuildOptions & { platformRecord?: undefined | Record<string, string>, packageName?: string };
     entryPoints: ReturnType<typeof getEntryPoints>;
-    entryPointArray: Array<{ output: string | undefined, input: string }>;
+    entryPointArray: Array<{ output: string | undefined, name?: string, input: string }>;
 }
 
 // const cssModulePlugin = {

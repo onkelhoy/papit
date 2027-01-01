@@ -131,6 +131,7 @@ The `args` passed in are checked for these keys:
 - **Format:** `esm` when package.json `type` is `module`, otherwise `cjs`.
 - **Platform:** `node` when `papit.type` is `"node"`, otherwise `browser`. `papit.type` can also be a record of entry name to platform.
 - **Externals:** all dependencies stay external, so the bundle only holds the package's own code. Every entry except the main one also keeps the package's own name external, so an extra entry like `./react` that imports `@papit/x` reuses the main bundle instead of inlining (and re-defining) it.
+- **Shared code:** ESM entries on the same platform that use the same source import it from a `common-<hash>.js`, so a class or a module-level variable exists once. Bins are left out, and so is everything when `entryPointArray` is given. In those entries an import of the package's own name also resolves to the shared source.
 - **CSS:** an imported `.css` file becomes a module whose default export is a constructed `CSSStyleSheet`.
 
 # License
