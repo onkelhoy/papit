@@ -209,7 +209,7 @@ Limited, deterministic selector support:
 
 - Tag selectors: `div`
 - Class selectors: `.foo`
-- Attribute selectors: `[id=main]`
+- Attribute selectors: `[hidden]`, `[id=main]`, `[href="a.js"]`, and several on one element: `[rel=icon][sizes="32x32"]`
 - Text selectors: `{Hello}`
 - Combined selectors: `div.foo[id=bar]{Hello}`
 - Combinators: descendant (`ul li`), child (`ul > li`) and next sibling (`li + li`)
@@ -218,9 +218,7 @@ Limited, deterministic selector support:
 
 Not supported:
 
-- Lists (`p, a`), `~` and pseudo-classes. They find nothing.
-- `.`, `#` or a space inside an attribute value, like `[href="a.js"]`. It finds nothing.
-- Several attributes on one element: only the last one counts.
+- Lists (`p, a`), `~`, pseudo-classes and attribute operators like `[href^=a]`. They find nothing.
 
 This is **not CSS-complete by design**.
 

@@ -57,6 +57,21 @@ describe("selectors with a combinator", () => {
         assert.strictEqual(i.closest("b li"), null);
     });
 
+    it("finds attribute values with special characters", () => {
+        const links = tree(`<a id="1" href="a.js">x</a><a id="2" href="./b c.js#d">x</a><p title="a > b"><a id="3" href="?a=1">x</a></p>`);
+        assert.deepStrictEqual(all(links, `[href="a.js"]`), ["1"]);
+        assert.deepStrictEqual(all(links, `a[href="./b c.js#d"]`), ["2"]);
+        assert.deepStrictEqual(all(links, `[title="a > b"] > [href="?a=1"]`), ["3"]);
+    });
+
+    it("checks every attribute", () => {
+        const items = tree(`<i id="1" data-a="2" data-b="2">x</i><i id="2" data-a="1" data-b="2">x</i><i id="3" data-a="1">x</i>`);
+        assert.deepStrictEqual(all(items, "[data-a=1][data-b=2]"), ["2"]);
+        assert.deepStrictEqual(all(items, "[data-b=2][data-a=1]"), ["2"]);
+        assert.deepStrictEqual(all(items, "[data-a][data-b]"), ["1", "2"]);
+        assert.deepStrictEqual(all(items, "[data-b=2][data-a=3]"), []);
+    });
+
     it("throws on an empty selector", () => {
         assert.throws(() => root.querySelector(" "), SyntaxError);
         assert.throws(() => root.matches(""), SyntaxError);

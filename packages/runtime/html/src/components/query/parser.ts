@@ -1,12 +1,25 @@
 import { type Token, State } from "./token";
 
+type Attribute = { name: string, value: string|true };
+
 export type Query = {
   tag?: string;
   class?: string[];
-  attribute?: { name: string, value: string|true };
+  attributes?: Attribute[];
   id?: string;
   text?: string;
   relation?: "descendant"|"child"|"sibling";
+}
+
+// only the first "=" splits, and only the quotes around the value go
+function parseAttribute(source: string): Attribute {
+  const index = source.indexOf("=");
+  if (index === -1) return { name: source.trim(), value: true };
+
+  return {
+    name: source.slice(0, index).trim(),
+    value: source.slice(index + 1).trim().replace(/^(["'])(.*)\1$/s, "$2"),
+  };
 }
 
 export function parser(tokens: Token[]): Query[] {
@@ -54,15 +67,11 @@ export function parser(tokens: Token[]): Query[] {
         current.text = token.value!;
         break;
 
-      case State.Attribute: {
+      case State.Attribute:
         current ??= {};
-        const [name, value] = token.value!.split("=");
-        current.attribute = {
-          name,
-          value: value?.replace(/"/g, "") ?? true,
-        };
+        current.attributes ??= [];
+        current.attributes.push(parseAttribute(token.value ?? ""));
         break;
-      }
 
       case State.Child:
         if (current) current.relation = "child";
