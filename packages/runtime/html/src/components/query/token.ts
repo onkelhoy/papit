@@ -26,6 +26,7 @@ function getState(char: string) {
 export function tokenise(query: string): Token[] {
   let state: State | null = null;
   let buffer = "";
+  let quote: string | null = null;
   const tokens: Token[] = [];
 
   const emit = () => {
@@ -38,6 +39,20 @@ export function tokenise(query: string): Token[] {
 
   for (let i = 0; i < query.length; i++) {
     const char = query[i];
+
+    // --- inside [] and {} everything up to the closing bracket is the value ---
+    if (state === State.Attribute) {
+      if (quote) { if (char === quote) quote = null; }
+      else if (char === '"' || char === "'") quote = char;
+      else if (char === "]") { emit(); continue; }
+      buffer += char;
+      continue;
+    }
+    if (state === State.Text) {
+      if (char === "}") emit();
+      else buffer += char;
+      continue;
+    }
 
     // --- combinators ---
     if (char === "+") { emit(); tokens.push({ type: State.Sibling, value: null }); continue; }
@@ -61,24 +76,7 @@ export function tokenise(query: string): Token[] {
 
     if (state === null) state = State.Tag;
 
-    // --- state handling ---
-    switch (state) {
-      case State.Tag:
-      case State.Class:
-      case State.ID:
-        buffer += char;
-        break;
-
-      case State.Attribute:
-        if (char === "]") emit();
-        else buffer += char;
-        break;
-
-      case State.Text:
-        if (char === "}") emit();
-        else buffer += char;
-        break;
-    }
+    buffer += char;
   }
 
   emit();

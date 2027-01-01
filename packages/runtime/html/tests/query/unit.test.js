@@ -11,7 +11,7 @@ describe("Query", () => {
       assert.strictEqual(result.length, 1);
       assert.strictEqual(result[0].tag, "div");
       assert.strictEqual(result[0].class, undefined);
-      assert.strictEqual(result[0].attribute, undefined);
+      assert.strictEqual(result[0].attributes, undefined);
       assert.strictEqual(result[0].text, undefined);
     });
 
@@ -32,8 +32,8 @@ describe("Query", () => {
     it("should parse attributes", () => {
       const result = Query("[id=main]");
       assert.strictEqual(result.length, 1);
-      assert.strictEqual(result[0].attribute?.name, "id");
-      assert.strictEqual(result[0].attribute?.value, "main");
+      assert.strictEqual(result[0].attributes?.[0].name, "id");
+      assert.strictEqual(result[0].attributes?.[0].value, "main");
     });
 
     it("should parse text selectors", () => {
@@ -48,8 +48,8 @@ describe("Query", () => {
 
       assert.strictEqual(part.tag, "div");
       assert.deepStrictEqual(part.class, ["bar"]);
-      assert.strictEqual(part.attribute?.name, "baz");
-      assert.strictEqual(part.attribute?.value, "qux");
+      assert.strictEqual(part.attributes?.[0].name, "baz");
+      assert.strictEqual(part.attributes?.[0].value, "qux");
       assert.strictEqual(part.text, "Hello");
     });
 
@@ -89,12 +89,34 @@ describe("Query", () => {
 
   it("should parse tag with attribute", () => {
     const result = Query('input[type="text"]');
-    assert.deepStrictEqual(result, [{ tag: "input", attribute: { name: "type", value: "text" } }]);
+    assert.deepStrictEqual(result, [{ tag: "input", attributes: [{ name: "type", value: "text" }] }]);
   });
 
   it("should parse bare attribute", () => {
     const result = Query('[type]');
-    assert.deepStrictEqual(result, [{ attribute: { name: "type", value: true } }]);
+    assert.deepStrictEqual(result, [{ attributes: [{ name: "type", value: true }] }]);
+  });
+
+  it("should keep special characters in an attribute value", () => {
+    const value = (selector) => Query(selector)[0].attributes[0].value;
+
+    assert.strictEqual(value('[href="./a b.js#c"]'), "./a b.js#c");
+    assert.strictEqual(value("[href='a.js']"), "a.js");
+    assert.strictEqual(value("[href=a.js]"), "a.js");
+    assert.strictEqual(value('[href="?a=1&b=2"]'), "?a=1&b=2");
+    assert.strictEqual(value('[title="a > b + [c] {d}"]'), "a > b + [c] {d}");
+    assert.strictEqual(value(`[title="it's"]`), "it's");
+  });
+
+  it("should parse several attributes on one element", () => {
+    assert.deepStrictEqual(Query('a[href="a.js"][hidden] > b'), [
+      { tag: "a", attributes: [{ name: "href", value: "a.js" }, { name: "hidden", value: true }], relation: "child" },
+      { tag: "b" },
+    ]);
+  });
+
+  it("should keep special characters in a text selector", () => {
+    assert.deepStrictEqual(Query("p{a.b c}"), [{ tag: "p", text: "a.b c" }]);
   });
 
   it("should parse tag with text", () => {
@@ -129,7 +151,7 @@ describe("Query", () => {
   it("should handle multiple classes and attributes", () => {
     const result = Query('div.foo.bar[id="main"]');
     assert.deepStrictEqual(result, [
-      { tag: "div", class: ["foo", "bar"], attribute: { name: "id", value: "main" } }
+      { tag: "div", class: ["foo", "bar"], attributes: [{ name: "id", value: "main" }] }
     ]);
   });
 

@@ -198,14 +198,7 @@ export default class Element extends Node {
 
         if (query.class && !query.class.every(className => elm.classList.contains(className))) return false;
 
-        if (query.attribute)
-        {
-            const value = elm.getAttribute(query.attribute.name);
-            if (!value) return false;
-
-            const qvalue = query.attribute.value;
-            if (qvalue !== true && qvalue !== value) return false;
-        }
+        if (query.attributes && !query.attributes.every(({ name, value }) => elm.hasAttribute(name) && (value === true || value === elm.getAttribute(name)))) return false;
 
         if (query.text && !elm.textContent?.startsWith(query.text)) return false;
 
