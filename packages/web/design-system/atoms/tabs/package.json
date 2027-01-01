@@ -75,7 +75,7 @@
         }
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.20",
+        "@papit/codeblock": "0.1.21",
         "@papit/router": "0.1.11",
         "@papit/theme": "0.0.3",
         "@papit/translator": "0.1.2",

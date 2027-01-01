@@ -11,8 +11,7 @@ if (typeof window !== "undefined")
     void import("@papit/tooltip");
 }
 
-export interface TooltipProps extends Omit<HTMLAttributes<TooltipElement>, "variant" | "delay" | "instant" | "marker" | "disabled" | "open" | "placement" | "onToggle"> {
-    variant?: TooltipElement["variant"];
+export interface TooltipProps extends Omit<HTMLAttributes<TooltipElement>, "delay" | "instant" | "marker" | "disabled" | "open" | "placement" | "onToggle"> {
     /** Milliseconds before the tooltip shows. */
     delay?: TooltipElement["delay"];
     /** Show without the delay. */

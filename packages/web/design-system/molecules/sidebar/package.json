@@ -10,7 +10,7 @@
         "nav",
         "collapsible"
     ],
-    "version": "0.0.15",
+    "version": "0.0.16",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -65,7 +65,7 @@
         "@papit/button": "0.1.11",
         "@papit/drawer": "0.0.11",
         "@papit/icon": "0.1.14",
-        "@papit/tooltip": "0.0.17",
+        "@papit/tooltip": "0.0.18",
         "@papit/translator": "0.1.2",
         "@papit/treeview": "0.0.16",
         "@papit/web-component": "0.0.14"
@@ -79,7 +79,7 @@
         }
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.20",
+        "@papit/codeblock": "0.1.21",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.11",
         "@papit/theme": "0.0.3",
