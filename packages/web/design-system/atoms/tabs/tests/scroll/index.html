@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tabs scroll mode test</title>
+    <style>
+        body { margin: 0; }
+        pap-tabpanel { height: 1000px; }
+        .short pap-tabpanel { height: 100px; }
+        #box { height: 300px; overflow: auto; }
+    </style>
+    <script type="module" defer src="main.js"></script>
+</head>
+
+<body>
+    <div style="height: 200px">intro</div>
+
+    <pap-tabs id="page" mode="scroll">
+        <pap-tab value="a">A</pap-tab>
+        <pap-tab value="b">B</pap-tab>
+        <pap-tab value="c">C</pap-tab>
+        <pap-tab value="d">D</pap-tab>
+        <pap-tabpanel value="a">a</pap-tabpanel>
+        <pap-tabpanel value="b">b</pap-tabpanel>
+        <pap-tabpanel value="c" style="height: 100px">c</pap-tabpanel>
+        <pap-tabpanel value="d" style="height: 100px">d</pap-tabpanel>
+    </pap-tabs>
+
+    <template>
+        <div id="box">
+            <pap-tabs id="boxed" mode="scroll" class="short">
+                <pap-tab value="a">A</pap-tab>
+                <pap-tab value="b">B</pap-tab>
+                <pap-tab value="c">C</pap-tab>
+                <pap-tab value="d">D</pap-tab>
+                <pap-tab value="e">E</pap-tab>
+                <pap-tabpanel value="a">a</pap-tabpanel>
+                <pap-tabpanel value="b">b</pap-tabpanel>
+                <pap-tabpanel value="c">c</pap-tabpanel>
+                <pap-tabpanel value="d">d</pap-tabpanel>
+                <pap-tabpanel value="e">e</pap-tabpanel>
+            </pap-tabs>
+        </div>
+    </template>
+</body>
+
+</html>

@@ -14,6 +14,11 @@ if (typeof window !== "undefined")
 export interface TabsProps extends Omit<HTMLAttributes<TabsElement>, "orientation" | "value" | "mode" | "label" | "onChange"> {
     orientation?: TabsElement["orientation"];
     value?: TabsElement["value"];
+    /**
+     * `"default"` shows the selected panel. `"scroll"` shows every panel below each
+     * other under a sticky tablist: scrolling selects the tab of the panel being
+     * read, and selecting a tab scrolls to its panel.
+     */
     mode?: TabsElement["mode"];
     label?: TabsElement["label"];
     onChange?: (event: Event) => void;

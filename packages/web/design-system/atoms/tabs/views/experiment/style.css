@@ -26,3 +26,11 @@ body {
         background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
     }
 }
+
+.scroll {
+    --tabs-background: var(--background-light);
+
+    pap-tabpanel {
+        min-height: 60vh;
+    }
+}

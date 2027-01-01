@@ -81,7 +81,7 @@
     "devDependencies": {
         "@papit/codeblock": "0.1.21",
         "@papit/router": "0.1.11",
-        "@papit/tabs": "0.1.11",
+        "@papit/tabs": "0.1.12",
         "@papit/theme": "0.0.3",
         "@papit/translator": "0.1.2",
         "@playwright/test": "1.64.1",

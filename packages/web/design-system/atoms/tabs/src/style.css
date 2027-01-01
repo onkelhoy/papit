@@ -38,3 +38,31 @@
 
 
 }
+
+/* every panel shows, the tablist stays in view and scroll-spy.ts follows along */
+:host([mode="scroll"]) {
+    pap-group[part="tablist"] {
+        position: sticky;
+        inset-block-start: var(--tabs-top, 0px);
+        z-index: 1;
+        background: var(--tabs-background, var(--background, Canvas));
+    }
+
+    ::slotted([role="tabpanel"]) {
+        display: block;
+        scroll-margin-block-start: calc(var(--tabs-top, 0px) + var(--tablist-size, 0px));
+    }
+}
+
+:host([mode="scroll"][aria-orientation="vertical"]) {
+    pap-group[part="tablist"] {
+        flex: none;
+        align-self: flex-start;
+    }
+
+    slot:not([name]) {
+        display: block;
+        flex: 1;
+        min-inline-size: 0;
+    }
+}
