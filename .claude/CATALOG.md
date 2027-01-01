@@ -43,6 +43,7 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `carousel`: button, group, icon, translator
 - `checkbox`: form-associated, indeterminate state
 - `dialog`: native dialog wrapper, icon
+- `drag-list`: list reordered by dragging, keyboard or clicks, cancelable `reorder` event; icon, translator
 - `file-input`: drag and drop, progress; button, icon, translator
 - `input`: text input, masking, password toggle, clear; field, icon
 - `menu`: dropdowns, submenus, menubars; button, group, placement, popover

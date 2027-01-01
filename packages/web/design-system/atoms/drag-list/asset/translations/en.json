@@ -1,0 +1,13 @@
+{
+    "meta": {
+        "region": "GB",
+        "language": "en-UK"
+    },
+    "drag-list": {
+        "handle": "Reorder {item}",
+        "lifted": "{item} lifted, {position} of {total}. Use the arrow keys to move, Space to drop, Escape to cancel.",
+        "moved": "{item}, {position} of {total}",
+        "dropped": "{item} dropped, {position} of {total}",
+        "cancelled": "Move cancelled. {item}, {position} of {total}"
+    }
+}
