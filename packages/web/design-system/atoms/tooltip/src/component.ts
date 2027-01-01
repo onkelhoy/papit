@@ -32,7 +32,6 @@ export class Tooltip extends Popover {
     /** The trigger was pressed, and the pointer hasn't left it since. */
     private pressed = false;
 
-    @property variant: "primary" | "secondary" = "primary";
     /** Milliseconds before the tooltip shows. */
     @property({ type: Number, attribute: "delay" }) delay = 1000;
     /** Show without the delay. */

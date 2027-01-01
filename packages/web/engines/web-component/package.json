@@ -64,7 +64,7 @@
         "@papit/arguments": "0.0.2",
         "@papit/information": "0.0.14",
         "@papit/translator": "0.1.2",
-        "@papit/codeblock": "0.1.20",
+        "@papit/codeblock": "0.1.21",
         "typescript": "5.9.3"
     },
     "browserslist": [
