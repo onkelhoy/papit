@@ -1,0 +1,80 @@
+:host {
+    position: relative; /* keeps the hidden status in place */
+    display: flex;
+    align-items: center;
+    gap: var(--space-1, 4px);
+}
+
+[part="handle"] {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--space-10, 40px);
+    height: var(--space-10, 40px);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-small, 8px);
+    background: transparent;
+    color: var(--text-secondary, light-dark(oklch(42% 0 0), oklch(62% 0 0)));
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none; /* a touch on the handle drags, it doesn't scroll */
+
+    &:hover {
+        color: inherit;
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        touch-action: auto;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--focus-color, light-dark(blue, cornflowerblue));
+    }
+}
+
+[part="content"] {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: var(--space-3, 12px);
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: var(--radius-small, 8px);
+    background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
+    overflow-wrap: anywhere;
+}
+
+/* lifted is a dashed outline, not only a colour, and the text keeps its contrast */
+:host(:state(lifted)) [part="content"] {
+    outline: 2px dashed currentColor;
+    outline-offset: -1px;
+}
+
+:host(:state(dragging)) {
+    z-index: 1;
+
+    /* covers the handles it passes */
+    [part="handle"] {
+        background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
+    }
+
+    [part="content"] {
+        box-shadow: 0 4px 16px color-mix(in srgb, black 30%, transparent);
+    }
+}
+
+[role="status"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

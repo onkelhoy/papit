@@ -1,0 +1,23 @@
+:host {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 8px);
+    color: var(--text, light-dark(oklch(10% 0 0), oklch(95% 0 0)));
+}
+
+/* a border, because forced colours drop backgrounds */
+[part="indicator"] {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    translate: 0 -50%;
+    border-top: 4px solid var(--drag-list-indicator, var(--primary, light-dark(black, white)));
+    border-radius: var(--radius-full, 100vh);
+    pointer-events: none;
+
+    &[hidden] {
+        display: none;
+    }
+}

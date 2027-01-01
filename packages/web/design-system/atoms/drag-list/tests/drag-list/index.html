@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>drag-list test</title>
+
+    <script type="module" defer src="main.js"></script>
+</head>
+
+<body>
+    <pap-drag-list id="base" aria-label="Breakfast">
+        <pap-drag-list-item>Coffee</pap-drag-list-item>
+        <pap-drag-list-item label="Porridge">Porridge with <a href="#clicked">cinnamon</a></pap-drag-list-item>
+        <pap-drag-list-item>Juice</pap-drag-list-item>
+        <pap-drag-list-item>Toast</pap-drag-list-item>
+    </pap-drag-list>
+
+    <button id="outside">Outside</button>
+
+    <pap-drag-list id="partly" aria-label="Partly locked">
+        <pap-drag-list-item disabled>Locked</pap-drag-list-item>
+        <pap-drag-list-item>Free</pap-drag-list-item>
+    </pap-drag-list>
+
+    <pap-drag-list id="nested" aria-label="Chapters">
+        <pap-drag-list-item label="One">One
+            <pap-drag-list id="inner" aria-label="Sections">
+                <pap-drag-list-item>Inner A</pap-drag-list-item>
+                <pap-drag-list-item>Inner B</pap-drag-list-item>
+            </pap-drag-list>
+        </pap-drag-list-item>
+        <pap-drag-list-item>Two</pap-drag-list-item>
+    </pap-drag-list>
+
+    <pap-drag-list id="long" aria-label="Long" style="height: 300px; overflow-y: auto;">
+        <pap-drag-list-item>Row 1</pap-drag-list-item>
+        <pap-drag-list-item>Row 2</pap-drag-list-item>
+        <pap-drag-list-item>Row 3</pap-drag-list-item>
+        <pap-drag-list-item>Row 4</pap-drag-list-item>
+        <pap-drag-list-item>Row 5</pap-drag-list-item>
+        <pap-drag-list-item>Row 6</pap-drag-list-item>
+        <pap-drag-list-item>Row 7</pap-drag-list-item>
+        <pap-drag-list-item>Row 8</pap-drag-list-item>
+        <pap-drag-list-item>Row 9</pap-drag-list-item>
+        <pap-drag-list-item>Row 10</pap-drag-list-item>
+        <pap-drag-list-item>Row 11</pap-drag-list-item>
+        <pap-drag-list-item>Row 12</pap-drag-list-item>
+        <pap-drag-list-item>Row 13</pap-drag-list-item>
+        <pap-drag-list-item>Row 14</pap-drag-list-item>
+        <pap-drag-list-item>Row 15</pap-drag-list-item>
+        <pap-drag-list-item>Row 16</pap-drag-list-item>
+        <pap-drag-list-item>Row 17</pap-drag-list-item>
+        <pap-drag-list-item>Row 18</pap-drag-list-item>
+        <pap-drag-list-item>Row 19</pap-drag-list-item>
+        <pap-drag-list-item>Row 20</pap-drag-list-item>
+        <pap-drag-list-item>Row 21</pap-drag-list-item>
+        <pap-drag-list-item>Row 22</pap-drag-list-item>
+        <pap-drag-list-item>Row 23</pap-drag-list-item>
+        <pap-drag-list-item>Row 24</pap-drag-list-item>
+        <pap-drag-list-item>Row 25</pap-drag-list-item>
+        <pap-drag-list-item>Row 26</pap-drag-list-item>
+        <pap-drag-list-item>Row 27</pap-drag-list-item>
+        <pap-drag-list-item>Row 28</pap-drag-list-item>
+        <pap-drag-list-item>Row 29</pap-drag-list-item>
+        <pap-drag-list-item>Row 30</pap-drag-list-item>
+    </pap-drag-list>
+</body>
+
+</html>
