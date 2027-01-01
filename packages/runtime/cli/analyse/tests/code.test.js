@@ -1,5 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { analyseFile } from "@papit/analyse";
@@ -198,5 +201,42 @@ describe("analyseFile resolved types", () => {
 
     it("ends a multi-line description at the first tag that starts a line", () => {
         assert.strictEqual(property("hint")?.description, "Spans two lines,\nand mentions @fires mid-text.");
+    });
+});
+
+describe("analyseFile on what TypeScript 7 reports differently", () => {
+    const analyse = (code) => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "papit-"));
+        try
+        {
+            fs.writeFileSync(path.join(root, "a.ts"), code);
+            return analyseFile(path.join(root, "a.ts"))[0];
+        }
+        finally { fs.rmSync(root, { recursive: true, force: true }); }
+    };
+
+    it("leaves the comments above a doc block out of the description", () => {
+        const { properties, methods } = analyse(`class A extends HTMLElement {
+            // sizes
+            /** How big. */
+            size = 1;
+
+            /* a block */
+            /** Opens it. */
+            open() {}
+        }`);
+        assert.strictEqual(properties[0].description, "How big.");
+        assert.strictEqual(methods[0].description, "Opens it.");
+    });
+
+    it("keeps the written order of a union, through aliases and indexed types", () => {
+        const { properties } = analyse(`type Size = "small" | "medium" | "large";
+        interface Other { size: Size }
+        class A extends HTMLElement {
+            size: Size = "small";
+            other: Other["size"] = "small";
+        }`);
+        const sizes = '"small" | "medium" | "large"';
+        assert.deepStrictEqual(properties.map(property => property.resolvedType), [sizes, sizes]);
     });
 });

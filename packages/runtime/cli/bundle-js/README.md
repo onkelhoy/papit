@@ -15,10 +15,10 @@ Bundles the JavaScript entry points a package.json declares with esbuild, and sk
 # Installation
 
 ```bash
-npm install @papit/bundle-js esbuild
+npm install @papit/bundle-js esbuild typescript
 ```
 
-`esbuild` is a peer dependency. Most packages never call this directly: `npx @papit/build` runs it for every package in the workspace.
+`esbuild` and `typescript` are peer dependencies. Most packages never call this directly: `npx @papit/build` runs it for every package in the workspace.
 
 # Usage
 
@@ -109,6 +109,8 @@ Compares file modification times against `.temp/mstime.<tempSuffix>.json` and sa
 | Function | Description |
 | --- | --- |
 | `getArguments()` | `process.argv` flags as a `Set`, with the leading `--` removed |
+| `getTypeScript()` | the TypeScript compiler API, one process that everything shares |
+| `getDocText(doc)` | the text of a JSDoc node without the other comments above it |
 | `getExternals(packageJSON)` | every dependency, devDependency and peerDependency name |
 | `getTSlocation(args, location)` | path to tsconfig.json, or tsconfig.prod.json with `prod` |
 | `getTSconfig(args, location, tsconfigLocation?)` | the parsed tsconfig, throws when it can't be read |

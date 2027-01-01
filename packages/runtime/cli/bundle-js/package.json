@@ -56,11 +56,11 @@
         "node": ">=18"
     },
     "peerDependencies": {
-        "esbuild": "0.28.2"
+        "esbuild": "0.28.2",
+        "typescript": "7.1.2"
     },
     "devDependencies": {
-        "@types/node": "25.9.13",
-        "typescript": "6.0.3"
+        "@types/node": "25.9.13"
     },
     "browserslist": [
         "defaults",

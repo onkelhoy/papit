@@ -77,7 +77,7 @@
         "@playwright/test": "1.66.1",
         "@papit/tabs": "0.1.12",
         "playwright": "1.66.1",
-        "typescript": "6.0.3",
+        "typescript": "7.1.2",
         "@papit/theme": "0.0.3",
         "@papit/translator": "0.1.2",
         "@papit/codeblock": "0.1.21"

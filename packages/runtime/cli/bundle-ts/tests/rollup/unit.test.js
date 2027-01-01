@@ -3,10 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it, after } from "node:test";
 import assert from "node:assert";
-import ts from "typescript";
+import { isTypeOnlyImportOrExportDeclaration } from "typescript/ast";
+import { API, flattenDiagnosticMessage, ModuleKind, ModuleResolutionKind, ScriptTarget, SymbolFlags } from "typescript/sync";
 
 import { tsBundle } from "@papit/bundle-ts";
 
+const typescript = new API();
 const roots = [];
 
 /** Bundles `files` (path under src → content), and returns the rollup of src/index.ts. */
@@ -38,18 +40,18 @@ async function bundle(files) {
 
 /** What a consumer sees: compile errors, and each export as "value" or "type". */
 function inspect(file) {
-    const program = ts.createProgram([file], { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, strict: true, noEmit: true, types: [] });
+    const program = typescript.createProgram([file], { target: ScriptTarget.ES2022, module: ModuleKind.ESNext, moduleResolution: ModuleResolutionKind.Bundler, strict: true, noEmit: true, types: [] });
     const source = program.getSourceFile(file);
     if (!source) return { errors: ["no output"], exports: {} };
 
-    const checker = program.getTypeChecker();
+    const checker = program.getProject().checker;
     const symbols = checker.getExportsOfModule(checker.getSymbolAtLocation(source));
     return {
-        errors: [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)].map(e => ts.flattenDiagnosticMessageText(e.messageText, "\n")),
+        errors: [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)].map(e => flattenDiagnosticMessage(e, "\n")),
         exports: Object.fromEntries(symbols.map(symbol => {
-            const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-            const typeOnly = symbol.declarations?.some(ts.isTypeOnlyImportOrExportDeclaration);
-            return [symbol.name, target.flags & ts.SymbolFlags.Value && !typeOnly ? "value" : "type"];
+            const target = symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+            const typeOnly = symbol.declarations.some(declaration => isTypeOnlyImportOrExportDeclaration(declaration.resolve()));
+            return [symbol.name, target.flags & SymbolFlags.Value && !typeOnly ? "value" : "type"];
         })),
     };
 }
@@ -163,7 +165,7 @@ describe("tsBundle roll-up", () => {
         });
         assertClean(out);
         assert.deepStrictEqual(out.exports, { ring: "value", size: "value" });
-        assert.match(out.text, /export declare namespace ring \{\s*export \{\s*upTo,\s*size_2 as size\s*\}/);
+        assert.match(out.text, /export declare namespace ring \{\s*export \{\s*size_2 as size,\s*upTo\s*\}/);
     });
 
     it("resolves inline import types and files that import each other", async () => {

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+import type { ParsedCommandLine } from "typescript/sync";
 import { Arguments } from "@papit/arguments";
 import { getEntryPoints, getExternals, getTSconfig, getTSlocation, outFolder, sourceFolder } from "@papit/bundle-js";
 
@@ -89,7 +89,7 @@ export class PackageNode<T extends LocalPackage | RootPackage = LocalPackage> ex
         return this._entrypoints;
     }
 
-    private _tsconfig: ts.ParsedCommandLine | undefined;
+    private _tsconfig: ParsedCommandLine | undefined;
     private _tsconfigpath: string | undefined;
     get tsconfigpath() {
         if (!this._tsconfigpath)

@@ -1,5 +1,7 @@
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { SymbolFlags, type Checker, type Program, type Symbol } from "typescript/sync";
 import path from "node:path";
+import { getDocText } from "@papit/bundle-js";
 
 /** What a name in the sources points at, once every import and re-export between local files is followed. */
 type Target = { typeOnly: boolean } & (
@@ -18,7 +20,7 @@ type Entity = {
 };
 
 type ModuleExports = {
-    names: Map<string, { symbol: ts.Symbol, typeOnly: boolean }>;
+    names: Map<string, { symbol: Symbol, typeOnly: boolean }>;
     stars: Map<string, { specifier: ts.Expression, typeOnly: boolean }>; // `export * from` an external module
 };
 
@@ -30,7 +32,7 @@ const DROPPED_MODIFIERS = new Set([ts.SyntaxKind.ExportKeyword, ts.SyntaxKind.De
 type Shared = { module: string, names: Map<string, string> };
 
 /** One file to roll up. `common` is how its output imports the shared file. */
-export type RollupEntry = { program: ts.Program, file: string, common: string };
+export type RollupEntry = { program: Program, file: string, common: string };
 
 /**
  * Rolls every entry, and each local file it reaches, up into one declaration file per entry.
@@ -41,7 +43,7 @@ export type RollupEntry = { program: ts.Program, file: string, common: string };
  * @param getCommonProgram - a program that holds every entry, only asked for when something is shared
  * @returns `outputs` in the order of `entries`, with the error for those that can't be rolled up
  */
-export function rollup(entries: RollupEntry[], isLocal: (fileName: string) => boolean, getCommonProgram: () => ts.Program) {
+export function rollup(entries: RollupEntry[], isLocal: (fileName: string) => boolean, getCommonProgram: () => Program) {
     const alone = entries.map(entry => attempt(() => Rollup.entry(entry, isLocal)));
     const working = alone.filter(result => result instanceof Rollup);
 
@@ -86,18 +88,18 @@ class Rollup {
     private files = new Set<ts.SourceFile>();
     private augmentations: ts.Statement[] = [];
     private stars: ModuleExports["stars"] = new Map();
-    private checker: ts.TypeChecker;
+    private checker: Checker;
 
     // names a rolled up declaration can't take without changing what another one means
     private globals = new Set<string>();
     private scoped = new Set<string>();
 
     private constructor(
-        private program: ts.Program,
+        private program: Program,
         private isLocal: (fileName: string) => boolean,
         private shared?: Shared,
     ) {
-        this.checker = program.getTypeChecker();
+        this.checker = program.getProject().checker;
     }
 
     /** Everything the exports of one entry file need, apart from what it gets from `shared`. */
@@ -126,7 +128,7 @@ class Rollup {
     }
 
     /** The shared targets and everything they need. The targets may come from another program. */
-    static common(program: ts.Program, isLocal: (fileName: string) => boolean, shared: { target: Target, exports: Set<string> }[]) {
+    static common(program: Program, isLocal: (fileName: string) => boolean, shared: { target: Target, exports: Set<string> }[]) {
         const rollup = new Rollup(program, isLocal);
         for (const { target, exports } of shared)
         {
@@ -184,11 +186,19 @@ class Rollup {
     // resolving
     /** The local file behind a module specifier, `undefined` when it's external. */
     private localModule(specifier: ts.Expression) {
-        const file = this.checker.getSymbolAtLocation(specifier)?.declarations?.find(ts.isSourceFile);
-        if (file && this.isLocal(file.fileName)) return file;
+        const file = this.localDeclarations(this.checker.getSymbolAtLocation(specifier)).find(ts.isSourceFile);
+        if (file) return file;
 
         const name = (specifier as ts.StringLiteral).text;
         if (name.startsWith(".")) throw new Error(`"${name}" in ${path.basename(specifier.getSourceFile().fileName)} is not a file under src`);
+    }
+
+    /** The declarations in the package's own files. Those elsewhere are never read, `HTMLElement` alone would load all of lib.dom. */
+    private localDeclarations(symbol: Symbol | undefined): ts.Node[] {
+        return (symbol?.declarations ?? [])
+            .filter(({ path }) => this.isLocal(path))
+            .map(declaration => declaration.resolve(this.program.getProject()))
+            .filter(declaration => declaration !== undefined);
     }
 
     private exportsOf(file: ts.SourceFile, seen = new Set<ts.SourceFile>()): ModuleExports {
@@ -197,11 +207,16 @@ class Rollup {
         if (seen.has(file)) return { names, stars };
         seen.add(file);
 
-        this.checker.getSymbolAtLocation(file)?.exports?.forEach((symbol, key) => {
-            if (key === ts.InternalSymbolName.ExportStar) return;
+        // they come in any order, the index is the place in the file
+        const exported = [...this.checker.getSymbolAtLocation(file)?.getExports() ?? []]
+            .sort(([, a], [, b]) => (a.declarations[0]?.index ?? 0) - (b.declarations[0]?.index ?? 0));
+
+        for (const [key, symbol] of exported)
+        {
+            if (key === ts.InternalSymbolName.ExportStar) continue;
             if (key === ts.InternalSymbolName.ExportEquals) throw new Error(`"export =" in ${path.basename(file.fileName)} is not supported`);
             names.set(ts.unescapeLeadingUnderscores(key), { symbol, typeOnly: false });
-        });
+        }
 
         for (const statement of file.statements)
         {
@@ -232,20 +247,22 @@ class Rollup {
     }
 
     /** Follows imports and re-exports until something is declared or comes from a package. `undefined` for globals and nested names. */
-    private resolve(symbol: ts.Symbol | undefined, typeOnly = false): Target | undefined {
-        if (!symbol) return;
+    private resolve(symbol: Symbol | undefined, typeOnly = false): Target | undefined {
+        const declared = this.localDeclarations(symbol);
+        if (!symbol || declared.length === 0) return;
 
         // `export function Query` next to a private or imported `type Query`: that one shares a symbol with the export
         const exported = this.checker.getExportSymbolOfSymbol(symbol);
-        const own = symbol.declarations?.filter(declaration => !exported.declarations?.includes(declaration)) ?? [];
+        const shared = this.localDeclarations(exported);
+        const own = declared.filter(declaration => !shared.includes(declaration));
         if (own.length === 0) symbol = exported;
-        const all = own.length > 0 ? own : symbol.declarations ?? [];
+        const all = own.length > 0 ? own : shared;
 
-        if (!(symbol.flags & ts.SymbolFlags.Alias))
+        if (!(symbol.flags & SymbolFlags.Alias))
         {
             const declarations = all.filter(declaration => this.isTopLevel(declaration));
             if (declarations.length === 0) return;
-            return { kind: "local", declarations, value: !!(symbol.flags & ts.SymbolFlags.Value), typeOnly };
+            return { kind: "local", declarations, value: !!(symbol.flags & SymbolFlags.Value), typeOnly };
         }
 
         const [node] = all;
@@ -253,15 +270,17 @@ class Rollup {
         if (ts.isExportAssignment(node)) return this.resolve(this.checker.getSymbolAtLocation(node.expression), typeOnly);
 
         typeOnly ||= ts.isTypeOnlyImportOrExportDeclaration(node);
-        if (ts.isExportSpecifier(node) && !node.parent.parent.moduleSpecifier)
+        const specifier = moduleOf(node);
+        if (ts.isExportSpecifier(node) && !specifier)
         {
             return this.resolve(this.checker.getExportSpecifierLocalTargetSymbol(node), typeOnly);
         }
-        if (ts.isExportSpecifier(node)) return this.lookup(node.parent.parent.moduleSpecifier!, (node.propertyName ?? node.name).text, typeOnly);
-        if (ts.isImportSpecifier(node)) return this.lookup(node.parent.parent.parent.moduleSpecifier, (node.propertyName ?? node.name).text, typeOnly);
-        if (ts.isImportClause(node)) return this.lookup(node.parent.moduleSpecifier as ts.Expression, "default", typeOnly);
-        if (ts.isNamespaceImport(node)) return this.lookup(node.parent.parent.moduleSpecifier as ts.Expression, "*", typeOnly);
-        if (ts.isNamespaceExport(node)) return this.lookup(node.parent.moduleSpecifier!, "*", typeOnly);
+        if (specifier)
+        {
+            if (ts.isExportSpecifier(node) || ts.isImportSpecifier(node)) return this.lookup(specifier, (node.propertyName ?? node.name).text, typeOnly);
+            if (ts.isImportClause(node)) return this.lookup(specifier, "default", typeOnly);
+            if (ts.isNamespaceImport(node) || ts.isNamespaceExport(node)) return this.lookup(specifier, "*", typeOnly);
+        }
 
         throw new Error(`"${node.getText()}" is not supported`);
     }
@@ -280,14 +299,14 @@ class Rollup {
         {
             const symbol = this.checker.getSymbolAtLocation(star.specifier);
             // the only star is the only place it can come from, also when that package isn't built
-            if (stars.size > 1 && !(symbol && this.checker.tryGetMemberInModuleExports(name, symbol))) continue;
+            if (stars.size > 1 && !(symbol && this.checker.getMemberInModuleExports(symbol, name))) continue;
             return { kind: "external", module, name, typeOnly: typeOnly || star.typeOnly };
         }
 
         throw new Error(`"${name}" is not exported by "${(specifier as ts.StringLiteral).text}"`);
     }
 
-    private isTopLevel(declaration: ts.Node) {
+    private isTopLevel(declaration: ts.Node): declaration is ts.Declaration {
         const statement = ts.isVariableDeclaration(declaration) ? declaration.parent.parent : declaration;
         return !!statement.parent
             && ts.isSourceFile(statement.parent)
@@ -385,7 +404,7 @@ class Rollup {
             return;
         }
 
-        ts.forEachChild(node, child => this.visit(child));
+        node.forEachChild(child => this.visit(child));
     }
 
     private visitIdentifier(node: ts.Identifier) {
@@ -393,7 +412,7 @@ class Rollup {
         if (parent.propertyName === node) return;
         if (parent.name === node)
         {
-            const opensScope = ts.isTypeParameterDeclaration(parent) || ts.isParameter(parent) || ts.isBindingElement(parent);
+            const opensScope = ts.isTypeParameterDeclaration(parent) || ts.isParameterDeclaration(parent) || ts.isBindingElement(parent);
             const inNamespace = ts.isModuleBlock(parent.parent) || (ts.isVariableDeclaration(parent) && !this.isTopLevel(parent));
             if (opensScope || inNamespace) this.scoped.add(node.text);
             return;
@@ -402,7 +421,7 @@ class Rollup {
         const symbol = this.checker.getSymbolAtLocation(node);
         const target = this.resolve(symbol);
         if (target) this.edit(node, node.getStart(), node.end, this.entity(target, node.text));
-        else if (!symbol?.declarations?.some(declaration => this.isLocal(declaration.getSourceFile().fileName))) this.globals.add(node.text);
+        else if (!symbol?.declarations.some(declaration => this.isLocal(declaration.path))) this.globals.add(node.text);
     }
 
     /** `import("./file").Name` becomes `Name`, one from a package stays as it is. */
@@ -515,7 +534,7 @@ class Rollup {
 
     private printDeclaration(declaration: ts.Declaration, head: string, name: string) {
         const doc = ts.getJSDocCommentsAndTags(declaration).filter(ts.isJSDoc).at(-1);
-        const comment = doc ? doc.getText() + "\n" : "";
+        const comment = doc ? getDocText(doc) + "\n" : "";
 
         if (ts.isVariableDeclaration(declaration))
         {
@@ -524,7 +543,7 @@ class Rollup {
             return `${comment}${head}${keyword} ${this.text(declaration, declaration.getStart())};`;
         }
 
-        const modifiers = ts.canHaveModifiers(declaration) ? ts.getModifiers(declaration) ?? [] : [];
+        const modifiers = declaration.getModifiers() ?? [];
         const kept = modifiers.filter(modifier => !DROPPED_MODIFIERS.has(modifier.kind)).map(modifier => modifier.getText() + " ").join("");
         let body = this.text(declaration, modifiers.at(-1)?.end ?? declaration.getStart()).trimStart();
 
@@ -549,6 +568,14 @@ class Rollup {
             at = end;
         }
         return text + file.text.slice(at, node.end);
+    }
+}
+
+/** What is after `from` in the import or export `node` is part of. */
+function moduleOf(node: ts.Node) {
+    for (let parent = node.parent; parent; parent = parent.parent)
+    {
+        if (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent)) return parent.moduleSpecifier;
     }
 }
 

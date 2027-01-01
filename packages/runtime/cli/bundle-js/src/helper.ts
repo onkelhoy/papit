@@ -1,6 +1,6 @@
 import path from "node:path";
 import fs from "node:fs";
-import ts from "typescript";
+import { API, type ParsedCommandLine } from "typescript/sync";
 
 /** The package.json fields the bundlers read. */
 export type PackageJson = {
@@ -18,6 +18,18 @@ export type PackageJson = {
     type: "module" | "commonjs";
     entryPoints?: string | Record<string, string>;
     exports?: string | Partial<Record<"." | (string & {}), string | Partial<Record<"import" | "types" | "require" | (string & {}), string>>>>;
+}
+
+let typescript: API | undefined;
+
+/** The TypeScript compiler. It's a process of its own, so every tool shares this one. It ends when Node does. */
+export function getTypeScript() {
+    return typescript ??= new API();
+}
+
+/** The text of a JSDoc node. TypeScript counts the comments above it as part of it, those are left out. */
+export function getDocText(doc: { getText(): string }) {
+    return doc.getText().replace(/^(?:\s+|\/\/.*|\/\*(?!\*)[\s\S]*?\*\/)+/, "");
 }
 
 /** `process.argv` flags as a `Set`, with the leading `--` removed. */
@@ -71,32 +83,30 @@ export function getTSconfig(
     location: string,
     tsconfigLocation?: string,
 ) {
-    const url = tsconfigLocation ?? getTSlocation(args, location);
-    const configFile = ts.readConfigFile(url, ts.sys.readFile);
-    if (configFile.error)
+    const url = path.resolve(tsconfigLocation ?? getTSlocation(args, location));
+    const { error } = getTypeScript().readConfigFile(url);
+    if (error)
     {
-        throw new Error(`Error reading tsconfig: ${configFile.error.messageText}`);
+        throw new Error(`Error reading tsconfig: ${error.text}`);
     }
 
-    return ts.parseJsonConfigFileContent(
-        configFile.config,
-        ts.sys,
-        path.dirname(url)
-    );
+    return getTypeScript().parseConfigFile(url);
 }
 
 /** The tsconfig out folder, relative to `location`. */
 export function outFolder(
     location: string,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
 ) {
-    return path.relative(location, tsconfig.options.outDir ?? path.dirname(tsconfig.options.outFile ?? "") ?? path.join(location, "lib"))
+    return path.relative(location, tsconfig.options.outDir ?? path.join(location, "lib"))
 }
 
 /** The source folder relative to `location`: tsconfig `baseUrl`, else `src`. */
 export function sourceFolder(
     location: string,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
 ) {
-    return path.relative(location, tsconfig.options.baseUrl ?? path.join(location, "src"))
+    // TypeScript 7 has no `baseUrl`, but still reads it
+    const { baseUrl } = tsconfig.options as { baseUrl?: string };
+    return path.relative(location, baseUrl ?? path.join(location, "src"))
 }

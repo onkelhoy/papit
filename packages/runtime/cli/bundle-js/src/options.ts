@@ -2,14 +2,14 @@
 import path from "node:path";
 import fs from "node:fs";
 import { type Platform, type BuildOptions } from "esbuild";
-import ts from "typescript";
+import type { ParsedCommandLine } from "typescript/sync";
 
 import { getArguments, getExternals, getTSlocation, type PackageJson } from "./helper";
 import { type getEntryPoints } from "./entrypoints";
 
 /** Values `jsBundle` would otherwise read or compute itself. */
 export type Options = {
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
     packageJSON: PackageJson,
     logLevel: BuildOptions["logLevel"];
     externals: string[];
