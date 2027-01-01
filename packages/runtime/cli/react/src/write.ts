@@ -8,8 +8,8 @@ import { generateReact, MARKER } from "./generate";
 /** Options for `writeReact`. */
 export type WriteReactOptions = {
     /**
-     * Output file, relative to the package. Not `src/react.tsx`: under the packages' `baseUrl: "src"`
-     * the bare `react` import would resolve to the file itself.
+     * Output file, relative to the package. Not `src/react.tsx`: the packages map `*` to `./src/*` in
+     * their tsconfig, so the bare `react` import would resolve to the file itself.
      * @default "src/react-wrapper.tsx"
      */
     output?: string;

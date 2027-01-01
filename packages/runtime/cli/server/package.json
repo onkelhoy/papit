@@ -52,7 +52,7 @@
     },
     "sideEffects": true,
     "engines": {
-        "node": ">=18"
+        "node": ">=20.19.0"
     },
     "dependencies": {
         "@papit/arguments": "0.0.2",
@@ -63,12 +63,12 @@
         "@papit/information": "0.0.14",
         "@papit/lexer": "0.0.2",
         "@papit/terminal": "0.0.3",
-        "chokidar": "^5.0.0",
-        "esbuild": "0.27.2"
+        "chokidar": "^6.0.1",
+        "esbuild": "0.28.2"
     },
     "devDependencies": {
-        "@types/node": "22.10.2",
-        "typescript": "5.9.3"
+        "@types/node": "25.9.13",
+        "typescript": "6.0.3"
     },
     "browserslist": [
         "defaults",

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>text-editor test</title>
+
+    <script type="module" defer src="main.js"></script>
+</head>
+
+<body>
+    <button id="before">Before</button>
+    <pap-text-editor id="base" aria-label="Base">
+        <pap-text-editor-toolbar slot="toolbar">
+            <button data-command="bold" id="own">My bold</button>
+        </pap-text-editor-toolbar>
+    </pap-text-editor>
+    <input id="after" aria-label="After">
+
+    <pap-text-editor id="chat" aria-label="Chat" rows="1" max-rows="4" enter="send"></pap-text-editor>
+
+    <form>
+        <fieldset>
+            <label for="field">Story</label>
+            <pap-text-editor id="field" name="story" defaultvalue="hello" required maxlength="20"></pap-text-editor>
+        </fieldset>
+        <button id="submit">Send</button>
+        <button id="reset" type="reset">Reset</button>
+    </form>
+</body>
+
+</html>

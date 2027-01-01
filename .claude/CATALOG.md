@@ -52,14 +52,17 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `switch`: on/off toggle, form-associated
 - `table-of-content`: heading tree; treeview
 - `tabs`: button, group
+- `textarea`: multi-line text, grows with its text, user resizing; field
 - `tooltip`: hover and focus hint; popover
 
 **molecules**
 
+- `chat-input`: where a chat message is written: `text-editor` with send, attachments, `:smi` suggestions, and its own `pap-emoji-picker` and `pap-gif-picker` (GIPHY or your own); `actions=""` is only text, for games
 - `codeblock`: highlight and live preview; lexer, splitter, button, tooltip and more
 - `drawer`: edge panel; dialog
 - `markdown`: renders markdown; lexer
 - `sidebar`: collapsible nav; drawer, treeview, button, tooltip
+- `text-editor`: rich text with markdown in and out, commands (`run("bold")`), toolbar element, `/core` entry without it (games); button, group, icon, input, lexer, popover, textarea, translator
 - `theme-picker`: light, dark, system; button, menu, tooltip
 - `language-picker`: translator language menu with round flags; button, icon, menu, translator
 

@@ -109,7 +109,7 @@ Plain React, the way you'd write it by hand: a props interface and a function co
 - **Readable.** One line per prop, one `useEffect` per event and one for the assigned props, no generic helpers. Each component returns `ReactElement`, so the emitted `.d.ts` stays short.
 - **Intrinsic elements.** The tags are declared in `React.JSX.IntrinsicElements`, so `<pap-tabs>` is typed too.
 
-It isn't called `react.tsx`: every web package sets `"baseUrl": "src"`, so a bare `react` import inside `src/react.tsx` would resolve to the file itself.
+It isn't called `react.tsx`: every web package maps `*` to `./src/*` in its tsconfig `paths`, so a bare `react` import inside `src/react.tsx` would resolve to the file itself.
 
 | Part | Comes from |
 | --- | --- |

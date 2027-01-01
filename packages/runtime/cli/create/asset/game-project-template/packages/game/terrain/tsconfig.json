@@ -24,10 +24,15 @@
         "declaration": true,
         "resolveJsonModule": true,
         "allowJs": true,
-        "baseUrl": "src",
+        "types": [
+            "*"
+        ],
         "paths": {
             "VARIABLE_SCOPE/terrain": [
-                "./index"
+                "./src/index"
+            ],
+            "*": [
+                "./src/*"
             ]
         },
         "sourceMap": true,

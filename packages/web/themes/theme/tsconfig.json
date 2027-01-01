@@ -2,7 +2,7 @@
     "compilerOptions": {
         "target": "es2018",
         "module": "esnext",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "noEmitOnError": true,
         "lib": [
             "es2020",
@@ -11,7 +11,7 @@
             "esnext"
         ],
         "strict": true,
-        "esModuleInterop": false,
+        "esModuleInterop": true,
         "allowSyntheticDefaultImports": true,
         "experimentalDecorators": true,
         "outDir": "lib",
@@ -24,11 +24,16 @@
         "incremental": true,
         "resolveJsonModule": true,
         "tsBuildInfoFile": ".temp/build/tsconfig.tsbuildinfo",
-        "baseUrl": "src",
+        "types": [
+            "*"
+        ],
         "paths": {
             "@papit/theme": [
-                "./index"
+                "./src/index"
             ],
+            "*": [
+                "./src/*"
+            ]
         }
     },
     "include": [

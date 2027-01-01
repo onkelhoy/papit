@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatInput | experiment</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+
+    <script defer type="module" src="main.js"></script>
+</head>
+
+<body>
+    <h1>ChatInput | experiment</h1>
+    <section>
+        <h2>Chat</h2>
+        <pap-codeblock>
+            <div id="log" class="log" role="log" aria-label="Messages" tabindex="0"></div>
+            <pap-chat-input id="chat" aria-label="Message to Ada" placeholder="Message Ada, or type :smile" giphy-key="c3UrFheIWGdoGysWX6NHR8DceD5pEc8W"></pap-chat-input>
+            <script>
+                const chat = document.querySelector("#chat");
+                const log = document.querySelector("#log");
+                chat.addEventListener("send", e => {
+                    const message = document.createElement("pap-markdown");
+                    message.content = e.detail.value;
+                    log.append(message, ...e.detail.files.map(file => `📎 ${file.name} `));
+                });
+                chat.addEventListener("gif", e => {
+                    const image = document.createElement("img");
+                    image.src = e.detail.gif.url;
+                    image.alt = e.detail.gif.title;
+                    log.append(image);
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>In a game: only text, Enter sends</h2>
+        <pap-codeblock>
+            <div id="team-log" role="log" aria-label="Team chat"></div>
+            <pap-chat-input id="team" aria-label="Team message" actions="" maxlength="80" max-rows="3" placeholder="Say something to your team"></pap-chat-input>
+            <script>
+                document.querySelector("#team").addEventListener("send", e => {
+                    const message = document.createElement("pap-markdown");
+                    message.content = e.detail.value;
+                    document.querySelector("#team-log").append(message);
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>GIFs from your own server</h2>
+        <pap-codeblock>
+            <pap-chat-input id="own" aria-label="Message" actions="gif send"></pap-chat-input>
+            <script>
+                customElements.whenDefined("pap-chat-input").then(() => {
+                    const picture = color => `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='3'><rect width='4' height='3' fill='${color}'/></svg>`;
+                    document.querySelector("#own").gifs = {
+                        search: async query => ["teal", "orange", "plum"]
+                            .filter(color => color.includes(query))
+                            .map(color => ({ id: color, title: color, url: picture(color), width: 4, height: 3 })),
+                    };
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>A comment: toolbar open, pictures only, Enter is a new line</h2>
+        <pap-codeblock>
+            <pap-chat-input aria-label="Comment" actions="attach format send" formatting enter="newline" rows="3" accept="image/*"></pap-chat-input>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>The emoji picker by itself</h2>
+        <pap-codeblock>
+            <pap-emoji-picker id="picker" style="block-size: 20rem"></pap-emoji-picker>
+            <output id="picked"></output>
+            <script>
+                document.querySelector("#picker").addEventListener("emoji", e => {
+                    document.querySelector("#picked").value += e.detail.emoji;
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Disabled</h2>
+        <pap-codeblock>
+            <pap-chat-input aria-label="Closed" disabled value="This chat is **closed**"></pap-chat-input>
+        </pap-codeblock>
+    </section>
+</body>
+
+</html>

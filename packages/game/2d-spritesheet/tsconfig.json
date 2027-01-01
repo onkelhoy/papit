@@ -24,10 +24,15 @@
         "declaration": true,
         "resolveJsonModule": true,
         "allowJs": true,
-        "baseUrl": "src",
+        "types": [
+            "*"
+        ],
         "paths": {
             "@papit/2d-spritesheet": [
-                "./index"
+                "./src/index"
+            ],
+            "*": [
+                "./src/*"
             ]
         },
         "sourceMap": true,

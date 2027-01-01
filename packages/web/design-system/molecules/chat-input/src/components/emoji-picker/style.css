@@ -1,0 +1,106 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+    min-block-size: 0;
+    color: var(--text);
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+/* only the list scrolls, the sections' offsetTop counts from it */
+[part="list"] {
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: 2rem;
+}
+
+[data-group][role="group"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+
+    p {
+        position: sticky;
+        inset-block-start: 0;
+        grid-column: 1 / -1;
+        padding-block: var(--space-1, 0.25rem);
+        background-color: var(--emoji-picker-background, var(--background-light, Canvas));
+    }
+}
+
+p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+
+    &:empty {
+        display: none;
+    }
+}
+
+button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-small, 4px);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+        background-color: color-mix(in oklch, currentColor 12%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--focus-color, AccentColor);
+        outline-offset: -2px;
+    }
+}
+
+[part="list"] button {
+    aspect-ratio: 1;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+[part="categories"] {
+    display: flex;
+    border-block-start: 1px solid var(--background-dark, light-dark(oklch(90% 0 0), oklch(12% 0 0)));
+    padding-block-start: var(--space-1, 0.25rem);
+
+    &:empty {
+        display: none;
+    }
+
+    /* they share the width, so the row never gets wider than the picker */
+    button {
+        flex: 1;
+        min-inline-size: 1.5rem;
+        block-size: 2rem;
+        color: var(--text-secondary);
+    }
+
+    button[aria-current="true"] {
+        color: var(--text);
+        box-shadow: inset 0 -2px 0 var(--primary, CanvasText);
+    }
+
+    pap-icon {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+    }
+}
+
+.problem button {
+    display: inline;
+    color: var(--text);
+    text-decoration: underline;
+}
