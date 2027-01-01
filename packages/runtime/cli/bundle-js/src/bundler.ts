@@ -5,7 +5,8 @@ import esbuild, { type BuildOptions, type BuildResult } from "esbuild";
 import { getESOptions, modifyOptions, type Options } from "./options";
 import { hasChanged } from "changed";
 import { getEntryPoints } from "entrypoints";
-import { getTSconfig, sourceFolder, type PackageJson } from "helper";
+import { getTSconfig, outFolder, sourceFolder, type PackageJson } from "helper";
+import { shareCode, type BuiltEntry } from "shared";
 
 const timestamp_value = performance.now();
 let timestamp_ticker = 0;
@@ -32,6 +33,7 @@ export type OnBuildEvent =
 type OnBuild = (event: OnBuildEvent) => void;
 /**
  * Bundles every import entry point of the package at `location` with esbuild.
+ * ESM entries that share source import it from a `common-<hash>.js`, unless `entryPointArray` is given.
  * `options` lets a caller pass values it already has instead of re-reading them from disk.
  *
  * @param args - flags: `force`/`f` rebuilds regardless of changes, `dev`, `prod`, `debug`
@@ -77,18 +79,33 @@ export async function jsBundle(
 
     timestamp(args, "before entryPointsArray loop");
     const errors: Array<{ input: string, result: BuildResult<BuildOptions> }> = [];
+    const outdir = path.join(location, outFolder(location, tsconfig));
+    const shareable: BuiltEntry[] = [];
     for (const entry of entrypointsArray)
     {
         timestamp(args, `at entry "${path.relative(location, entry.input)}"`);
 
-        const option = modifyOptions(entry, esoptions);
+        const option = { ...modifyOptions(entry, esoptions), metafile: true };
         const result = await esbuild.build(option);
         if (result.errors.length > 0) 
         {
             errors.push({ input: entry.input, result });
         }
 
+        // a bin runs in a process of its own
+        const { output, name } = entry;
+        if (name && output?.endsWith(".js") && output.startsWith(outdir + path.sep) && !entryPoints.bin.has(output))
+        {
+            shareable.push({ input: entry.input, output, name, options: option, result });
+        }
+
         if (onBuild) onBuild({ type: "build", result, entry });
+    }
+
+    if (!options?.entryPointArray && esoptions.format === "esm" && esoptions.write !== false && errors.length === 0)
+    {
+        timestamp(args, "before sharing code");
+        await shareCode(shareable, outdir, packageJSON.name);
     }
 
     timestamp(args, "final");

@@ -10,7 +10,7 @@
         "d.ts",
         "build"
     ],
-    "version": "0.0.5",
+    "version": "0.0.6",
     "scripts": {
         "prebuild": "node bin/prebuild.mjs",
         "build": "npx @papit/build --error",
@@ -59,7 +59,7 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/bundle-js": "0.0.4"
+        "@papit/bundle-js": "0.0.5"
     },
     "peerDependencies": {
         "typescript": "5.9.3"

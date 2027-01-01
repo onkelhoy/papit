@@ -185,4 +185,28 @@ describe("tsBundle roll-up", () => {
         assert.strictEqual(out.text.match(/export declare function f/g).length, 2);
         assert.deepStrictEqual(out.exports, { f: "value", one: "value", two: "value" });
     });
+
+    it("follows nested star exports, leaving a default behind", async () => {
+        const bundled = await bundle({
+            "index.ts": 'export * from "./node";\nexport * from "./entry";\nexport * from "pkg";\n',
+            "node.ts": 'export default class Node { hello = "world"; }\n',
+            "entry.ts": 'import { A } from "./a";\nexport { A };\nexport * from "./b";\n',
+            "a.ts": "export type A = true;\n",
+            "b.ts": "export const b = 1;\n",
+        });
+        assertClean(bundled);
+        assert.deepStrictEqual(bundled.exports, { A: "type", b: "value", Thing: "value", other: "value" });
+    });
+
+    it("re-exports every kind of default under a name", async () => {
+        const bundled = await bundle({
+            "index.ts": 'import iClass from "./class";\nexport { iClass };\nexport { default as iConst } from "./const";\nexport { default as iFunction } from "./function";\nexport { default as iType } from "./type";\n',
+            "class.ts": "export default class CLASS {}\n",
+            "const.ts": "const CONST = true;\nexport default CONST;\n",
+            "function.ts": 'export default function FUNCTION() { return "alright"; }\n',
+            "type.ts": 'type TYPE = "a";\nexport default TYPE;\n',
+        });
+        assertClean(bundled);
+        assert.deepStrictEqual(bundled.exports, { iClass: "value", iConst: "value", iFunction: "value", iType: "type" });
+    });
 });

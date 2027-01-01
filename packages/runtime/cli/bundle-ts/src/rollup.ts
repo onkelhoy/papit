@@ -26,52 +26,159 @@ type Edit = { start: number, end: number, entity: Entity, as?: string };
 
 const DROPPED_MODIFIERS = new Set([ts.SyntaxKind.ExportKeyword, ts.SyntaxKind.DefaultKeyword, ts.SyntaxKind.DeclareKeyword]);
 
+/** Where an entry finds the declarations it shares with the others, and what each of them is called there. */
+type Shared = { module: string, names: Map<string, string> };
+
+/** One file to roll up. `common` is how its output imports the shared file. */
+export type RollupEntry = { program: ts.Program, file: string, common: string };
+
 /**
- * Rolls the declaration file `entry` and every local file it reaches up into one declaration file.
- * Only what the exports need ends up in it, and packages stay imports.
+ * Rolls every entry, and each local file it reaches, up into one declaration file per entry.
+ * Only what the exports need ends up in them, and packages stay imports. What two or more entries
+ * need is declared once, in `common`, and imported from there.
  *
  * @param isLocal - tells the package's own declaration files from external ones
- * @throws when a declaration can't be rolled up
+ * @param getCommonProgram - a program that holds every entry, only asked for when something is shared
+ * @returns `outputs` in the order of `entries`, with the error for those that can't be rolled up
  */
-export function rollup(program: ts.Program, entry: string, isLocal: (fileName: string) => boolean) {
-    const file = program.getSourceFile(entry);
-    if (!file) throw new Error(`no declarations were emitted for ${path.basename(entry)}`);
+export function rollup(entries: RollupEntry[], isLocal: (fileName: string) => boolean, getCommonProgram: () => ts.Program) {
+    const alone = entries.map(entry => attempt(() => Rollup.entry(entry, isLocal)));
+    const working = alone.filter(result => result instanceof Rollup);
 
-    return new Rollup(program.getTypeChecker(), file, isLocal).print();
+    const shared = findShared(working);
+    if (shared.length === 0) return { outputs: alone.map(print), common: undefined };
+
+    const common = Rollup.common(getCommonProgram(), isLocal, shared);
+    const names = common.names();
+    const results = entries.map((entry, index) => alone[index] instanceof Error
+        ? alone[index]
+        : attempt(() => Rollup.entry(entry, isLocal, { module: entry.common, names })));
+
+    common.exportOnly(new Set(results.flatMap(result => result instanceof Rollup ? result.keys() : [])));
+    return { outputs: results.map(print), common: common.print() };
+}
+
+function attempt<T>(run: () => T) {
+    try { return run(); }
+    catch (error) { return error instanceof Error ? error : new Error(String(error)); }
+}
+
+function print(result: Rollup | Error) {
+    return result instanceof Rollup ? result.print() : result;
+}
+
+/** The entities more than one rollup holds, with every name they are exported as. */
+function findShared(rollups: Rollup[]) {
+    const found = new Map<string, { target: Target, exports: Set<string>, count: number }>();
+    for (const [key, { target, exports }] of rollups.flatMap(rollup => rollup.own()))
+    {
+        const item = found.get(key) ?? { target, exports: new Set<string>(), count: 0 };
+        item.count++;
+        for (const name of exports.keys()) item.exports.add(name);
+        found.set(key, item);
+    }
+    return [...found.values()].filter(item => item.count > 1);
 }
 
 class Rollup {
-    private entities = new Map<unknown, Entity>();
+    private entities = new Map<string, Entity>();
     private edits = new Map<ts.SourceFile, Edit[]>();
     private files = new Set<ts.SourceFile>();
-    private augmentations: ts.Statement[];
-    private stars: ModuleExports["stars"];
+    private augmentations: ts.Statement[] = [];
+    private stars: ModuleExports["stars"] = new Map();
+    private checker: ts.TypeChecker;
 
     // names a rolled up declaration can't take without changing what another one means
     private globals = new Set<string>();
     private scoped = new Set<string>();
 
-    constructor(
-        private checker: ts.TypeChecker,
-        entry: ts.SourceFile,
+    private constructor(
+        private program: ts.Program,
         private isLocal: (fileName: string) => boolean,
+        private shared?: Shared,
     ) {
-        this.files.add(entry);
-        const { names, stars } = this.exportsOf(entry);
-        this.stars = stars;
+        this.checker = program.getTypeChecker();
+    }
+
+    /** Everything the exports of one entry file need, apart from what it gets from `shared`. */
+    static entry({ program, file: fileName }: RollupEntry, isLocal: (fileName: string) => boolean, shared?: Shared) {
+        const file = program.getSourceFile(fileName);
+        if (!file) throw new Error(`no declarations were emitted for ${path.basename(fileName)}`);
+
+        const rollup = new Rollup(program, isLocal, shared);
+        rollup.files.add(file);
+        const { names, stars } = rollup.exportsOf(file);
+        rollup.stars = stars;
 
         for (const [name, { symbol, typeOnly }] of names)
         {
-            const target = this.resolve(symbol, typeOnly);
+            const target = rollup.resolve(symbol, typeOnly);
             if (!target) throw new Error(`can't find the declaration of the export "${name}"`);
-            this.entity(target).exports.set(name, { typeOnly: target.typeOnly });
+            rollup.entity(target).exports.set(name, { typeOnly: target.typeOnly });
         }
 
-        this.augmentations = entry.statements.filter(statement =>
+        rollup.augmentations = file.statements.filter(statement =>
             ts.isModuleDeclaration(statement) && (ts.isStringLiteral(statement.name) || statement.name.text === "global"));
-        this.augmentations.forEach(statement => this.visit(statement));
+        rollup.augmentations.forEach(statement => rollup.visit(statement));
 
-        this.pickNames();
+        rollup.pickNames();
+        return rollup;
+    }
+
+    /** The shared targets and everything they need. The targets may come from another program. */
+    static common(program: ts.Program, isLocal: (fileName: string) => boolean, shared: { target: Target, exports: Set<string> }[]) {
+        const rollup = new Rollup(program, isLocal);
+        for (const { target, exports } of shared)
+        {
+            const entity = rollup.entity(rollup.translate(target));
+            // only so the public names are picked first, `exportOnly` has the last word
+            for (const name of exports) entity.exports.set(name, { typeOnly: false });
+        }
+
+        rollup.pickNames();
+        return rollup;
+    }
+
+    // sharing
+    /** The entities declared in this file, leaving out the imported ones. */
+    own() {
+        return [...this.entities].filter(([, { target }]) => target.kind !== "external");
+    }
+
+    keys() {
+        return [...this.entities.keys()];
+    }
+
+    names() {
+        return new Map(this.own().map(([key, { name }]) => [key, name]));
+    }
+
+    /** Exports the entities in `keys` under the name they have here, and nothing else. */
+    exportOnly(keys: Set<string>) {
+        for (const [key, entity] of this.entities)
+        {
+            entity.exports = new Map(keys.has(key) && entity.target.kind !== "external" ? [[entity.name, { typeOnly: false }]] : []);
+        }
+    }
+
+    /** The same target in this rollup's program. Both read the same files, so the positions match. */
+    private translate(target: Target): Target {
+        const find = (fileName: string) => {
+            const file = this.program.getSourceFile(fileName);
+            if (!file) throw new Error(`${path.basename(fileName)} is shared, but not part of the common program`);
+            return file;
+        };
+
+        if (target.kind === "external") return target;
+        if (target.kind === "namespace") return { ...target, file: find(target.file.fileName), typeOnly: false };
+
+        const declarations = target.declarations.map(declaration => {
+            const found = find(declaration.getSourceFile().fileName).statements
+                .flatMap((statement): ts.Node[] => ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [statement])
+                .find(node => node.pos === declaration.pos);
+            return found as ts.Declaration;
+        });
+        return { ...target, declarations, typeOnly: false };
     }
 
     // resolving
@@ -190,9 +297,9 @@ class Rollup {
 
     // collecting
     private entity(target: Target, written?: string): Entity {
-        const key = target.kind === "local" ? target.declarations[0]
-            : target.kind === "namespace" ? target.file
-                : `${target.module} ${target.name}`;
+        const key = keyOf(target);
+        const sharedName = this.shared?.names.get(key);
+        if (sharedName) target = { kind: "external", module: this.shared!.module, name: sharedName, typeOnly: target.typeOnly };
 
         const existing = this.entities.get(key);
         if (existing)
@@ -443,6 +550,14 @@ class Rollup {
         }
         return text + file.text.slice(at, node.end);
     }
+}
+
+/** The same for a target in every program that reads the same files. */
+function keyOf(target: Target) {
+    if (target.kind === "external") return `external ${target.module} ${target.name}`;
+    if (target.kind === "namespace") return `namespace ${target.file.fileName}`;
+    const [declaration] = target.declarations;
+    return `local ${declaration.getSourceFile().fileName} ${declaration.pos}`;
 }
 
 function compare(a: string, b: string) {

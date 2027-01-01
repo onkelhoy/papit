@@ -49,7 +49,7 @@
     },
     "dependencies": {
         "@papit/arguments": "0.0.2",
-        "@papit/information": "0.0.13",
+        "@papit/information": "0.0.14",
         "@papit/server": "1.0.18",
         "@papit/terminal": "0.0.3"
     },

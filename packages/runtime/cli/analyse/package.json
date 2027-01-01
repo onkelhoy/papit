@@ -12,7 +12,7 @@
         "documentation",
         "manifest"
     ],
-    "version": "0.0.8",
+    "version": "0.0.9",
     "scripts": {
         "build": "npx @papit/build --error",
         "watch": "tsc -w",
@@ -61,12 +61,15 @@
     },
     "dependencies": {
         "@papit/arguments": "0.0.2",
-        "@papit/information": "0.0.13",
+        "@papit/information": "0.0.14",
         "@papit/lexer": "0.0.2",
         "@papit/terminal": "0.0.3",
         "typescript": "5.9.3"
     },
     "devDependencies": {
+        "@papit/button": "0.1.11",
+        "@papit/switch": "0.1.14",
+        "@papit/tabs": "0.1.11",
         "@types/node": "22.10.2"
     },
     "browserslist": [

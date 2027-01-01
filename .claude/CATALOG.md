@@ -70,8 +70,8 @@ Before building, look here. If a part looks or behaves like an existing one, com
 
 - `information`: workspace packages, dependency graph, build order. The other CLI tools build on it
 - `build`: builds a package or its ancestors, using information, bundle-js and bundle-ts
-- `bundle-js`: esbuild entry points, skips unchanged
-- `bundle-ts`: rolls up `.d.ts` files
+- `bundle-js`: esbuild entry points, skips unchanged, shared code in `common-<hash>.js`
+- `bundle-ts`: own `.d.ts` roll-up (no api-extractor), one file per entry and a `common.d.ts` for what they share
 - `create`: scaffolds packages, components, projects and showcases; templates in `asset/` define the repo standard
 - `server`: dev server, finds assets and translations across packages, live rebuild
 - `static`: static site output for GitHub Pages. Reuses server code heavily (could be flipped one day, fine for now)

@@ -74,6 +74,21 @@ Every entry except the main one (`bundle`) also keeps the package's own name ext
 
 The entry file's own top-level `declare module "x" { ... }` and `declare global { ... }` blocks are kept. That's how a React wrapper's `JSX.IntrinsicElements` reach consumers. Those in other files are left out.
 
+# More than one entry
+
+What two or more entries share is declared once, in a `common.d.ts` beside the first entry's output, and the entries import it. So a class exported from both is the same type in both.
+
+```
+lib/bundle.d.ts   import { Box } from './common.js'; export { Box }
+lib/extra.d.ts    import { Box } from './common.js'; export { Box }
+lib/common.d.ts   export declare class Box { ... }
+```
+
+- There is no common file with a single entry, or when nothing is shared.
+- It can hold names the package doesn't expose. The entries don't export those, and package.json `exports` keeps the file itself out of reach.
+- It becomes `common_2.d.ts` when an entry already has the name.
+- `@papit/bundle-js` does the same for the JavaScript, for entries on the same platform.
+
 # What ends up in the file
 
 - Only what the exports need, directly or through another type. Packages stay imports.
@@ -95,6 +110,7 @@ The `args` passed in are checked for these keys:
 # Design notes
 
 - The roll-up needs nothing but `typescript`. It follows names with the type checker and copies the emitted text, so declarations and their comments look the way TypeScript wrote them.
+- Names are picked per file, and matched between files by where a declaration sits in the source, never by what it's called.
 - Change detection shares `hasChanged` with `@papit/bundle-js`, stored as `.temp/mstime.papit-bundle-ts.json`.
 
 # License
