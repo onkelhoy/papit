@@ -1,7 +1,7 @@
-import ts from "typescript";
+import { flattenDiagnosticMessage, type CompilerOptions, type ParsedCommandLine, type Program } from "typescript/sync";
 import fs from "node:fs";
 import path from "node:path";
-import { getEntryPoints, getTSconfig, hasChanged, type PackageJson } from "@papit/bundle-js";
+import { getEntryPoints, getTSconfig, getTypeScript, hasChanged, type PackageJson } from "@papit/bundle-js";
 import { rollup, type RollupEntry } from "./rollup";
 
 const timestamp_value = performance.now();
@@ -24,22 +24,26 @@ function timestamp(args: { has: (key: string) => boolean }, message?: string) {
 
 /** Tests if a file is under `folder`, also when `folder` is reached through a symlink. */
 function isInside(folder: string) {
-    const roots = [folder, fs.realpathSync(folder)].map(root => root.replaceAll("\\", "/") + "/");
-    return (fileName: string) => roots.some(root => fileName.startsWith(root));
+    // TypeScript gives some paths in lowercase where the file system ignores case
+    const normalize = (fileName: string) => getTypeScript().getCanonicalFileName(fileName);
+    const roots = [folder, fs.realpathSync(folder)].map(root => normalize(root.replaceAll("\\", "/") + "/"));
+    return (fileName: string) => roots.some(root => normalize(fileName).startsWith(root));
 }
 
-/** The tsconfig `paths` with everything under `rootDir` pointed at the same place in `folder`, a `baseUrl` becomes a `*` path. */
-function movePaths(options: ts.CompilerOptions, rootDir: string, folder: string) {
-    // without a baseUrl, TypeScript resolves paths from the folder of the tsconfig that has them
-    const base = options.baseUrl ?? options.pathsBasePath as string | undefined ?? path.dirname(rootDir);
+/**
+ * The tsconfig `paths` with everything under `rootDir` pointed at the same place in `folder`.
+ * TypeScript 7 has no `baseUrl`, a project that still sets it gets the `*` path that does the same.
+ */
+function movePaths(options: CompilerOptions & { baseUrl?: string, pathsBasePath?: string }, rootDir: string, folder: string) {
+    const base = options.baseUrl ?? options.pathsBasePath ?? path.dirname(rootDir);
     const move = (target: string) => {
         const absolute = path.resolve(base, target);
         const relative = path.relative(rootDir, absolute);
         return relative.startsWith("..") || path.isAbsolute(relative) ? absolute : path.join(folder, relative);
     };
 
-    const paths: ts.MapLike<string[]> = options.baseUrl ? { "*": [move("*")] } : {};
-    for (const name in options.paths) paths[name] = options.paths[name].map(move);
+    const paths: Record<string, string[]> = options.baseUrl ? { "*": [move("*")] } : {};
+    for (const [name, targets] of Object.entries(options.paths ?? {})) paths[name] = targets.map(move);
     return paths;
 }
 
@@ -82,7 +86,7 @@ export async function tsBundle(
     args: { has(key: string): boolean },
     location: string,
     options?: Partial<{
-        tsconfig: ts.ParsedCommandLine;
+        tsconfig: ParsedCommandLine;
         entryPoints: ReturnType<typeof getEntryPoints>;
         entryPointsArray: { input: string, output: string, name?: string }[];
         packageJSON: PackageJson;
@@ -133,14 +137,22 @@ export async function tsBundle(
         return true;
     });
 
-    const program = ts.createProgram(fileNames ?? [], {
-        ...(tsconfig?.options ?? {}),
+    const rootDir = tsconfig?.options.rootDir ?? path.join(location, "src");
+    const compilerOptions = {
+        ...tsconfig?.options,
+        baseUrl: undefined,
+        incremental: false,
+        tsBuildInfoFile: undefined,
+    };
+
+    const program = getTypeScript().createProgram(fileNames ?? [], {
+        ...compilerOptions,
+        rootDir,
+        paths: movePaths(tsconfig?.options ?? {}, rootDir, rootDir),
         declaration: true,
         declarationMap: args.has("dev"),
         emitDeclarationOnly: true,
         declarationDir: tempOutDir,
-        // a project's `baseUrl` still works, TypeScript 7 is what removes it
-        ignoreDeprecations: "6.0",
     });
 
     const res = program.emit();
@@ -149,14 +161,14 @@ export async function tsBundle(
         const logs = new Array<string>();
         for (const diag of res.diagnostics)
         {
-            const message = `Error: ${ts.flattenDiagnosticMessageText(diag.messageText, '\n')}`;
-            if (diag.file)
+            const message = `Error: ${flattenDiagnosticMessage(diag, "\n")}`;
+            if (diag.fileName && diag.startPosition)
             {
-                const { line, character } = diag.file.getLineAndCharacterOfPosition(diag.start!);
-                console.error(`\nFile: ${diag.file.fileName}`);
+                const { line, character } = diag.startPosition;
+                console.error(`\nFile: ${diag.fileName}`);
                 console.error(`Line ${line + 1}, Column ${character + 1}`);
                 console.error(`${message}\n`);
-                logs.push(`${diag.file.fileName}:${line + 1}:${character + 1} ${message}`);
+                logs.push(`${diag.fileName}:${line + 1}:${character + 1} ${message}`);
             }
             else
             {
@@ -168,7 +180,6 @@ export async function tsBundle(
     }
     timestamp(args, "before entryPointsArray loop");
 
-    const rootDir = tsconfig?.options.rootDir ?? path.join(location, "src");
     const entries = entryPointsArray.map(entry => ({
         ...entry,
         declarations: path.join(tempOutDir, path.relative(rootDir, entry.input).replace(/\.tsx?$/, ".d.ts")),
@@ -180,9 +191,8 @@ export async function tsBundle(
         const paths = movePaths(tsconfig?.options ?? {}, rootDir, tempOutDir);
         if (external && packageJSON.name) delete paths[packageJSON.name];
 
-        return ts.createProgram(group.map(entry => entry.declarations), {
-            ...(tsconfig?.options ?? {}),
-            baseUrl: undefined,
+        return getTypeScript().createProgram(group.map(entry => entry.declarations), {
+            ...compilerOptions,
             paths,
             noEmit: true,
             rootDir: undefined,

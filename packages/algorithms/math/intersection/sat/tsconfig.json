@@ -12,8 +12,6 @@
         "strict": true,
         "verbatimModuleSyntax": false,
         "noUncheckedIndexedAccess": false, // use me for strict array/object access checks
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
         "experimentalDecorators": true,
         "useDefineForClassFields": false,
         "outDir": "lib",

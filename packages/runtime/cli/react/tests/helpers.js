@@ -3,9 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import { API, flattenDiagnosticMessage, JsxEmit, ModuleKind, ModuleResolutionKind, ScriptTarget } from "typescript/sync";
 
 const require = createRequire(import.meta.url);
+const typescript = new API();
 
 /** Links `@types/react` into `root/node_modules`, so `react` resolves the way it does in a real package. */
 export function linkReactTypes(root) {
@@ -47,26 +48,25 @@ export function fixturePackage(location, name = "@tmp/fixture") {
  */
 export function typecheck(files, paths = {}, options = {}) {
     const react = path.dirname(require.resolve("@types/react/package.json"));
-    const program = ts.createProgram(files, {
+    const program = typescript.createProgram(files, {
         strict: true,
         noEmit: true,
         skipLibCheck: true,
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.ESNext,
-        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        target: ScriptTarget.ES2022,
+        module: ModuleKind.ESNext,
+        moduleResolution: ModuleResolutionKind.Bundler,
         lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
         experimentalDecorators: true,
         useDefineForClassFields: false,
         types: [],
-        jsx: ts.JsxEmit.ReactJSX,
+        jsx: JsxEmit.ReactJSX,
         paths: { react: [path.join(react, "index.d.ts")], "react/jsx-runtime": [path.join(react, "jsx-runtime.d.ts")], ...paths },
         ...options,
     });
 
-    return ts.getPreEmitDiagnostics(program).map(diagnostic => {
-        const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
-        if (!diagnostic.file) return message;
-        const { line } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start ?? 0);
-        return `${path.basename(diagnostic.file.fileName)}:${line + 1} ${message}`;
+    return [...program.getProgramDiagnostics(), ...program.getSyntacticDiagnostics(), ...program.getSemanticDiagnostics()].map(diagnostic => {
+        const message = flattenDiagnosticMessage(diagnostic, "\n");
+        if (!diagnostic.fileName) return message;
+        return `${path.basename(diagnostic.fileName)}:${diagnostic.startPosition.line + 1} ${message}`;
     });
 }

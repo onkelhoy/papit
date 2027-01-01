@@ -1,7 +1,7 @@
 // import statements 
 import path from "node:path";
 import fs from "node:fs";
-import ts from "typescript";
+import type { ParsedCommandLine } from "typescript/sync";
 import { outFolder, type PackageJson, sourceFolder } from "./helper";
 
 /** Source/output pair per condition of one package.json entry. */
@@ -16,7 +16,7 @@ type Entries = Record<string, EntryPoint>;
 export function getEntryPoints(
     location: string,
     packageJSON: PackageJson,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
 ) {
     const entries: Entries = {};
     const bin = new Map<string, string>();
@@ -62,7 +62,7 @@ export function getEntryPoints(
 // helper functions 
 function add(
     location: string,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
     entries: Entries,
     map: Map<string, string>,
     key: string,
@@ -85,7 +85,7 @@ function add(
 function addString(
     location: string,
     packageJSON: PackageJson,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
     entries: Entries,
     map: Map<string, string>,
     key: string,
@@ -97,7 +97,7 @@ function addString(
 function extract(
     location: string,
     packageJSON: PackageJson,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
     entries: Entries,
     map: Map<string, string>,
     property: "bin" | "entryPoints"
@@ -117,7 +117,7 @@ function extract(
 }
 function getOutputInput(
     location: string,
-    tsconfig: ts.ParsedCommandLine,
+    tsconfig: ParsedCommandLine,
     output: string,
     name: string,
 ) {

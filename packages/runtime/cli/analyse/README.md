@@ -94,7 +94,7 @@ Analyses one source file and the stylesheets it imports. The tag name comes from
 | `example` | The class's first `@example`, without its code fence. |
 | `extends` | The parent `Core`, a `Reference` (class name + import) or `{ builtin }`. |
 
-Types the source doesn't spell out, such as an untyped initialiser, an alias or a `CustomEvent` detail, come from the TypeScript checker. It is only built when needed, once per package.
+Types the source doesn't spell out, such as an untyped initialiser, an alias or a `CustomEvent` detail, come from the TypeScript checker. It is only built when needed, once per package. A union keeps the order it was written in.
 
 In JSDoc, only an `@` at the start of a line begins a tag, so a description can mention `@property` mid-text.
 

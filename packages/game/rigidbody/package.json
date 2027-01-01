@@ -67,7 +67,7 @@
         "@papit/game-engine": "0.3.0",
         "@papit/theme": "0.0.3",
         "@types/node": "25.9.13",
-        "typescript": "6.0.3"
+        "typescript": "7.1.2"
     },
     "browserslist": [
         "defaults",

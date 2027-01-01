@@ -1,11 +1,12 @@
 import path from "node:path";
 import fs from "node:fs";
 
-import ts from "typescript";
+import * as ts from "typescript/ast";
 import { PackageGraph, PackageNode } from "@papit/information";
 
 import { createTypeOf, type TypeOf } from "./checker";
 import { analyseCode, readImports, readTagNames } from "./code";
+import { parseFile } from "./source";
 import type { AnalysePackageOptions, Builtin, Core, PackageAnalysis, Reference } from "./types";
 
 type Package = {
@@ -39,7 +40,7 @@ class Analysis {
         const tags = new Map<string, string>();
         for (const entry of entries)
         {
-            const source = this.parse(entry);
+            const source = parseFile(entry);
             const imports = readImports(source);
             readTagNames(source).forEach((tag, local) => tags.set(imports.get(local)?.imported ?? local, tag));
         }
@@ -204,7 +205,7 @@ class Analysis {
 
     // modules
 
-    /** Resolves a relative or baseUrl specifier to a source file inside `pkg`. */
+    /** Resolves a relative specifier, or one from the source folder, to a source file inside `pkg`. */
     private resolveModule(pkg: Package, from: string, specifier: string): string | undefined {
         let base: string;
         if (specifier.startsWith(".")) base = path.resolve(path.dirname(from), specifier);
@@ -226,7 +227,7 @@ class Analysis {
         if (seen.has(file)) return result;
         seen.add(file);
 
-        const source = this.parse(file);
+        const source = parseFile(file);
         const imports = readImports(source);
         const local = new Set<string>();
 
@@ -235,7 +236,7 @@ class Analysis {
             if (ts.isClassDeclaration(statement) && statement.name)
             {
                 local.add(statement.name.text);
-                const exported = ts.getModifiers(statement)?.some(m => m.kind === ts.SyntaxKind.ExportKeyword);
+                const exported = statement.getModifiers()?.some(m => m.kind === ts.SyntaxKind.ExportKeyword);
                 if (exported) result.set(statement.name.text, { file, className: statement.name.text });
             }
         }
@@ -298,10 +299,6 @@ class Analysis {
             this.checkers.set(pkg.location, createTypeOf(roots, pkg.location));
         }
         return this.checkers.get(pkg.location)!;
-    }
-
-    private parse(file: string) {
-        return ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
     }
 }
 

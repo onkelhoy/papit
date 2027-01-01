@@ -1,9 +1,11 @@
 import path from "node:path";
 import fs from "node:fs";
 
-import ts from "typescript";
+import { getDocText } from "@papit/bundle-js";
+import * as ts from "typescript/ast";
 
 import { createTypeOf, type TypeOf } from "./checker";
+import { parseFile } from "./source";
 import { readStylesheet } from "./stylesheet";
 import { readTemplate } from "./template";
 import type { Builtin, Core, CssVariable, Event, Method, Part, Property, Reference, Slot } from "./types";
@@ -29,7 +31,7 @@ const HIDDEN_FIELD_DECORATORS = ["query", "translate"];
  * `typeOf` resolves types the source doesn't spell out; it defaults to a checker for this file alone.
  */
 export function analyseCode(file: string, typeOf: TypeOf = createTypeOf(() => [file])): Core[] {
-    const source = ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const source = parseFile(file);
 
     const imports = readImports(source);
     const tags = readTagNames(source);
@@ -41,7 +43,7 @@ export function analyseCode(file: string, typeOf: TypeOf = createTypeOf(() => [f
     {
         if (!ts.isClassDeclaration(statement) || !statement.name) continue;
         const heritage = statement.heritageClauses?.find(h => h.token === ts.SyntaxKind.ExtendsKeyword)?.types[0];
-        if (!heritage) continue;
+        if (!heritage || !ts.isExpressionWithTypeArguments(heritage)) continue;
 
         cores.push(readClass(statement, heritage, file, imports, local, tags.get(statement.name.text), typeOf));
     }
@@ -89,7 +91,7 @@ function readClass(
         {
             addTemplate(templateText(child.template));
         }
-        else if (ts.isReturnStatement(child) && child.expression && ts.isStringLiteralLike(child.expression) && isInRender(child))
+        else if (ts.isReturnStatement(child) && child.expression && ts.isStringLiteralLikeNode(child.expression) && isInRender(child))
         {
             addTemplate(child.expression.text);
         }
@@ -98,9 +100,9 @@ function readClass(
             const stylesheet = path.resolve(path.dirname(file), imports.get(child.text)!.from);
             if (fs.existsSync(stylesheet)) mergeVariables(core.css.variables, readStylesheet(fs.readFileSync(stylesheet, "utf8")));
         }
-        ts.forEachChild(child, visit);
+        child.forEachChild(visit);
     };
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
 
     mergeTags(core, docs);
     return core;
@@ -138,7 +140,7 @@ function readProperties(node: ts.ClassDeclaration, documented: Map<string, strin
 
             // mirrors the engine: attribute defaults to true, which means the key as written
             const attribute = read("attribute");
-            if (attribute && ts.isStringLiteralLike(attribute)) property.attribute = attribute.text;
+            if (attribute && ts.isStringLiteralLikeNode(attribute)) property.attribute = attribute.text;
             else if (attribute?.kind === ts.SyntaxKind.FalseKeyword) property.attribute = false;
             else property.attribute = name;
 
@@ -215,7 +217,7 @@ function readCall(call: ts.CallExpression, core: Core, typeOf: TypeOf) {
     {
         const kind = first.expression.getText();
         const name = first.arguments?.[0];
-        if ((kind !== "Event" && kind !== "CustomEvent") || !name || !ts.isStringLiteralLike(name)) return;
+        if ((kind !== "Event" && kind !== "CustomEvent") || !name || !ts.isStringLiteralLikeNode(name)) return;
         if (core.events.some(e => e.name === name.text)) return;
 
         const event: Event = { name: name.text, kind };
@@ -232,7 +234,7 @@ function readCall(call: ts.CallExpression, core: Core, typeOf: TypeOf) {
         }
         core.events.push(event);
     }
-    else if (method === "add" && call.expression.expression.getText().endsWith("states") && first && ts.isStringLiteralLike(first))
+    else if (method === "add" && call.expression.expression.getText().endsWith("states") && first && ts.isStringLiteralLikeNode(first))
     {
         if (!core.states.includes(first.text)) core.states.push(first.text);
     }
@@ -252,7 +254,7 @@ function readDocs(node: ts.Node): Docs {
     for (const doc of ts.getJSDocCommentsAndTags(node))
     {
         if (!ts.isJSDoc(doc)) continue;
-        const { description, tags } = parseDoc(doc.getText());
+        const { description, tags } = parseDoc(getDocText(doc));
         if (description) docs.description = description;
 
         for (const tag of tags)
@@ -392,7 +394,7 @@ export function readTagNames(source: ts.SourceFile) {
         {
             for (const member of node.members)
             {
-                if (ts.isPropertySignature(member) && member.type && ts.isStringLiteralLike(member.name))
+                if (ts.isPropertySignatureDeclaration(member) && member.type && ts.isStringLiteralLikeNode(member.name))
                 {
                     tags.set(member.type.getText(), member.name.text);
                 }
@@ -401,9 +403,9 @@ export function readTagNames(source: ts.SourceFile) {
         else if (ts.isCallExpression(node) && node.expression.getText().endsWith("customElements.define"))
         {
             const [tag, ctor] = node.arguments;
-            if (tag && ctor && ts.isStringLiteralLike(tag) && ts.isIdentifier(ctor)) tags.set(ctor.text, tag.text);
+            if (tag && ctor && ts.isStringLiteralLikeNode(tag) && ts.isIdentifier(ctor)) tags.set(ctor.text, tag.text);
         }
-        ts.forEachChild(node, visit);
+        node.forEachChild(visit);
     };
     visit(source);
 
@@ -425,9 +427,10 @@ function templateText(template: ts.TemplateLiteral) {
     return template.head.text + template.templateSpans.map((span, i) => "${" + i + "}" + span.literal.text).join("");
 }
 
-function decorator(node: ts.HasDecorators, name: string) {
-    for (const d of ts.getDecorators(node) ?? [])
+function decorator(node: ts.PropertyDeclaration | ts.MethodDeclaration, name: string) {
+    for (const d of node.modifiers ?? [])
     {
+        if (!ts.isDecorator(d)) continue;
         if (ts.isIdentifier(d.expression) && d.expression.text === name) return { arguments: [] as ts.Expression[] };
         if (ts.isCallExpression(d.expression) && d.expression.expression.getText() === name) return { arguments: [...d.expression.arguments] };
     }
@@ -438,19 +441,20 @@ function decorator(node: ts.HasDecorators, name: string) {
 function referencesName(type: ts.TypeNode): boolean {
     if (ts.isTypeReferenceNode(type) || ts.isIndexedAccessTypeNode(type) || ts.isTypeQueryNode(type)) return true;
     if (ts.isTypeOperatorNode(type) && type.operator === ts.SyntaxKind.KeyOfKeyword) return true;
-    return ts.forEachChild(type, child => ts.isTypeNode(child) && referencesName(child)) ?? false;
+    return type.forEachChild(child => ts.isTypeNode(child) && referencesName(child)) ?? false;
 }
 
 function inferType(initializer?: ts.Expression) {
     if (!initializer) return "unknown";
-    if (ts.isStringLiteralLike(initializer)) return "string";
+    if (ts.isStringLiteralLikeNode(initializer)) return "string";
     if (ts.isNumericLiteral(initializer)) return "number";
     if (initializer.kind === ts.SyntaxKind.TrueKeyword || initializer.kind === ts.SyntaxKind.FalseKeyword) return "boolean";
     return "unknown";
 }
 
 function isPublic(member: ts.ClassElement) {
-    if (member.name && ts.isPrivateIdentifier(member.name)) return false;
+    const name = ts.getNameOfDeclaration(member);
+    if (name && ts.isPrivateIdentifier(name)) return false;
     return !hasModifier(member, ts.SyntaxKind.PrivateKeyword) && !hasModifier(member, ts.SyntaxKind.ProtectedKeyword);
 }
 
@@ -459,7 +463,7 @@ function isStatic(member: ts.ClassElement) {
 }
 
 function hasModifier(node: ts.Node, kind: ts.SyntaxKind) {
-    return ts.canHaveModifiers(node) && (ts.getModifiers(node)?.some(m => m.kind === kind) ?? false);
+    return node.getModifiers()?.some(m => m.kind === kind) ?? false;
 }
 
 function mergeVariables(into: CssVariable[], found: CssVariable[]) {

@@ -3,10 +3,11 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it, after } from "node:test";
 import assert from "node:assert";
-import ts from "typescript";
+import { API, flattenDiagnosticMessage, ModuleKind, ModuleResolutionKind, ScriptTarget } from "typescript/sync";
 
 import { tsBundle } from "@papit/bundle-ts";
 
+const typescript = new API();
 const roots = [];
 
 /** Bundles a package with one entry per name in `entries`, `src/<name>.ts` → `lib/<name>.d.ts`. `index` is the main one. */
@@ -53,11 +54,11 @@ function consume(root, code) {
     fs.cpSync(path.join(root, "package.json"), path.join(project, "node_modules/@papit/fixture/package.json"));
 
     const check = (module, moduleResolution) => {
-        const program = ts.createProgram([path.join(project, "use.ts")], { target: ts.ScriptTarget.ES2022, module, moduleResolution, strict: true, noEmit: true, types: [] });
-        return ts.getPreEmitDiagnostics(program).map(e => ts.flattenDiagnosticMessageText(e.messageText, "\n"));
+        const program = typescript.createProgram([path.join(project, "use.ts")], { target: ScriptTarget.ES2022, module, moduleResolution, strict: true, noEmit: true, types: [] });
+        return [...program.getProgramDiagnostics(), ...program.getSyntacticDiagnostics(), ...program.getSemanticDiagnostics()].map(e => flattenDiagnosticMessage(e, "\n"));
     };
-    const bundler = check(ts.ModuleKind.ESNext, ts.ModuleResolutionKind.Bundler);
-    assert.deepStrictEqual(check(ts.ModuleKind.NodeNext, ts.ModuleResolutionKind.NodeNext), bundler);
+    const bundler = check(ModuleKind.ESNext, ModuleResolutionKind.Bundler);
+    assert.deepStrictEqual(check(ModuleKind.NodeNext, ModuleResolutionKind.NodeNext), bundler);
     return bundler;
 }
 
