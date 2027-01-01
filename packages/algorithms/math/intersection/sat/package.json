@@ -62,8 +62,8 @@
         "@papit/polygon": "0.0.2",
         "@papit/polygon-intersection": "0.0.2",
         "@papit/theme": "0.0.3",
-        "@types/node": "22.10.2",
-        "typescript": "5.9.3"
+        "@types/node": "25.9.13",
+        "typescript": "6.0.3"
     },
     "browserslist": [
         "defaults",

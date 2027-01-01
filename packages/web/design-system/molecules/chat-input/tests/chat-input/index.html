@@ -1,0 +1,22 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>chat-input test</title>
+
+    <script type="module" defer src="main.js"></script>
+    <style>
+        body { padding-block-start: 30rem; }
+        pap-chat-input { margin-block-end: 1rem; }
+    </style>
+</head>
+
+<body>
+    <pap-chat-input id="base" aria-label="Message to Ada"></pap-chat-input>
+    <pap-chat-input id="game" actions="" placeholder="Say something" maxlength="10"></pap-chat-input>
+    <pap-chat-input id="images" accept="image/*, .pdf" actions="attach send" enter="newline"></pap-chat-input>
+    <input id="after" aria-label="After">
+</body>
+
+</html>

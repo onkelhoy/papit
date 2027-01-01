@@ -25,10 +25,15 @@
         "declaration": true,
         "resolveJsonModule": true,
         "allowJs": true,
-        "baseUrl": "src",
+        "types": [
+            "*"
+        ],
         "paths": {
             "@papit/splitter": [
-                "./index"
+                "./src/index"
+            ],
+            "*": [
+                "./src/*"
             ]
         },
         "sourceMap": true,

@@ -22,10 +22,15 @@
         "declaration": true,
         "resolveJsonModule": true,
         "allowJs": true,
-        "baseUrl": "src",
+        "types": [
+            "*"
+        ],
         "paths": {
             "@papit/webrtc": [
-                "./index"
+                "./src/index"
+            ],
+            "*": [
+                "./src/*"
             ]
         },
         "sourceMap": true,

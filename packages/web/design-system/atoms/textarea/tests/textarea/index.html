@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>textarea test</title>
+
+    <script type="module" defer src="main.js"></script>
+</head>
+
+<body>
+    <pap-textarea id="base" aria-label="Base"></pap-textarea>
+    <pap-textarea id="max" aria-label="Max" rows="2" max-rows="5"></pap-textarea>
+    <pap-textarea id="fixed" aria-label="Fixed" mode="fixed"></pap-textarea>
+    <pap-textarea id="scalable" aria-label="Scalable" scalable></pap-textarea>
+
+    <form>
+        <fieldset>
+            <label for="field">Message</label>
+            <span id="hint">Be nice</span>
+            <pap-textarea id="field" name="message" defaultvalue="hello" required aria-describedby="hint"></pap-textarea>
+        </fieldset>
+        <button id="submit">Send</button>
+        <button id="reset" type="reset">Reset</button>
+    </form>
+</body>
+
+</html>

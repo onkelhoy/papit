@@ -1,0 +1,225 @@
+:host {
+    display: block;
+    inline-size: 100%;
+    color: var(--text);
+}
+
+:host([hidden]),
+[hidden] {
+    display: none !important;
+}
+
+/* text and buttons share a line while there's room, toolbar and files have their own */
+pap-text-editor::part(wrapper) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+pap-text-editor::part(canvas) {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+}
+
+[slot="toolbar"] {
+    flex: 1 0 100%;
+    min-inline-size: 0;
+}
+
+.wrapper[data-dragging="true"] pap-text-editor {
+    outline: 2px dashed var(--focus-color, AccentColor);
+    outline-offset: 2px;
+}
+
+[part="actions"] {
+    display: flex;
+    gap: var(--space-1, 0.25rem);
+    margin-inline-start: auto;
+    padding: var(--space-1, 0.25rem);
+
+    pap-button {
+        inline-size: var(--space-8, 2rem);
+        block-size: var(--space-8, 2rem);
+
+        &[disabled] {
+            opacity: 0.4;
+        }
+
+        &[aria-pressed="true"],
+        &[aria-expanded="true"] {
+            background-color: color-mix(in oklch, var(--primary, CanvasText) 14%, transparent);
+            box-shadow: inset 0 -2px 0 var(--primary, CanvasText);
+        }
+    }
+
+    pap-icon {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        color: inherit;
+    }
+}
+
+[part="files"] {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem);
+    margin: 0;
+    padding: var(--space-2, 0.5rem);
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2, 0.5rem);
+        max-inline-size: 100%;
+        box-sizing: border-box;
+        padding: var(--space-1, 0.25rem);
+        border: 1px solid var(--foreground-light, light-dark(oklch(52% 0 0), oklch(62% 0 0)));
+        border-radius: var(--radius-small, 4px);
+        font-size: 0.875rem;
+    }
+
+    img,
+    li > pap-icon {
+        flex: none;
+        inline-size: 2rem;
+        block-size: 2rem;
+        object-fit: cover;
+        border-radius: var(--radius-small, 4px);
+    }
+
+    li > pap-icon {
+        padding: 0.375rem;
+        box-sizing: border-box;
+    }
+
+    .name {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-inline-size: 12rem;
+    }
+
+    .size {
+        flex: none;
+        color: var(--text-secondary);
+    }
+
+    button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-small, 4px);
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover {
+            background-color: color-mix(in oklch, currentColor 12%, transparent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--focus-color, AccentColor);
+        }
+
+        pap-icon {
+            inline-size: 1rem;
+            block-size: 1rem;
+        }
+    }
+}
+
+.refused {
+    margin: var(--space-1, 0.25rem) 0 0;
+    font-size: 0.875rem;
+    color: var(--error, light-dark(oklch(50% 0.22 25), oklch(65% 0.22 25)));
+
+    &:empty {
+        display: none;
+    }
+}
+
+.status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+pap-popover {
+    border: 1px solid var(--foreground-light, light-dark(oklch(52% 0 0), oklch(62% 0 0)));
+    border-radius: var(--radius-small, 4px);
+    background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
+    color: var(--text);
+}
+
+#picker {
+    --emoji-picker-background: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
+
+    > * {
+        box-sizing: border-box;
+        inline-size: min(22rem, 100vw - 2rem);
+        block-size: min(24rem, 100vh - 2rem);
+        padding: var(--space-3, 0.75rem);
+    }
+}
+
+/* zoomed in, or a phone on its side: there's no room above or below the button */
+@media (max-height: 34rem) {
+    #picker {
+        position: fixed;
+        position-area: none;
+        inset: 0;
+        margin: auto;
+        inline-size: fit-content;
+        block-size: fit-content;
+        justify-self: auto;
+    }
+}
+
+[role="listbox"] {
+    margin: 0;
+    padding: var(--space-1, 0.25rem);
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2, 0.5rem);
+        padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+        border-radius: var(--radius-small, 4px);
+        cursor: pointer;
+
+        &:hover {
+            background-color: color-mix(in oklch, currentColor 8%, transparent);
+        }
+
+        /* a line as well as a colour */
+        &[aria-selected="true"] {
+            background-color: color-mix(in oklch, currentColor 14%, transparent);
+            box-shadow: inset 2px 0 0 var(--primary, CanvasText);
+        }
+    }
+
+    .emoji {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+}
+
+@media (forced-colors: active) {
+    li[aria-selected="true"],
+    pap-button[aria-pressed="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}

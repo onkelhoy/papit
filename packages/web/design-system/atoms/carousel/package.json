@@ -84,9 +84,9 @@
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.12",
         "@papit/theme": "0.0.3",
-        "@playwright/test": "1.64.1",
-        "playwright": "1.64.1",
-        "typescript": "5.9.3"
+        "@playwright/test": "1.66.1",
+        "playwright": "1.66.1",
+        "typescript": "6.0.3"
     },
     "browserslist": [
         "defaults",

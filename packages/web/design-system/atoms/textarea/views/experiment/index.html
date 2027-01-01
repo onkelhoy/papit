@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Textarea | experiment</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+
+    <script defer type="module" src="main.js"></script>
+</head>
+
+<body>
+    <h1>Textarea | experiment</h1>
+    <section>
+        <h2>Grows with the text</h2>
+        <pap-codeblock>
+            <pap-textarea aria-label="Message" placeholder="Write more than four lines"></pap-textarea>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Stops at 8 rows</h2>
+        <pap-codeblock>
+            <pap-textarea aria-label="Notes" rows="2" max-rows="8"></pap-textarea>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Fixed</h2>
+        <pap-codeblock>
+            <pap-textarea aria-label="Address" mode="fixed"></pap-textarea>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Scalable: both, x, y</h2>
+        <pap-codeblock>
+            <pap-textarea aria-label="Both" scalable></pap-textarea>
+            <pap-textarea aria-label="Sideways" scalable="x"></pap-textarea>
+            <pap-textarea aria-label="Height" scalable="y"></pap-textarea>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Form</h2>
+        <pap-codeblock>
+            <form onsubmit="return false">
+                <label for="comment">Comment, at least 10 characters</label>
+                <pap-textarea id="comment" name="comment" required minlength="10"></pap-textarea>
+                <button>Send</button>
+                <button type="reset">Reset</button>
+            </form>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Readonly and disabled</h2>
+        <pap-codeblock>
+            <pap-textarea aria-label="Readonly" readonly value="You can read and copy this"></pap-textarea>
+            <pap-textarea aria-label="Disabled" disabled value="Not available"></pap-textarea>
+        </pap-codeblock>
+    </section>
+</body>
+
+</html>

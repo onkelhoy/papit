@@ -98,12 +98,12 @@ describe("generated react-wrapper.tsx typechecks against @types/react", () => {
     });
     after(() => fs.rmSync(root, { recursive: true, force: true }));
 
-    // baseUrl "src" as in every web package: a bare `react` import must not resolve to the generated file
-    it("the fixture's react-wrapper.tsx and a usage of it compile with no errors under baseUrl src", () => {
+    // "*" mapped to src as in every web package: a bare `react` import must not resolve to the generated file
+    it("the fixture's react-wrapper.tsx and a usage of it compile with no errors when * maps to src", () => {
         const diagnostics = typecheck(
             [path.join(root, "src/react-wrapper.tsx"), path.join(root, "src/usage.tsx")],
             {},
-            { baseUrl: path.join(root, "src"), paths: { "@tmp/fixture": ["./index.ts"] } },
+            { paths: { "@tmp/fixture": [path.join(root, "src/index.ts")], "*": [path.join(root, "src/*")] } },
         );
         assert.deepStrictEqual(diagnostics, []);
     });

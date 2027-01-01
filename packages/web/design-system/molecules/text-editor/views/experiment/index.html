@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextEditor | experiment</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+
+    <script defer type="module" src="main.js"></script>
+</head>
+
+<body>
+    <h1>TextEditor | experiment</h1>
+    <section>
+        <h2>Everything, and what it's worth in markdown</h2>
+        <pap-codeblock>
+            <pap-text-editor id="full" aria-label="Article" max-rows="20" value="# A title
+
+Some **bold**, *italic* and ~~struck~~ text with `code`.
+
+- a list
+  - with a list in it
+- [x] and a task
+
+> Someone said this">
+                <pap-text-editor-toolbar slot="toolbar"></pap-text-editor-toolbar>
+            </pap-text-editor>
+            <pre id="markdown"></pre>
+            <script>
+                const full = document.querySelector("#full");
+                full.addEventListener("state", () => {
+                    document.querySelector("#markdown").textContent = full.value;
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>A few tools, and one of your own</h2>
+        <pap-codeblock>
+            <pap-text-editor id="comment" aria-label="Comment" rows="2" placeholder="Say something">
+                <pap-text-editor-toolbar slot="toolbar" tools="bold italic | link">
+                    <button type="button" data-command="shout">SHOUT</button>
+                </pap-text-editor-toolbar>
+            </pap-text-editor>
+            <script>
+                customElements.whenDefined("pap-text-editor").then(() => {
+                    const shout = run => ({ ...run, text: run.text.toUpperCase() });
+                    document.querySelector("#comment").register("shout", {
+                        key: "Mod+Shift+U",
+                        run: state => ({ ...state, lines: state.lines.map(line => ({ ...line, runs: line.runs.map(shout) })) }),
+                    });
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Called from your own buttons</h2>
+        <pap-codeblock>
+            <pap-text-editor id="remote" aria-label="Note" rows="2" value="Select something and press a button"></pap-text-editor>
+            <button type="button" id="make-bold">Bold</button>
+            <button type="button" id="add-date">Insert today</button>
+            <script>
+                const remote = document.querySelector("#remote");
+                document.querySelector("#make-bold").addEventListener("click", () => remote.run("bold"));
+                document.querySelector("#add-date").addEventListener("click", () => remote.insert(`**${new Date().toLocaleDateString()}**`));
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Chat in a game: no tools, Enter sends</h2>
+        <pap-codeblock>
+            <div id="log" role="log" aria-label="Messages"></div>
+            <pap-text-editor id="chat" aria-label="Message" rows="1" max-rows="5" enter="send" placeholder="Message, **markdown** works"></pap-text-editor>
+            <script>
+                document.querySelector("#chat").addEventListener("send", e => {
+                    const message = document.createElement("pap-markdown");
+                    message.content = e.detail.value;
+                    document.querySelector("#log").append(message);
+                });
+            </script>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>The markdown behind it</h2>
+        <pap-codeblock>
+            <pap-text-editor aria-label="Source" view="markdown" value="Some **bold** text">
+                <pap-text-editor-toolbar slot="toolbar" tools="bold italic | source"></pap-text-editor-toolbar>
+            </pap-text-editor>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Form</h2>
+        <pap-codeblock>
+            <form onsubmit="return false">
+                <label for="story">Story, required, at most 40 characters</label>
+                <pap-text-editor id="story" name="story" required maxlength="40" scalable="y"></pap-text-editor>
+                <button>Send</button>
+                <button type="reset">Reset</button>
+            </form>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Fixed, readonly and disabled</h2>
+        <pap-codeblock>
+            <pap-text-editor aria-label="Fixed" mode="fixed" rows="2" value="Fixed at two rows"></pap-text-editor>
+            <pap-text-editor aria-label="Readonly" readonly rows="1" value="Can be **read** and copied"></pap-text-editor>
+            <pap-text-editor aria-label="Disabled" disabled rows="1" value="Not available"></pap-text-editor>
+        </pap-codeblock>
+    </section>
+</body>
+
+</html>

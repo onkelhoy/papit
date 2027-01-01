@@ -64,8 +64,8 @@
     },
     "devDependencies": {
         "@papit/bundle-ts": "0.0.6",
-        "typescript": "5.9.3",
-        "@types/node": "22.10.2"
+        "typescript": "6.0.3",
+        "@types/node": "25.9.13"
     },
     "browserslist": [
         "defaults",

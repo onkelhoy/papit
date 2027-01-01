@@ -1,0 +1,100 @@
+:host {
+    display: block;
+    inline-size: 100%;
+    color: var(--text);
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+[part="wrapper"] {
+    display: grid;
+}
+
+/* In auto mode a hidden copy of the text shares the grid cell, so the cell is as tall as the text.
+   Everything that affects wrapping has to be the same on both. */
+textarea,
+[data-mode="auto"]::after {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--textarea-padding, var(--space-2, 0.5rem));
+    border: 1px solid var(--textarea-border, var(--foreground-light, light-dark(oklch(52% 0 0), oklch(62% 0 0))));
+    font: inherit;
+    line-height: 1.5;
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[data-mode="auto"]::after {
+    content: attr(data-value) " ";
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+    /* the copy never makes the field wider, only taller */
+    inline-size: 0;
+    min-inline-size: 100%;
+    max-block-size: calc(var(--_max-rows) * 1lh + 2 * var(--textarea-padding, var(--space-2, 0.5rem)) + 2px);
+}
+
+textarea {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-block-size: 1.5rem;
+    overflow-y: auto;
+    resize: none;
+    border-radius: var(--textarea-radius, 4px);
+    background-color: var(--textarea-background, var(--shade-1, light-dark(white, black)));
+    color: inherit;
+}
+
+[data-scalable="true"] textarea {
+    resize: both;
+}
+
+[data-scalable="x"] textarea {
+    resize: horizontal;
+}
+
+[data-scalable="y"] textarea {
+    resize: vertical;
+}
+
+textarea::placeholder {
+    color: var(--text-secondary, light-dark(oklch(42% 0 0), oklch(62% 0 0)));
+    opacity: 1;
+}
+
+/* sideways there has to be something to grow into */
+[data-scalable="true"],
+[data-scalable="x"] {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+}
+
+textarea:focus-visible {
+    outline: 2px solid var(--focus-color, AccentColor);
+    outline-offset: 1px;
+}
+
+textarea[aria-invalid="true"] {
+    border-color: var(--error, light-dark(oklch(50% 0.22 25), oklch(65% 0.22 25)));
+}
+
+textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+[part="errors"] {
+    color: var(--error, light-dark(oklch(50% 0.22 25), oklch(65% 0.22 25)));
+}
+
+[part="states"] {
+    margin-block-start: var(--space-1, 0.25rem);
+    font-size: 0.875rem;
+}

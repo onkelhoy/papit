@@ -35,8 +35,8 @@
         "!packages/**/dist/**"
     ],
     "devDependencies": {
-        "esbuild": "0.27.2",
-        "typescript": "5.9.3",
+        "esbuild": "0.28.2",
+        "typescript": "6.0.3",
         "@papit/bundle-ts": "*",
         "@papit/bundle-js": "*",
         "@papit/arguments": "*",

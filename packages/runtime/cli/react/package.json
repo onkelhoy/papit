@@ -69,10 +69,10 @@
         "@papit/bundle-ts": "0.0.6",
         "@papit/switch": "0.1.14",
         "@papit/tabs": "0.1.12",
-        "@types/node": "22.10.2",
-        "@types/react": "19.3.0",
-        "react": "19.3.0",
-        "typescript": "5.9.3"
+        "@types/node": "25.9.13",
+        "@types/react": "19.3.4",
+        "react": "19.3.1",
+        "typescript": "6.0.3"
     },
     "browserslist": [
         "defaults",

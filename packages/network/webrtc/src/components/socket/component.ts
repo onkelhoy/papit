@@ -66,7 +66,7 @@ export class SocketLink extends Emitter implements Link {
       return true;
     }
 
-    this.ws!.send(bytes);
+    this.ws!.send(bytes as Uint8Array<ArrayBuffer>);
     return true;
   }
 
@@ -135,7 +135,7 @@ export class SocketLink extends Emitter implements Link {
     {
       const type = previous && previous !== this.me ? stale(bytes, previous) : null;
       if (type) this.debug("socket", `dropped a queued ${type}, it was sent under the previous socket id`, { previous });
-      else this.ws!.send(bytes);
+      else this.ws!.send(bytes as Uint8Array<ArrayBuffer>);
     }
   }
 
@@ -170,7 +170,7 @@ export class SocketLink extends Emitter implements Link {
 
       const resume = Message.Create({ type: SignalType.Resume, sender: id, receiver: SERVER }, this.token ? { peer: this.peer, token: this.token } : { peer: this.peer });
       this.resuming = { ref: resume.meta.id, id };
-      this.ws!.send(resume.toBinary(true));
+      this.ws!.send(resume.toBinary(true) as Uint8Array<ArrayBuffer>);
       return;
     }
 
