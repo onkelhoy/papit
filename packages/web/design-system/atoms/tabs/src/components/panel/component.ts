@@ -1,6 +1,6 @@
 // import statements 
 // system 
-import { context, CustomElement, generateUUID, html, property } from "@papit/web-component";
+import { generateUUID } from "@papit/web-component";
 
 // local 
 import sheet from "./style.css" with { type: "css" };
@@ -41,8 +41,6 @@ import { Helper } from "components/helper";
  */
 export class TabPanel extends Helper {
     static sheet = sheet;
-
-    @context({ attribute: "data-mode" }) mode: "scroll" | "default" = "default";
 
     connectedCallback(): void {
         super.connectedCallback();

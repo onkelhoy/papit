@@ -68,7 +68,7 @@
     "devDependencies": {
         "@papit/bundle-ts": "0.0.6",
         "@papit/switch": "0.1.14",
-        "@papit/tabs": "0.1.11",
+        "@papit/tabs": "0.1.12",
         "@types/node": "22.10.2",
         "@types/react": "19.3.0",
         "react": "19.3.0",

@@ -8,6 +8,7 @@ import "@papit/group";
 
 // local 
 import { Tab } from "components/tab/component";
+import { ScrollSpy } from "scroll-spy";
 import sheet from "./style.css" with { type: "css" };
 
 /**
@@ -28,8 +29,8 @@ import sheet from "./style.css" with { type: "css" };
  * discovered tab value is used as the initial `value` selection.
  *
  * ## Context
- * Provides `value` and `mode` as context properties consumed by child `Tab`
- * and `TabPanel` elements.
+ * Provides `value` as a context property consumed by child `Tab` and
+ * `TabPanel` elements.
  *
  * @element pap-tabs
  *
@@ -43,6 +44,8 @@ import sheet from "./style.css" with { type: "css" };
  * @attr {string} value - Value of the currently active tab.
  *
  * @csspart tablist - The `<pap-group>` element wrapping the tab buttons.
+ * @cssprop [--tabs-top=0px] - scroll mode: where the tablist sticks, for a page with its own sticky header
+ * @cssprop [--tabs-background=var(--background)] - scroll mode: background of the sticky tablist
  *
  * @example
  * ```html
@@ -73,13 +76,81 @@ export class Tabs extends CustomElement {
     @property({
         context: true,
         attribute: "value",
-        after(this: Tabs) {
+        after(this: Tabs, value: string | undefined, old: string | undefined) {
+            this.syncfocus();
+            // the first value is where the page starts, not a reason to scroll
+            if (old !== undefined && !this.spying) this.reveal();
             this.dispatchEvent(new Event("change"));
         }
     }) value?: string;
 
-    @property({ context: true }) mode: "scroll" | "default" = "default"; // TODO 
+    /**
+     * `"default"` shows the selected panel. `"scroll"` shows every panel below each
+     * other under a sticky tablist: scrolling selects the tab of the panel being
+     * read, and selecting a tab scrolls to its panel.
+     */
+    @property({
+        after(this: Tabs) {
+            this.syncmode();
+        }
+    }) mode: "scroll" | "default" = "default";
     @property({ attribute: "aria-label", rerender: true }) label?: string;
+
+    /** The value comes from scrolling, so there is nothing to scroll to. */
+    private spying = false;
+    private spy = new ScrollSpy(this, value => {
+        this.spying = true;
+        this.value = value;
+        this.spying = false;
+        this.showtab();
+    });
+
+    private get tablist() {
+        return this.shadowRoot?.querySelector<Group>("[part=\"tablist\"]") ?? null;
+    }
+    private get tabs() {
+        return Array.from(this.querySelectorAll<HTMLElement>(":scope > [role=\"tab\"]"));
+    }
+
+    connectedCallback(): void {
+        super.connectedCallback();
+        this.syncmode();
+    }
+
+    disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.spy.stop();
+    }
+
+    /** Scroll to the selected panel. Does nothing outside scroll mode. */
+    reveal() {
+        if (this.mode === "scroll" && this.value) this.spy.reveal(this.value);
+    }
+
+    private syncmode() {
+        const tablist = this.tablist;
+        if (this.mode === "scroll" && this.isConnected && tablist) this.spy.start(tablist);
+        else this.spy.stop();
+    }
+
+    /** Keyboard focus enters the tablist on the selected tab, also when it wasn't selected by focus. */
+    @bind
+    private syncfocus() {
+        const index = this.tabs.findIndex(tab => tab.getAttribute("value") === this.value);
+        if (index !== -1 && this.tablist) this.tablist["active"] = index;
+    }
+
+    /** Bring the selected tab into a tablist that is wider than its box. */
+    private showtab() {
+        const tablist = this.tablist;
+        const tab = this.tabs.find(tab => tab.getAttribute("value") === this.value);
+        if (!tablist || !tab) return;
+
+        const box = tablist.getBoundingClientRect();
+        const { left, right } = tab.getBoundingClientRect();
+        if (left < box.left) tablist.scrollLeft -= box.left - left;
+        else if (right > box.right) tablist.scrollLeft += right - box.right;
+    }
 
     @bind
     private handleslotchange(e: Event) {
@@ -106,7 +177,7 @@ export class Tabs extends CustomElement {
                 aria-orientation="${this.orientation}"
                 aria-label="${this.label ?? ""}"
             >
-                <slot name="tab"></slot>
+                <slot name="tab" @slotchange="${this.syncfocus}"></slot>
             </pap-group>
 
             <slot @slotchange="${this.handleslotchange}"></slot>

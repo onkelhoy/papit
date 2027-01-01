@@ -83,7 +83,7 @@
         "@playwright/test": "1.64.1",
         "playwright": "1.64.1",
         "@papit/router": "0.1.11",
-        "@papit/tabs": "0.1.11",
+        "@papit/tabs": "0.1.12",
         "typescript": "5.9.3"
     },
     "browserslist": [

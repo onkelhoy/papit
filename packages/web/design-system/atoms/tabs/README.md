@@ -67,10 +67,15 @@ distributes children into the correct slots.
 | `aria-orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Orientation passed to the inner tablist. |
 | `value`            | `string`                     | first tab      | Value of the currently active tab.       |
 | `aria-label`       | `string`                     | —              | Name of the tablist (property `label`).  |
+| `mode`             | `"default" \| "scroll"`      | `"default"`    | See [Scroll mode](#scroll-mode).         |
+
+| Method     | Description                                                       |
+| ---------- | ----------------------------------------------------------------- |
+| `reveal()` | Scroll to the selected panel. Does nothing outside scroll mode.   |
 
 | Event    | Description                                                    |
 | -------- | -------------------------------------------------------------- |
-| `change` | `value` changed, by the user or from code. Doesn't bubble.      |
+| `change` | `value` changed, by the user, by scrolling or from code. Doesn't bubble. |
 
 **CSS Part**
 
@@ -119,6 +124,29 @@ A content panel. Visibility is CSS-driven using the `:state(selected)` custom st
 
 ---
 
+# Scroll mode
+
+With `mode="scroll"` every panel shows, below each other, and the tablist sticks to the top. Scrolling selects the tab of the panel being read. Selecting a tab, or setting `value`, scrolls to its panel.
+
+```html
+<pap-tabs mode="scroll">
+  <pap-tab value="intro">Intro</pap-tab>
+  <pap-tab value="details">Details</pap-tab>
+
+  <pap-tabpanel value="intro">A long text…</pap-tabpanel>
+  <pap-tabpanel value="details">Another long text…</pap-tabpanel>
+</pap-tabs>
+```
+
+It follows the page, or the closest element around the tabs that scrolls. The scroll is smooth unless the user prefers reduced motion. An initial `value` selects its tab but doesn't scroll the page.
+
+| CSS property        | Default             | Description                                                            |
+| ------------------- | ------------------- | ---------------------------------------------------------------------- |
+| `--tabs-top`        | `0px`               | Where the tablist sticks, for a page with a sticky header of its own.  |
+| `--tabs-background` | `var(--background)` | Background of the sticky tablist.                                      |
+
+---
+
 # Accessibility
 
 This component follows the [WAI-ARIA Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
@@ -153,7 +181,7 @@ This component follows the [WAI-ARIA Tabs pattern](https://www.w3.org/WAI/ARIA/a
 
 ## Show/hide panels
 
-Panel visibility is entirely CSS-driven. The recommended approach:
+Panel visibility is entirely CSS-driven, and built in. This is the same as the default, so change it to style your own (it also hides panels in scroll mode, leave it out there):
 
 ```css
 pap-tabpanel {

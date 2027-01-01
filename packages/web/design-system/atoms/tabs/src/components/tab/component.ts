@@ -1,6 +1,6 @@
 // import statements 
 // system 
-import { bind, context, CustomElement, generateUUID, html, property } from "@papit/web-component";
+import { bind, generateUUID } from "@papit/web-component";
 
 // atoms 
 import "@papit/button";
@@ -48,8 +48,6 @@ import { Helper } from "components/helper";
 export class Tab extends Helper {
     static sheet = sheet;
 
-    @context mode: "scroll" | "default" = "default";
-
     connectedCallback(): void {
         super.connectedCallback();
 
@@ -75,7 +73,12 @@ export class Tab extends Helper {
         if (e && e.target !== this) return;
 
         if (!this.tabs) return;
-        if (this.tabs.value === this.value) return;
+        if (this.tabs.value === this.value)
+        {
+            // in scroll mode the selected panel can be scrolled half past
+            if (e.type === "click") this.tabs.reveal();
+            return;
+        }
 
         this.tabs.value = this.value;
     }

@@ -10,7 +10,7 @@
         "wai-aria",
         "a11y"
     ],
-    "version": "0.1.11",
+    "version": "0.1.12",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",

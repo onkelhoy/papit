@@ -69,7 +69,7 @@
     "devDependencies": {
         "@papit/button": "0.1.11",
         "@papit/switch": "0.1.14",
-        "@papit/tabs": "0.1.11",
+        "@papit/tabs": "0.1.12",
         "@types/node": "22.10.2"
     },
     "browserslist": [
