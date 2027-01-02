@@ -1,5 +1,7 @@
 import { js as lexer } from "@papit/lexer";
 
+import { escape } from "./escape";
+
 function dedent(code: string): string {
     const lines = code.split("\n");
 
@@ -22,7 +24,7 @@ function dedent(code: string): string {
 export function js(content: string, indent: number) {
     const tokens = lexer(dedent(content));
     const value = tokens.map(token => {
-        let value = token.value;
+        const value = escape(token.value);
 
         switch (token.type)
         {

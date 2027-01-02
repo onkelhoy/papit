@@ -148,3 +148,32 @@ test.describe("@papit/codeblock", () => {
         expect(await block.evaluate(el => el.innerHTML)).toBe(before);
     });
 });
+
+test.describe("@papit/codeblock shows code, never runs it", () => {
+    const samples = {
+        comment: `<!-- <img src="x:" onerror="window.ran = true"> -->`,
+        attribute: `<b title='<img src="x:" onerror="window.ran = true">'>x</b>`,
+        "text script": `<script type="text/plain"><img src="x:" onerror="window.ran = true"></script>`,
+        script: `<script>const a = '<img src="x:" onerror="window.ran = true">';</script>`,
+        style: `<style>/* <img src="x:" onerror="window.ran = true"> */ a { color: red; }</style>`,
+    };
+    for (const [name, code] of Object.entries(samples))
+    {
+        test(name, async ({ page }) => {
+            const result = await page.evaluate(async code => {
+                const element = document.createElement("pap-codeblock") as any;
+                element.code = code;
+                document.body.append(element);
+                await new Promise(resolve => setTimeout(resolve, 200));
+                const output = element.shadowRoot.querySelector("[part=code] code");
+                return { ran: !!(window as any).ran, images: output.querySelectorAll("img").length, text: output.textContent };
+            }, code);
+            expect(result).toMatchObject({ ran: false, images: 0 });
+            expect(result.text).toContain("onerror");
+        });
+    }
+
+    test("the copy button has a name", async ({ page }) => {
+        await expect(page.locator("pap-codeblock").getByRole("button", { name: "Copy Code" })).toHaveCount(1);
+    });
+});

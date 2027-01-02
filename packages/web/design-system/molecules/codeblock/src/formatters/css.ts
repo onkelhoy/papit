@@ -1,6 +1,8 @@
 import { Stack } from "@papit/data-structure";
 import { css as lexer } from "@papit/lexer";
 
+import { escape } from "./escape";
+
 export function css(content: string, indent: number) {
     const tokens = lexer(content);
 
@@ -9,11 +11,11 @@ export function css(content: string, indent: number) {
         switch (token.type)
         {
             case "selector":
-                return `<div class="block"><span class="variable">${token.value}</span>`;
+                return `<div class="block"><span class="variable">${escape(token.value)}</span>`;
             case "atRule":
-                return `<div class="block"><span class="atrule">${token.value}</span>`;
+                return `<div class="block"><span class="atrule">${escape(token.value)}</span>`;
             case "property":
-                return `<div class="block"><span class="property" style="padding-left: ${stack.size}rem;">${token.value}</span>`;
+                return `<div class="block"><span class="property" style="padding-left: ${stack.size}rem;">${escape(token.value)}</span>`;
             case "braceOpen":
                 stack.push(1);
                 return '<span class="symbol"> {</span><div>';
@@ -25,9 +27,9 @@ export function css(content: string, indent: number) {
             case "semicolon":
                 return '<span class="symbol">;</span></div>';
             case "value":
-                return `<span class="value"> ${token.value}</span>`;
+                return `<span class="value"> ${escape(token.value)}</span>`;
             case "comment":
-                return `<div class="block"><span class="comment">/* ${token.value.trim()} */</span></div>`;
+                return `<div class="block"><span class="comment">/* ${escape(token.value.trim())} */</span></div>`;
         }
     })
 
