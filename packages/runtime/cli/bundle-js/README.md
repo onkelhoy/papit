@@ -104,6 +104,14 @@ function hasChanged(location: string, filenames: string[], options?: { tempSuffi
 
 Compares file modification times against `.temp/mstime.<tempSuffix>.json` and saves the new times. Always includes package.json and tsconfig.json. Default filter: `.css`, `.js`, `.ts`, `.json` and similar.
 
+### `staticImports`
+
+```ts
+function staticImports(file: string): Promise<string[]>
+```
+
+What a built module imports as soon as it loads, as written in it. Dynamic imports are left out.
+
 ### Helpers
 
 | Function | Description |
