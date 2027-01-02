@@ -12,7 +12,7 @@
         "townscaper",
         "relax"
     ],
-    "version": "0.0.1",
+    "version": "0.0.2",
     "scripts": {
         "build": "npx @papit/build --error",
         "watch": "tsc -w",
@@ -59,7 +59,7 @@
     },
     "dependencies": {
         "@papit/random": "0.0.1",
-        "@papit/vector": "0.1.0"
+        "@papit/vector": "0.1.1"
     },
     "devDependencies": {
         "@papit/theme": "0.0.3",

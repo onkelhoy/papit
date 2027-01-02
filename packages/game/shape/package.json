@@ -7,7 +7,7 @@
         "typescript",
         "shape"
     ],
-    "version": "0.0.5",
+    "version": "0.0.6",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -53,8 +53,8 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/polygon": "0.0.2",
-        "@papit/vector": "0.1.0"
+        "@papit/polygon": "0.0.3",
+        "@papit/vector": "0.1.1"
     },
     "devDependencies": {
         "@playwright/test": "1.66.1",

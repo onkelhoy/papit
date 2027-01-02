@@ -10,7 +10,7 @@
         "webgpu",
         "camera"
     ],
-    "version": "0.3.0",
+    "version": "0.3.1",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -56,8 +56,8 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/matrix": "0.0.4",
-        "@papit/vector": "0.1.0"
+        "@papit/matrix": "0.0.5",
+        "@papit/vector": "0.1.1"
     },
     "devDependencies": {
         "@papit/codeblock": "0.1.21",

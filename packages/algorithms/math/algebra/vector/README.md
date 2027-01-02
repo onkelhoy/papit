@@ -168,7 +168,7 @@ const v2 = Vector3.add(a, b);
 const v3 = Vector3.lerp(a, b, 0.5);
 ```
 
-Static helpers automatically clone vectors.
+Static helpers automatically clone vectors. Creating a vector costs about three times an `add`, so in a hot loop keep one around and mutate it.
 
 ---
 

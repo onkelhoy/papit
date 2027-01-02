@@ -1037,3 +1037,52 @@ describe("depth range", () => {
     close(depth(m, -10), 1);
   });
 });
+
+describe("fast paths agree with the general one", () => {
+    const values = Array.from({ length: 16 }, (_, i) => Math.sin(i + 1) * 3);
+    const near = (actual, expected) => {
+        assert.strictEqual(actual.length, expected.length);
+        for (let i = 0; i < expected.length; i++) assert.ok(Math.abs(actual[i] - expected[i]) < 1e-12, `${i}: ${actual[i]} and ${expected[i]}`);
+    };
+
+    it("Matrix3 multiply, also with itself", () => {
+        const data = values.slice(0, 9), other = values.slice(7, 16);
+        near(new Matrix3(data).multiply(new Matrix3(other)), new Matrix(data, 3, 3).multiply(new Matrix(other, 3, 3)));
+
+        const m = new Matrix3(data);
+        near(m.multiply(m), new Matrix(data, 3, 3).multiply(new Matrix(data, 3, 3)));
+    });
+
+    it("translate, scale and rotate equal multiplying by that matrix, for any size", () => {
+        for (const size of [2, 3, 4])
+        {
+            const last = size - 1;
+            const data = values.slice(0, size * size);
+            const offset = values.slice(0, last), factors = values.slice(3, 3 + last);
+
+            const translation = new MatrixN(size), scaling = new MatrixN(size), rotation = new MatrixN(size);
+            for (let i = 0; i < last; i++)
+            {
+                translation[last * size + i] = offset[i];
+                scaling[i * size + i] = factors[i];
+            }
+            rotation[0] = rotation[last * size + last] = Math.cos(0.7);
+            rotation[last] = Math.sin(0.7);
+            rotation[last * size] = -Math.sin(0.7);
+
+            near(new MatrixN(data).translate(offset), new MatrixN(data).multiply(translation));
+            near(new MatrixN(data).scale(factors), new MatrixN(data).multiply(scaling));
+            near(new MatrixN(data).rotate(0.7, [0, last]), new MatrixN(data).multiply(rotation));
+        }
+    });
+
+    it("a clone is its own copy and keeps its class and size", () => {
+        const m = new Matrix4(values), copy = m.clone;
+        copy[0] = 99;
+        assert.ok(copy instanceof Matrix4);
+        assert.strictEqual(m[0], values[0]);
+
+        const wide = new Matrix([1, 2, 3, 4, 5, 6], 2, 3).clone;
+        assert.deepStrictEqual([wide.rows, wide.cols, ...wide], [2, 3, 1, 2, 3, 4, 5, 6]);
+    });
+});

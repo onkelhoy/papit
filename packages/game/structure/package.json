@@ -10,7 +10,7 @@
         "townscaper",
         "modular"
     ],
-    "version": "0.0.2",
+    "version": "0.0.3",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -57,12 +57,12 @@
     },
     "dependencies": {
         "@papit/corner-lookup": "0.0.1",
-        "@papit/game-engine": "0.3.0",
-        "@papit/game-mesh": "0.0.2",
-        "@papit/irregular-grid": "0.0.1",
+        "@papit/game-engine": "0.3.1",
+        "@papit/game-mesh": "0.0.3",
+        "@papit/irregular-grid": "0.0.2",
         "@papit/marching-cubes": "0.0.1",
         "@papit/random": "0.0.1",
-        "@papit/vector": "0.1.0",
+        "@papit/vector": "0.1.1",
         "@papit/wave-function-collapse": "0.0.1"
     },
     "devDependencies": {
@@ -72,7 +72,7 @@
         "@papit/theme": "0.0.3",
         "@papit/translator": "0.1.2",
         "@papit/codeblock": "0.1.21",
-        "@papit/triangle-intersection": "0.0.2"
+        "@papit/triangle-intersection": "0.0.3"
     },
     "browserslist": [
         "defaults",

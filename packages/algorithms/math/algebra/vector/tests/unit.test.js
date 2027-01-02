@@ -295,3 +295,53 @@ describe("float64 storage", () => {
         assert.throws(() => v.toFloat32(new Float32Array(2)), RangeError);
     });
 });
+
+describe("every kind of input", () => {
+    const inputs = {
+        vector: new Vector3(4, 5, 6),
+        array: [4, 5, 6],
+        float32: new Float32Array([4, 5, 6]),
+        object: { x: 4, y: 5, z: 6 },
+        ordered: { c: 6, a: 4, b: 5, order: ["a", "b", "c"] },
+        longer: [4, 5, 6, 7],
+    };
+
+    for (const [name, input] of Object.entries(inputs))
+    {
+        it(`gives the same result: ${name}`, () => {
+            const v = new Vector3(1, 2, 3);
+            assert.deepStrictEqual([...v.clone.add(input)], [5, 7, 9]);
+            assert.deepStrictEqual([...v.clone.subtract(input)], [-3, -3, -3]);
+            assert.deepStrictEqual([...v.clone.multiply(input)], [4, 10, 18]);
+            assert.deepStrictEqual([...v.clone.divide(input)], [1 / 4, 2 / 5, 3 / 6]);
+            assert.deepStrictEqual([...v.clone.lerp(input, 1)], [4, 5, 6]);
+            assert.deepStrictEqual([...v.clone.cross(input)], [-3, 6, -3]);
+            assert.strictEqual(v.dot(input), 32);
+            assert.strictEqual(Vector3.dot(v, input), 32);
+            assert.strictEqual(Vector3.distance(v, input), Math.sqrt(27));
+        });
+    }
+
+    it("repeats a shorter input", () => {
+        const v = new Vector3(1, 2, 3);
+        assert.strictEqual(v.dot([2, 1]), 2 + 2 + 6);
+        assert.deepStrictEqual([...v.clone.lerp([3, 4], 1)], [3, 4, 3]);
+        assert.strictEqual(Vector3.distance(v, [1, 2]), 2);
+        assert.strictEqual(Vector3.distance(v, 1), Math.sqrt(5));
+    });
+
+    it("can be its own operand", () => {
+        const v = new Vector3(1, 2, 3);
+        assert.deepStrictEqual([...v.multiply(v)], [1, 4, 9]);
+        assert.deepStrictEqual([...v.subtract(v)], [0, 0, 0]);
+    });
+
+    it("refuses a dimension that is not a whole number", () => {
+        for (const dimension of [-1, 1.5, NaN]) assert.throws(() => new Vector(dimension), RangeError);
+    });
+
+    it("rotations chain", () => {
+        const v = new Vector3(1, 0, 0);
+        assert.strictEqual(v.rotateX(1).rotateY(1).rotateZ(1), v);
+    });
+});

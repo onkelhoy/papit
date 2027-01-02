@@ -7,7 +7,7 @@
         "typescript",
         "matrix"
     ],
-    "version": "0.0.4",
+    "version": "0.0.5",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -51,7 +51,7 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/vector": "0.1.0"
+        "@papit/vector": "0.1.1"
     },
     "devDependencies": {
         "@types/node": "25.9.13",

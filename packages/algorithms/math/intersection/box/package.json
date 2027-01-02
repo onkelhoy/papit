@@ -11,7 +11,7 @@
         "3d",
         "collision"
     ],
-    "version": "0.0.2",
+    "version": "0.0.3",
     "scripts": {
         "build": "npx @papit/build --error",
         "watch": "tsc -w",
@@ -57,11 +57,11 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/vector": "0.1.0"
+        "@papit/vector": "0.1.1"
     },
     "devDependencies": {
-        "@papit/game-engine": "0.3.0",
-        "@papit/game-shape": "0.0.5",
+        "@papit/game-engine": "0.3.1",
+        "@papit/game-shape": "0.0.6",
         "@papit/theme": "0.0.3",
         "@types/node": "25.9.13",
         "typescript": "7.1.2"
