@@ -112,7 +112,7 @@ export class Sidebar extends CustomElementInternals {
         return html`
             <pap-tooltip id="menu-btn-tooltip" marker="false" placement="right" instant>${this.open ? this.t("Close sidebar") : this.t("Open sidebar")}</pap-tooltip>
             <div part="panel" role="complementary">
-                <div part="container" role="panel">
+                <div part="container">
                     <header part="header">
                         <div>
                             <slot name="header"></slot>
