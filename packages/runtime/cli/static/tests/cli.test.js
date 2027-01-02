@@ -142,6 +142,12 @@ describe("papit-static CLI, default page folder", () => {
         assert.strictEqual(result.status, 0, result.stderr + result.stdout);
     });
 
+    it("preloads the modules behind a page's script, and only those", () => {
+        const links = [...read(path.join(out, "index.html")).matchAll(/<link[^>]*rel="modulepreload"[^>]*>/g)].map(([link]) => link.match(/href="([^"]*)"/)[1]);
+        assert.deepStrictEqual(links.sort(), ["/papit/lib/@fake/app/lib/bundle.js", "/papit/lib/@fake/base/lib/bundle.js", "/papit/lib/fake-ext/dist/index.js", "/papit/lib/fake-sub/index.js"]);
+        assert.ok(read(path.join(out, "index.html")).indexOf('type="importmap"') < read(path.join(out, "index.html")).indexOf('rel="modulepreload"'));
+    });
+
     it("writes .nojekyll", () => {
         assert.ok(fs.existsSync(path.join(out, ".nojekyll")));
     });

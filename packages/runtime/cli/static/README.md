@@ -77,6 +77,7 @@ The workspace graph, assets and translations come from `meta()` in `@papit/serve
 ## Limits
 
 - Only `fetch` goes through the asset map. A root-absolute `<img src>` or CSS `url()` isn't rewritten.
+- The modules behind a page's scripts are listed in its head (`modulepreload`), so the browser loads them at once instead of level by level. Dynamic imports are left out.
 - Page scripts are bundled with `@papit/bundle-js`, which needs the package to have a `tsconfig.json` and a `src/` folder.
 - A page that loads other folders at runtime (e.g. a router pointing at sibling `views/`) only finds what the page folder holds.
 - A static host has no `x-router` raw-HTML response, so a router fetching a page gets the merged page.

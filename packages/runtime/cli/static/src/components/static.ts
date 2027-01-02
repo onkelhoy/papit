@@ -6,7 +6,7 @@ import { Arguments } from "@papit/arguments";
 import { Information, type PackageNode } from "@papit/information";
 import { Terminal } from "@papit/terminal";
 import { Element } from "@papit/html";
-import { getESOptions, jsBundle } from "@papit/bundle-js";
+import { getESOptions, jsBundle, staticImports } from "@papit/bundle-js";
 import { createInline, meta, rewriteCssImports } from "@papit/server";
 
 import {
@@ -140,6 +140,7 @@ export async function build(options: StaticOptions): Promise<StaticResult> {
         // the page folder
         const scriptExternals = [node.name, ...node.externals, ...Object.keys(imports)].flatMap(name => [name, name + "/*"]);
         const pages: string[] = [];
+        const documents: { document: ReturnType<typeof createInline>; target: string }[] = [];
         for (const file of crawl(folder, output, new Set(assetFolders)))
         {
             const relative = path.relative(folder, file);
@@ -173,13 +174,20 @@ export async function build(options: StaticOptions): Promise<StaticResult> {
                     const src = script.getAttribute("src");
                     if (typeof src === "string" && !src.includes("://") && /\.tsx?$/.test(src)) script.setAttribute("src", src.replace(/\.tsx?$/, ".js"));
                 }
-                write(target, document.outerHTML);
+                documents.push({ document, target });
                 pages.push(relative.split(path.sep).join("/"));
             }
             else
             {
                 copyFile(file, target);
             }
+        }
+
+        // the pages, once every script they load is there
+        for (const { document, target } of documents)
+        {
+            await preload(document, target, output, base, importmap.imports);
+            write(target, document.outerHTML);
         }
 
         // CSS @imports of every copied stylesheet; resolving one can copy another package into
@@ -319,6 +327,43 @@ function inject(head: Element, shim: string) {
     script.textContent = shim;
 
     if (!placeholder) head.appendChild(script); // a custom --live-template without the placeholder
+}
+
+/**
+ * Lists the modules a page's scripts import, and what those import, in its head. Without it the
+ * browser finds them one level at a time, a round trip each.
+ */
+async function preload(document: ReturnType<typeof createInline>, page: string, output: string, base: string, imports: Record<string, string>) {
+    const locate = (specifier: string, from: string) => {
+        const url = imports[specifier];
+        if (url) return path.join(output, url.slice(base.length));
+        return /^\.{0,2}\//.test(specifier) && !specifier.startsWith("/") ? path.resolve(path.dirname(from), specifier) : undefined;
+    };
+
+    const scripts = [...document.querySelectorAll('script[type="module"]')]
+        .map(script => script.getAttribute("src"))
+        .filter((src): src is string => typeof src === "string" && !/^([a-z]+:|\/)/i.test(src))
+        .map(src => path.resolve(path.dirname(page), src));
+
+    const seen = new Set(scripts);
+    for (const file of seen) // grows while it runs
+    {
+        if (!SCRIPT.test(file) || !fs.existsSync(file)) continue;
+        for (const specifier of await staticImports(file))
+        {
+            const found = locate(specifier, file);
+            if (found && SCRIPT.test(found) && fs.existsSync(found)) seen.add(found);
+        }
+    }
+
+    for (const file of scripts) seen.delete(file);
+    for (const file of seen)
+    {
+        const link = document.createElement("link");
+        link.setAttribute("rel", "modulepreload");
+        link.setAttribute("href", base + path.relative(output, file).split(path.sep).join("/"));
+        document.head!.appendChild(link); // after the import map, which has to come before any module
+    }
 }
 
 // every file of the page folder, minus skipped folders and its own asset folders (published via public/)
