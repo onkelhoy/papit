@@ -29,6 +29,9 @@ import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode }
 
 // how long a page gets to fetch its content before it's shown anyway, in ms
 const TURN_WAIT = 120;
+// px, see handledocument
+const LOGO_HEIGHT = 141;
+const BADGE_HEIGHT = 20;
 
 /** A page the template can't hand objects to: it has no property bindings. */
 type Page = HTMLElement & { entry?: ShowcaseEntry; packages?: ShowcaseEntry[]; nodes?: ShowcaseTreeNode[] };
@@ -221,10 +224,18 @@ export class Showcase extends CustomElement {
         const pill = this.shadowRoot?.querySelector("[part=pill]");
         if (this.pillopen && pill && !e.composedPath().includes(pill)) this.pillopen = false;
     }
-    /** Points the links of a loaded markdown page at the pages of this site. */
+    /** Points the links of a loaded markdown page at the pages of this site, and keeps room for the images on top of a README. */
     @bind
     private handledocument(e: Event) {
-        for (const link of (e.currentTarget as HTMLElement).shadowRoot!.querySelectorAll<HTMLAnchorElement>("a[href]"))
+        const page = (e.currentTarget as HTMLElement).shadowRoot!;
+        // markdown has no image sizes, so without this the text moves down once they're there
+        for (const image of page.querySelectorAll("img"))
+        {
+            const height = image.alt === "Logo" ? LOGO_HEIGHT : /img\.shields\.io|\/badge\.svg/.test(image.src) ? BADGE_HEIGHT : undefined;
+            if (height) Object.assign(image.style, { display: "inline-block", height: `${height}px` });
+        }
+
+        for (const link of page.querySelectorAll<HTMLAnchorElement>("a[href]"))
         {
             // a heading on the same page
             if (link.getAttribute("href")!.startsWith("#")) continue;
