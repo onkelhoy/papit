@@ -14,6 +14,13 @@ export function isInsideRoot(location: string) {
     return relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
 }
 
+const PRIVATE = /^(\.git|\.env(\..*)?|\.npmrc|\.netrc|\.ssh|.*\.(pem|key))$/i;
+
+/** True for files that hold secrets, or anything in a folder that does: `.env`, `.git`, `.npmrc`, keys. Never served. */
+export function isPrivate(location: string) {
+    return path.relative(Information.root.location, path.resolve(location)).split(path.sep).some(segment => PRIVATE.test(segment));
+}
+
 /** The path part of a request url, without its query string or hash. */
 export function pathname(url: string) {
     return url.split(/[?#]/, 1)[0];
@@ -34,7 +41,7 @@ export function decodePath(url: string) {
 /**
  * Resolves a request to a file or folder: an absolute path inside the workspace, else the path
  * under the current folder, the package, then the workspace root.
- * @throws ForbiddenError (403) when the path resolves outside the workspace root
+ * @throws ForbiddenError (403) when the path resolves outside the workspace root, or to a private file
  */
 export function getURL(
     request: IncomingMessage,
@@ -75,6 +82,7 @@ export function getURL(
     }
 
     const data = get();
+    if (isPrivate(data.absolute)) throw new ForbiddenError(`"${request.url}" is private`);
     if (data.absolute.endsWith(path.sep)) data.absolute = data.absolute.slice(0, data.absolute.length - 1);
 
     return {

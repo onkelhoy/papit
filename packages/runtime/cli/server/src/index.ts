@@ -183,6 +183,7 @@ export async function setup() {
 };
 
 export { decodePath, getURL } from "components/http/url";
+export { isAllowedHost } from "components/http/host";
 
 export { createInline } from "components/html/inline";
 export { createMarkdown, wantsPreview } from "components/html/markdown";

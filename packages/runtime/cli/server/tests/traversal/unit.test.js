@@ -4,8 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Duplex } from "node:stream";
+import { Arguments } from "@papit/arguments";
 import { Information } from "@papit/information";
-import { decodePath, getURL, upgrade } from "@papit/server";
+import { decodePath, getURL, isAllowedHost, upgrade } from "@papit/server";
 
 const root = Information.root.location;
 
@@ -105,5 +106,30 @@ describe("decodePath", () => {
 
     it("an encoded ../ is still rejected once decoded", () => {
         assertForbidden(decodePath((depth + outsideFile).replaceAll("/", "%2f")));
+    });
+});
+
+describe("private files", () => {
+    for (const url of ["/.git/HEAD", "/.git", "/.env", "/.env.local", "/packages/.npmrc", "/server.key", "/.GIT/config"])
+    {
+        it(`never serves ${url}`, () => assertForbidden(url));
+    }
+
+    it("serves files that only look like them", () => {
+        for (const url of ["/.gitignore", "/environment.ts", "/keys.ts"]) assert.ok(isInside(getURL({ url }).absolute));
+    });
+});
+
+describe("isAllowedHost", () => {
+    afterEach(() => Arguments.delete("allow-host"));
+
+    it("answers to this machine and to addresses", () => {
+        for (const host of [undefined, "localhost:3000", "app.localhost", "127.0.0.1:3000", "[::1]:3000", "192.168.1.20:3000"]) assert.ok(isAllowedHost(host), host);
+    });
+
+    it("refuses other names until they're added", () => {
+        for (const host of ["evil.example", "localhost.evil.example:3000", "127.0.0.1.evil.example", "a b"]) assert.ok(!isAllowedHost(host), host);
+        Arguments.set("allow-host", "evil.example");
+        assert.ok(isAllowedHost("evil.example:3000"));
     });
 });

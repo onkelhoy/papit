@@ -6,12 +6,19 @@ import path from "node:path";
 import { Arguments } from "@papit/arguments";
 import { Terminal } from "@papit/terminal";
 import { Information, PackageGraph, PackageNode } from "@papit/information";
+import { isAllowedHost } from "./host";
 import { getPACKAGE, isInsideRoot } from "./url";
 
 const connectedClients = new Map<Duplex, PackageNode>();
 
 /** WebSocket handshake for the live reload client; bound as the server's `upgrade` handler. */
 export function upgrade(this: http.Server, req: http.IncomingMessage, socket: Duplex, head: Buffer) {
+    if (!isAllowedHost(req.headers.host))
+    {
+        socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+        return;
+    }
+
     // handshake
     const acceptKey = req.headers['sec-websocket-key'];
     const hash = createHash('sha1')
