@@ -129,6 +129,7 @@ Set in the root `package.json`:
 | `color` | Background of the banners and the active row, `--primary` without it. Text on it is dark or light by its lightness |
 | `logo` | Image next to the name in the sidebar |
 | `title` | Name of the site, the root package's without it |
+| `description` | What search engines show, the root `package.json` description without one |
 | `slogan` | Line below the name on the overview |
 | `introduction` | Markdown file for the home page, the overview becomes its second tab |
 | `about` | Markdown file for a page about who's behind it, linked in the sidebar and footer |

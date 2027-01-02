@@ -91,7 +91,8 @@ export class ShowcaseLanding extends CustomElement {
     @property({ type: Array, attribute: false, rerender: true }) elements: AnalyseElement[] = [];
     @property({ type: Object, attribute: false, rerender: true }) story?: Story;
 
-    // the package on the page, the one before it until everything of the next is loaded
+    // the package on the page: nothing until the first is loaded, then the one before it until the next is.
+    // Painting without the sample would move everything when it arrives
     private shown?: ShowcaseEntry;
     private leaving: Animation[] = [];
 
@@ -106,7 +107,6 @@ export class ShowcaseLanding extends CustomElement {
         this.turn = undefined;
         if (!entry) return;
 
-        this.shown ??= entry;
         if (turn !== undefined && this.leaving.length === 0) this.leaving = this.moving.map(turnOut);
 
         const [[elements, story]] = await Promise.all([Promise.all([
@@ -164,7 +164,7 @@ export class ShowcaseLanding extends CustomElement {
                         ${entry.tabs.includes("interactive") ? html`<pap-button size="large" href="${href(entry.url, "interactive")}">${this.t("try")}</pap-button>` : ""}
                         <pap-button size="large" variant="outline" href="${href(entry.url, "docs")}">${this.t("docs")}</pap-button>
                     </div>
-                    <button part="install" type="button" aria-label="${this.t("copy")}" @click="${this.handlecopy}">
+                    <button part="install" type="button" aria-label="${this.t("copy")}: ${this.install}" @click="${this.handlecopy}">
                         <code>${this.install}</code>
                         <pap-icon aria-hidden="true" name="copy"></pap-icon>
                     </button>
