@@ -278,7 +278,7 @@ export class Checkbox extends CustomElementInternals {
 
     render() {
         return html`
-            <input ${this.checked && "checked"} type="checkbox" part="marker" tabindex="-1" />
+            <input ${this.checked && "checked"} type="checkbox" part="marker" tabindex="-1" aria-hidden="true" />
             <slot></slot>
         `
     }
