@@ -78,7 +78,7 @@
     },
     "devDependencies": {
         "@papit/theme": "0.0.4",
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "@papit/router": "0.1.11",
@@ -105,5 +105,5 @@
             "variations": "example"
         }
     },
-    "remoteVersion": "0.0.17"
+    "remoteVersion": "0.0.18"
 }

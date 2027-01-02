@@ -10,8 +10,10 @@ import sheet from "./style.css" with { type: "css" };
  *
  * @example
  * ```html
- * <pap-option value="se" selected>Sweden</pap-option>
- * <pap-option value="no" label="Norway"><strong>Norway</strong> ships tomorrow</pap-option>
+ * <pap-select aria-label="Country">
+ *     <pap-option value="se" selected>Sweden</pap-option>
+ *     <pap-option value="no" label="Norway"><strong>Norway</strong> ships tomorrow</pap-option>
+ * </pap-select>
  * ```
  *
  * @element pap-option

@@ -60,7 +60,7 @@
         "@papit/vector": "0.1.1"
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@papit/theme": "0.0.4",
         "@papit/translator": "0.1.2",
         "@playwright/test": "1.66.1",
@@ -85,5 +85,5 @@
             }
         }
     },
-    "remoteVersion": "0.3.0"
+    "remoteVersion": "0.3.1"
 }

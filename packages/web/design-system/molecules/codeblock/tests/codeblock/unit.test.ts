@@ -148,3 +148,7 @@ test.describe("@papit/codeblock", () => {
         expect(await block.evaluate(el => el.innerHTML)).toBe(before);
     });
 });
+
+test("@papit/codeblock the copy button has a name", async ({ page }) => {
+    await expect(page.locator("pap-codeblock").getByRole("button", { name: "Copy Code" })).toHaveCount(1);
+});

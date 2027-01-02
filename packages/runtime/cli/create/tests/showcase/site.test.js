@@ -60,6 +60,20 @@ describe("writeSite", () => {
         assert.deepStrictEqual(manifest.docs[0].children[0], { name: "start", path: "guides/start", package: "guides/start.md", children: [] });
     });
 
+    it("fills in the head, escaped", () => {
+        const head = path.join(root, "head");
+        write(path.join(head, "index.html"), `<title>VARIABLE_TITLE</title><meta name="description" content="VARIABLE_DESCRIPTION"><link rel="icon" href="VARIABLE_ICON">`);
+        write(path.join(root, "asset", "logo.svg"), "<svg/>");
+        const site = { root, name: "x", version: "1", description: "from the root", sources: [], entries: [], template: head, output };
+        const index = () => fs.readFileSync(path.join(output, "index.html"), "utf-8");
+
+        writeSite({ ...site, config: { title: "a & b", description: 'say "hi"', logo: "asset/logo.svg" } });
+        assert.strictEqual(index(), `<title>a &amp; b</title><meta name="description" content="say &quot;hi&quot;"><link rel="icon" href="logo.svg">`);
+
+        writeSite(site);
+        assert.strictEqual(index(), `<title>x</title><meta name="description" content="from the root"><link rel="icon" href="data:,">`);
+    });
+
     it("copies the introduction and about pages the root points at", () => {
         write(path.join(root, "asset", "me.md"), "# me");
         const manifest = writeSite({ root, name: "x", version: "1", sources: [], entries: [], template, output, config: { about: "asset/me.md" } });

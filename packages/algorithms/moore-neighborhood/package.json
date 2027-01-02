@@ -58,7 +58,7 @@
         "@papit/polygon-intersection": "0.0.3"
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@papit/game-shape": "0.0.6",
         "@papit/theme": "0.0.4",
         "@papit/translator": "0.1.2",
@@ -84,5 +84,5 @@
             }
         }
     },
-    "remoteVersion": "0.0.2"
+    "remoteVersion": "0.0.3"
 }

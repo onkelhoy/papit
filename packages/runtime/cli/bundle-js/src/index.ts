@@ -6,6 +6,7 @@ export * from "./bundler";
 export * from "./options";
 export * from "./helper";
 export * from "./changed";
+export * from "./imports";
 export * from "./entrypoints";
 
 // (async function () {

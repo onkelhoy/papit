@@ -92,7 +92,7 @@
         "playwright": "1.66.1",
         "typescript": "7.1.2",
         "@papit/theme": "0.0.4",
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@papit/markdown": "0.0.10"
     },
     "browserslist": [
@@ -114,5 +114,6 @@
         "showcase": {
             "variations": false
         }
-    }
+    },
+    "remoteVersion": "0.0.1"
 }

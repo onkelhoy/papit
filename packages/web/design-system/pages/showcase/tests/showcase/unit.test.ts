@@ -150,6 +150,28 @@ test.describe("@papit/showcase pages", () => {
 });
 
 test.describe("@papit/showcase landing", () => {
+    test("the first paint has the sample, nothing moves when it arrives", async ({ page }) => {
+        // slow enough to paint in between
+        await page.route(/showcase\.md|analyse\.json/, async route => { await new Promise(resolve => setTimeout(resolve, 300)); await route.continue(); });
+        await page.addInitScript(() => {
+            (window as any).heroes = [];
+            const watch = () => {
+                const hero = document.querySelector("pap-showcase")?.shadowRoot?.querySelector("pap-showcase-landing")?.shadowRoot?.querySelector("[part=hero]");
+                if (hero) (window as any).heroes.push(!!hero.querySelector("[part=stage]"));
+                requestAnimationFrame(watch);
+            };
+            watch();
+        });
+        await open(page, "#/ui/switch");
+        await expect(page.locator("pap-showcase-landing").getByRole("heading", { level: 1 })).toHaveText("Switch");
+        expect(await page.evaluate(() => (window as any).heroes.includes(false))).toBe(false);
+    });
+
+    test("the install button is named by what it shows", async ({ page }) => {
+        await open(page, "#/ui/switch");
+        await expect(page.locator("pap-showcase-landing").getByRole("button", { name: "npm install @papit/switch" })).toBeVisible();
+    });
+
     test("shows the story, the options and what's related", async ({ page }) => {
         await open(page, "#/ui/switch");
         const landing = page.locator("pap-showcase-landing");
