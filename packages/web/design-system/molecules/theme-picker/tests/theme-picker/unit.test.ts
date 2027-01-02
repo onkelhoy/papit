@@ -1,85 +1,83 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-test.beforeEach(async ({ page }) => {
-  // Navigate to your test page
-  await page.goto('tests/theme-picker/');
-});
+const button = (page: Page) => page.getByTestId("base-target").getByRole("button");
+const theme = (page: Page) => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+const value = (page: Page) => page.getByTestId("base-target").evaluate((el: any) => el.value);
 
-declare global {
-  interface Window {
-    EVENT_EMITTED: any;
-  }
+for (const scheme of ["light", "dark"] as const)
+{
+  const opposite = scheme === "light" ? "dark" : "light";
+
+  test.describe(`@papit/theme-picker on a ${scheme} system`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("starts at system, then only switches between light and dark", async ({ page }) => {
+      await page.goto('tests/theme-picker/');
+      await expect(button(page)).toHaveAccessibleName(`Switch to ${opposite}`);
+      expect(await value(page)).toBe("system");
+      expect(await theme(page)).toBeNull();
+
+      for (const next of [opposite, scheme, opposite])
+      {
+        await button(page).click();
+        await expect.poll(() => theme(page)).toBe(next);
+        expect(await value(page)).toBe(next);
+        await expect(button(page)).toHaveAccessibleName(`Switch to ${next === "light" ? "dark" : "light"}`);
+      }
+    });
+  });
 }
 
-test.describe("@papit/theme-picker unit tests", () => {
-  test('available in DOM', async ({ page }) => {
-    // Interact with your component and make assertions
-    const component = await page.$('pap-theme-picker');
-    expect(component).not.toBeNull();
+test.describe("@papit/theme-picker", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('tests/theme-picker/');
+    await expect(button(page)).toHaveCount(1);
   });
 
-  test('icon button has an accessible name', async ({ page }) => {
-    const button = page.getByTestId("base-target").getByRole("button", { name: /theme picker/i });
-    await expect(button).toHaveCount(1);
+  test("system follows the OS until something is picked", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(button(page)).toHaveAccessibleName("Switch to light");
+    await button(page).click();
+    await expect.poll(() => theme(page)).toBe("light");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await theme(page)).toBe("light");
+  });
+
+  test("the keyboard switches once per press", async ({ page }) => {
+    await button(page).focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => theme(page)).toBe("dark");
+    await page.keyboard.press("Space");
+    await expect.poll(() => theme(page)).toBe("light");
+  });
+
+  test("the reveal starts in the middle of the button", async ({ page }) => {
+    await page.getByTestId("base-target").evaluate(el => { el.style.cssText = "position: fixed; top: 200px; left: 300px"; });
+    const box = (await button(page).boundingBox())!;
+    await button(page).click();
+    await expect.poll(() => theme(page)).toBe("dark");
+
+    const supported = await page.evaluate(() => "startViewTransition" in document);
+    test.skip(!supported, "no view transitions here");
+    const [x, y] = await page.evaluate(() => document.documentElement.style.getPropertyValue("--theme-transition-location").split(" ").map(parseFloat));
+    expect(Math.abs(x - (box.x + box.width / 2))).toBeLessThan(1);
+    expect(Math.abs(y - (box.y + box.height / 2))).toBeLessThan(1);
+  });
+
+  test("follows a theme set by something else", async ({ page }) => {
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await expect(button(page)).toHaveAccessibleName("Switch to light");
+    expect(await value(page)).toBe("dark");
   });
 
   test('tooltip opens when the button is focused and closes on blur', async ({ page }) => {
-    const button = page.getByTestId("base-target").getByRole("button", { name: /theme picker/i });
     const tooltip = page.getByTestId("base-target").locator("pap-tooltip");
 
-    await button.focus();
+    await page.keyboard.press("Tab");
     await expect.poll(() => tooltip.evaluate((el: any) => el.open), { timeout: 3000 }).toBe(true);
 
-    await button.blur();
+    await button(page).blur();
     await expect.poll(() => tooltip.evaluate((el: any) => el.open)).toBe(false);
-  });
-});
-
-test.describe.skip("helpers", () => {
-  test("wait for event : enter press", async ({ page }) => {
-    const target = page.getByTestId("base-target");
-    await page.evaluate(() => {
-      window.EVENT_EMITTED = null;
-      const target = document.querySelector<HTMLElement>("*[data-testid='base-target']");
-      if (!target) return;
-
-      target.addEventListener("event-name", () => {
-        window.EVENT_EMITTED = true;
-      });
-
-      target.focus();
-      target.dispatchEvent(new KeyboardEvent("up", { key: "Enter" }));
-      // enter is tricky to capture so we make sure to dispatch inside evalute
-    });
-
-    await target.focus();
-    await target.press("Enter");
-
-    expect(await page.evaluate(() => window.EVENT_EMITTED)).toBeTruthy();
-  });
-
-  test("should submit a form", async ({ page }) => {
-    // NOTE this requires in main.js you have form.onsubmit = (e) => { e.preventDefault() }
-    // setting this in evaluate did not work.. (maybe with page.evalute)
-
-    await page.getByTestId("a").fill("hello");
-    await page.getByTestId("submit").click();
-
-    const results = await page.evaluate(() => {
-      const form = document.querySelector("form");
-      if (!form) return null;
-
-      const formdata = new FormData(form);
-      return {
-        a: formdata.get("a"),
-        b: formdata.get("b"),
-      }
-    });
-
-    expect(results).not.toBe(null);
-    expect(results).toMatchObject({
-      a: "hello",
-      b: "value",
-    });
   });
 });

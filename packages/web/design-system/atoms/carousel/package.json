@@ -13,7 +13,7 @@
         "wai-aria",
         "a11y"
     ],
-    "version": "1.0.5",
+    "version": "1.0.6",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -65,7 +65,7 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/button": "0.1.11",
+        "@papit/button": "0.1.12",
         "@papit/group": "0.0.14",
         "@papit/icon": "0.1.14",
         "@papit/translator": "0.1.2",
@@ -83,7 +83,7 @@
         "@papit/codeblock": "0.1.21",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.12",
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2"

@@ -1,0 +1,58 @@
+@import "@papit/theme";
+
+body {
+    background-color: var(--background, light-dark(oklch(96% 0 0), oklch(17% 0 0)));
+    color: contrast-color(var(--background));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4, 16px);
+
+    padding-block: 5rem;
+
+    h1 {
+        max-width: 1200px;
+        margin-inline: auto;
+        width: 100%;
+    }
+
+    section {
+        max-width: 1200px;
+        margin-inline: auto;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        border: 1px solid light-dark(oklch(88% 0.01 264), oklch(28% 0.015 264));
+        background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
+    }
+}
+
+pap-codeblock :is(label, pap-select, pap-input) {
+    margin-inline-end: var(--space-2);
+}
+
+/* the "sizes" example */
+pap-codeblock > div + div {
+    margin-block-start: var(--space-2);
+}
+
+/* the "your own options" example */
+.dot {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+}
+
+.star::before {
+    content: "☆";
+}
+
+pap-option[aria-selected="true"] .star::before {
+    content: "★";
+}
+
+.group {
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}

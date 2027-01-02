@@ -1,5 +1,21 @@
+/* the whole look is on the element itself, so a page restyles it with plain css on pap-drag-list-item */
 :host {
     position: relative; /* keeps the hidden status in place */
+    display: block;
+    box-sizing: border-box;
+    padding: var(--space-1, 4px);
+    padding-inline: 0 var(--space-4, 16px); /* the handle has room of its own */
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: var(--radius-small, 8px);
+    background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
+    transition: translate var(--_shift, 0ms) ease-out;
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+[part="row"] {
     display: flex;
     align-items: center;
     gap: var(--space-1, 4px);
@@ -43,31 +59,21 @@
 [part="content"] {
     flex: 1;
     min-width: 0;
-    box-sizing: border-box;
-    padding: var(--space-3, 12px);
-    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-    border-radius: var(--radius-small, 8px);
-    background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
     overflow-wrap: anywhere;
 }
 
 /* lifted is a dashed outline, not only a colour, and the text keeps its contrast */
-:host(:state(lifted)) [part="content"] {
+:host(:state(lifted)) {
     outline: 2px dashed currentColor;
     outline-offset: -1px;
 }
 
+/* the place it came from is dashed now. The shadow follows any shape */
 :host(:state(dragging)) {
     z-index: 1;
-
-    /* covers the handles it passes */
-    [part="handle"] {
-        background-color: var(--background-light, light-dark(oklch(99% 0 0), oklch(22% 0 0)));
-    }
-
-    [part="content"] {
-        box-shadow: 0 4px 16px color-mix(in srgb, black 30%, transparent);
-    }
+    outline: none;
+    filter: drop-shadow(0 4px 8px color-mix(in srgb, black 30%, transparent));
+    transition: none;
 }
 
 [role="status"] {

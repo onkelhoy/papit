@@ -199,6 +199,71 @@ test.describe("@papit/showcase home", () => {
     });
 });
 
+test.describe("@papit/showcase turning pages", () => {
+    // where the new page came from, per navigation
+    const turns = (page: Page) => page.evaluate(() => (window as any).turns as string[]);
+    const go = (page: Page, hash: string) => page.evaluate(hash => { window.location.hash = hash; }, hash);
+
+    test.beforeEach(async ({ page }) => {
+        await page.addInitScript(() => {
+            (window as any).turns = [];
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function (this: Element, frames: any, options: any) {
+                if (this.matches("main, [part=intro]") && frames.translate) (window as any).turns.push(`${this.getAttribute("part")} ${frames.translate[0]}`);
+                if (this.matches("main, [part=hero]") && "opacity" in frames) (window as any).faded = ((window as any).faded ?? 0) + 1;
+                return animate.call(this, frames, options);
+            };
+        });
+    });
+
+    test("tabs come from the side, packages from above or below, the first page is just there", async ({ page }) => {
+        await open(page, "#/ui/input");
+        await expect(page.locator("pap-showcase main h1").first()).toBeVisible();
+        expect(await turns(page)).toEqual([]);
+
+        for (const [hash, from] of [["#/ui/input/docs", "main 12px 0px"], ["#/ui/input", "main -12px 0px"], ["#/ui/switch", "intro 0px 12px"], ["#/ui/input", "intro 0px -12px"], ["#/runtime/lexer", "main 0px 12px"]])
+        {
+            await go(page, hash);
+            await expect.poll(async () => (await turns(page)).at(-1)).toBe(from);
+        }
+        expect(await turns(page)).toHaveLength(5);
+        await expect(page.locator("pap-showcase main")).toHaveCSS("opacity", "1");
+    });
+
+    test("the banner stays from package to package, with the old text until the new one is there", async ({ page }) => {
+        await open(page, "#/ui/input");
+        const title = page.locator("pap-showcase main h1").first();
+        await expect(title).toHaveText("Input");
+        await page.evaluate(() => { (window as any).banner = document.querySelector("pap-showcase")!.shadowRoot!.querySelector("pap-showcase-landing")!.shadowRoot!.querySelector("[part=hero]"); });
+        await go(page, "#/ui/switch");
+        await expect(title).toHaveText("Switch");
+        expect(await page.evaluate(() => (window as any).banner.isConnected)).toBe(true);
+        expect(await page.evaluate(() => (window as any).faded)).toBeUndefined();
+    });
+
+    test("only the last of a few quick ones shows", async ({ page }) => {
+        await open(page, "#/ui/input");
+        await page.evaluate(async () => {
+            for (const hash of ["#/runtime/lexer", "#/ui/input", "#/runtime/lexer"])
+            {
+                window.location.hash = hash;
+                await new Promise(resolve => window.addEventListener("hashchange", resolve, { once: true }));
+            }
+        });
+        await expect(page.locator("pap-showcase main h1").first()).toHaveText("lexer");
+        await expect.poll(async () => (await turns(page)).length).toBe(1);
+        await expect(page.locator("pap-showcase main")).toHaveCSS("opacity", "1");
+    });
+
+    test("nothing moves with reduced motion", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await open(page, "#/ui/input");
+        await go(page, "#/runtime/lexer");
+        await expect(page.locator("pap-showcase main h1").first()).toHaveText("lexer");
+        expect(await turns(page)).toEqual([]);
+    });
+});
+
 test.describe("@papit/showcase pill", () => {
     test("focus opens the tabs, a tab navigates", async ({ page }) => {
         await open(page, "#/ui/input");

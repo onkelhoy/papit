@@ -3,8 +3,8 @@
         "region": "SE",
         "language": "sv"
     },
-    "theme picker": "Temaväljare",
-    "light": "ljust",
-    "dark": "mörkt",
-    "system": "system"
+    "theme-picker": {
+        "light": "Byt till ljust",
+        "dark": "Byt till mörkt"
+    }
 }

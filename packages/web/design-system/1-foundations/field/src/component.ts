@@ -277,13 +277,23 @@ export class Field extends CustomElementInternals {
         if (global && global !== `fields.global.${key}`) return global;
 
         // 5. Fallback
+        return this.fallbackMessage(key);
+    }
+
+    /** The message when nothing else resolved `key`, override it to ship readable defaults. */
+    protected fallbackMessage(key: string): string {
         return key;
+    }
+
+    /** The element the host's naming lands on, override it when the focused element isn't the target. */
+    protected get namingTarget(): HTMLElement | null {
+        return this._target;
     }
 
     // ID refs can't cross the shadow boundary, element refs can: resolve the host's IDs in its own root.
     // <label for="host-id"> comes through _internals.labels. Elements added later aren't picked up.
     private applyNaming() {
-        const target = this._target;
+        const target = this.namingTarget;
         if (!target) return;
 
         const root = this.getRootNode() as Document | ShadowRoot;

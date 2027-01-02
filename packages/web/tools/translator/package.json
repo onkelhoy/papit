@@ -67,7 +67,7 @@
         "@papit/signals": "0.0.2"
     },
     "devDependencies": {
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2",

@@ -2,6 +2,8 @@
     position: relative;
     display: grid;
     min-height: 100vh;
+    /* a page that slides in from the right doesn't give the site a scrollbar */
+    overflow-x: clip;
     grid-template-columns: auto 1fr;
     grid-template-rows: 1fr auto;
     grid-template-areas:
@@ -15,11 +17,14 @@
     --page: var(--background);
     --island: var(--background-light, Canvas);
     --well: color-mix(in oklab, var(--page) 60%, var(--island));
-    /* the line along an open folder: its width, the space around the current row, the radius of its turns */
+    /* the line along an open folder, and the bend it makes around the current row */
     --rail: 2px;
-    --rail-gap: 4px;
-    --rail-turn: 6px;
-    --rail-color: color-mix(in srgb, var(--text, currentColor) 20%, var(--island));
+    --bend-height: 3.125rem;
+    /* how far the bend reaches into the rows next to it */
+    --bend-over: 0.4375rem;
+    /* an arc around the end of the pill, 3px away from it, and a softer one on each side to join the line */
+    --bend: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 50'%3E%3Cpath d='M15 0V.18A8 8 0 0 1 11.14 7.03A21 21 0 0 0 11.14 42.97A8 8 0 0 1 15 49.82V50' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+    --rail-color: color-mix(in srgb, var(--text, currentColor) 16%, var(--island));
     --line: color-mix(in srgb, var(--text, currentColor) 9%, transparent);
     --island-radius: 1.25rem;
     --pill-height: 2.75rem;
@@ -143,14 +148,14 @@ pap-sidebar {
     min-height: 2.375rem;
     box-sizing: border-box;
     padding-inline: var(--space-3, 0.75rem);
-    border-radius: var(--space-3, 0.75rem);
+    border-radius: var(--radius-full, 999px);
     color: inherit;
     font-size: 0.9375rem;
     text-decoration: none;
 
-    &:focus-visible {
+    &:focus-visible,
+    .leaf:focus-visible > & {
         outline: 2px solid var(--focus-color, currentColor);
-        outline-offset: -2px;
     }
 
     &[aria-current="page"] {
@@ -207,12 +212,14 @@ pap-treeitem {
         min-height: 2.375rem;
         margin-block: 1px;
         padding-inline: var(--indent) var(--space-3, 0.75rem);
-        border-radius: var(--space-3, 0.75rem);
+        border-radius: var(--radius-full, 999px);
     }
 
+    /* the link inside has the focus ring, it's the one shaped like the row */
     &.leaf::part(content) {
         min-height: 2.125rem;
         padding-inline: 0;
+        outline: none;
     }
 
     &.leaf > a {
@@ -252,7 +259,7 @@ pap-treeitem {
         pointer-events: none;
     }
 
-    /* the current row is a pill the line goes around: out to the left above it, and back below */
+    /* the current row is a pill the line bends around */
     pap-treeitem.current {
         --pill-x: calc(var(--line-x) - 0.5625rem);
 
@@ -262,46 +269,38 @@ pap-treeitem {
         }
 
         &::before {
-            inset-block: calc(-1 * var(--rail-gap));
-            inset-inline-start: calc(var(--pill-x) - var(--rail-gap));
-            width: calc(var(--line-x) - var(--pill-x) + var(--rail-gap) - var(--rail-turn) + var(--rail));
-            box-sizing: border-box;
-            border: var(--rail) solid var(--rail-color);
-            border-inline-end: none;
-            border-start-start-radius: calc(0.75rem + var(--rail-gap));
-            border-end-start-radius: calc(0.75rem + var(--rail-gap));
-            background: none;
+            inset-block: calc(50% - var(--bend-height) / 2) auto;
+            inset-inline-start: calc(var(--line-x) - 0.875rem);
+            width: 1rem;
+            height: var(--bend-height);
+            mask: var(--bend) center / 100% 100% no-repeat;
         }
 
-        /* the two corners where it leaves the line and joins it again */
-        &::after {
-            --corner: transparent calc(var(--rail-turn) - var(--rail) - 0.5px), var(--rail-color) calc(var(--rail-turn) - var(--rail)) var(--rail-turn), transparent calc(var(--rail-turn) + 0.5px);
-
-            content: "";
-            position: absolute;
-            z-index: 1;
-            inset-block: calc(var(--rail) - var(--rail-gap) - var(--rail-turn));
-            inset-inline-start: calc(var(--line-x) + var(--rail) - var(--rail-turn));
-            width: var(--rail-turn);
-            background:
-                radial-gradient(circle at 0 0, var(--corner)) top / 100% var(--rail-turn) no-repeat,
-                radial-gradient(circle at 0 100%, var(--corner)) bottom / 100% var(--rail-turn) no-repeat;
-            pointer-events: none;
+        /* nothing below to join, the line ends along the pill */
+        &:last-child::before {
+            clip-path: inset(0 0 15%);
         }
     }
 
-    /* the rows next to it leave room for those corners */
+    /* the rows next to it leave room for the bend */
     pap-treeitem:has(+ .current)::before {
-        inset-block-end: calc(var(--rail-gap) + var(--rail-turn) - var(--rail));
+        inset-block-end: var(--bend-over);
     }
 
     .current + pap-treeitem::before {
-        inset-block-start: calc(var(--rail-gap) + var(--rail-turn) - var(--rail));
+        inset-block-start: var(--bend-over);
     }
 }
 
 /* a finger needs more room than a pointer, and no gaps to miss a row in */
 @media (pointer: coarse) {
+    :host {
+        /* the same bend for a taller row */
+        --bend-height: 3.5rem;
+        --bend-over: 0.375rem;
+        --bend: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 56'%3E%3Cpath d='M15 0V.5A8 8 0 0 1 11.71 6.97A26 26 0 0 0 11.71 49.03A8 8 0 0 1 15 55.5V56' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+    }
+
     [part="navigation"] {
         ul {
             gap: 0;

@@ -1,0 +1,62 @@
+:host {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    padding: var(--option-padding, var(--space-2, 0.5rem));
+    border-radius: 2px;
+    /* the select gives the ring a colour while the keyboard is used, transparent shows up in forced colors */
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    cursor: pointer;
+    user-select: none;
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+:host(:state(active)) {
+    background-color: var(--option-active, color-mix(in srgb, currentcolor 12%, transparent));
+    outline-color: var(--_ring, transparent);
+}
+
+:host([aria-disabled="true"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+[part="content"] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+[part="indicator"] {
+    flex: none;
+    margin: 0;
+}
+
+/* without `multiple` the same checkbox is drawn as a check mark at the end */
+:host(:not(:state(multiple))) [part="indicator"] {
+    appearance: none;
+    order: 1;
+    box-sizing: border-box;
+    inline-size: 0.4em;
+    block-size: 0.75em;
+    margin-inline: 0.3em;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    translate: 0 -0.1em;
+    visibility: hidden;
+
+    &:checked {
+        visibility: visible;
+    }
+}
+
+@media (forced-colors: active) {
+    :host(:not(:state(active))) {
+        outline: none;
+    }
+}

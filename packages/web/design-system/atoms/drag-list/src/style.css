@@ -1,20 +1,32 @@
 :host {
+    --_shift: 0ms; /* for the items, and reset for a list in a list */
+
     position: relative;
+    isolation: isolate;
     display: flex;
+    box-sizing: border-box;
+    inline-size: 100%; /* also in a flex row, where it would shrink */
     flex-direction: column;
     gap: var(--space-2, 8px);
     color: var(--text, light-dark(oklch(10% 0 0), oklch(95% 0 0)));
 }
 
-/* a border, because forced colours drop backgrounds */
+/* only while choosing a place: after the drop the items are already where they look to be */
+@media (prefers-reduced-motion: no-preference) {
+    :host(:state(lifted)) {
+        --_shift: var(--timing, 180ms);
+    }
+}
+
+/* the place that's kept free, with the corners of the item. A border, because forced colours drop backgrounds */
 [part="indicator"] {
     position: absolute;
-    z-index: 2;
+    z-index: -1;
     left: 0;
     right: 0;
-    translate: 0 -50%;
-    border-top: 4px solid var(--drag-list-indicator, var(--primary, light-dark(black, white)));
-    border-radius: var(--radius-full, 100vh);
+    box-sizing: border-box;
+    border: 1px dashed color-mix(in srgb, currentColor 60%, transparent);
+    background-color: color-mix(in srgb, currentColor 6%, transparent);
     pointer-events: none;
 
     &[hidden] {

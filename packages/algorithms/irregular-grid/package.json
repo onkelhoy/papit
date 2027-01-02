@@ -62,7 +62,7 @@
         "@papit/vector": "0.1.1"
     },
     "devDependencies": {
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@types/node": "25.9.13",
         "typescript": "7.1.2"
     },

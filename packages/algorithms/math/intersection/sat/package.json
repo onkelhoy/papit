@@ -61,7 +61,7 @@
         "@papit/game-shape": "0.0.6",
         "@papit/polygon": "0.0.3",
         "@papit/polygon-intersection": "0.0.3",
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@types/node": "25.9.13",
         "typescript": "7.1.2"
     },

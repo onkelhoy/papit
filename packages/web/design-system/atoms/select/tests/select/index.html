@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>select test</title>
+
+    <script type="module" defer src="main.js"></script>
+</head>
+
+<body>
+    <label for="single">Fruit</label>
+    <pap-select id="single" placeholder="Pick one">
+        <pap-option value="a">Apple</pap-option>
+        <pap-option value="b">Banana</pap-option>
+        <pap-option value="c" disabled>Cherry</pap-option>
+        <pap-option value="d">Blueberry</pap-option>
+    </pap-select>
+
+    <pap-select id="multiple" aria-label="Fruits" multiple placeholder="Pick some">
+        <pap-option value="a">Apple</pap-option>
+        <pap-option value="b">Banana</pap-option>
+        <pap-option value="c">Cherry</pap-option>
+    </pap-select>
+
+    <pap-select id="rich" aria-label="Rich" value="ada">
+        <pap-option value="ada" label="Ada"><b>Ada</b> Frontend</pap-option>
+        <div role="group" aria-label="More">
+            <pap-option><i slot="indicator">*</i> Grace </pap-option>
+        </div>
+    </pap-select>
+
+    <form>
+        <fieldset>
+            <label for="size">Size</label>
+            <span id="hint">How big</span>
+            <pap-select id="size" name="size" required aria-describedby="hint">
+                <pap-option value="s">Small</pap-option>
+                <pap-option value="m">Medium</pap-option>
+            </pap-select>
+            <pap-select id="extras" name="extras" aria-label="Extras" multiple>
+                <pap-option value="gift" selected>Gift</pap-option>
+                <pap-option value="card" selected>Card</pap-option>
+                <pap-option value="fast">Fast</pap-option>
+            </pap-select>
+        </fieldset>
+        <button id="submit">Send</button>
+        <button id="reset" type="reset">Reset</button>
+    </form>
+</body>
+
+</html>

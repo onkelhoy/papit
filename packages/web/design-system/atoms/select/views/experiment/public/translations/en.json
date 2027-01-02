@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "region": "GB",
+    "language": "en-UK"
+  },
+  "select": {
+    "selected": "{count} items selected"
+  }
+}

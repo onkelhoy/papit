@@ -25,6 +25,7 @@ ul {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: var(--space-8, 2rem);
     align-items: center;
+    box-sizing: border-box;
     padding: clamp(1.25rem, 4vw, 3rem);
     border-radius: var(--island-radius);
     background:

@@ -118,6 +118,16 @@
 }
 
 /* color + variant */
+/* secondary is a surface colour, as text it disappears into the page */
+:host([variant="outline"][color="secondary"]),
+:host([variant="clear"][color="secondary"]) {
+    --btn-accent: var(--button-secondary, var(--text));
+}
+
+:host([variant="outline"][color="secondary"]) {
+    --btn-border: color-mix(in oklch, var(--btn-accent) 30%, transparent);
+}
+
 :host([variant="filled"][color="primary"]) {
     --btn-hover: color-mix(in oklch, var(--btn-background), var(--shade-1) 15%);
     --btn-active: color-mix(in oklch, var(--btn-background), var(--shade-1) 30%);

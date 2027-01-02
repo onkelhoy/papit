@@ -200,8 +200,9 @@
 
     /* THEME VIEW TRANSITION */
     @media (prefers-reduced-motion: no-preference) {
+        /* stays put below the new one, its own fade would hold the page up after the reveal */
         ::view-transition-old(root) {
-            animation-delay: var(--timing-slow, 420ms);
+            animation: none;
         }
 
         ::view-transition-new(root) {

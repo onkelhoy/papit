@@ -28,6 +28,7 @@ import sheet from "./style.css" with { type: "css" };
  * @attr {string} format - Mask pattern using `x` as a placeholder, e.g. "xxx-xxx-xxxx"
  * @attr {string | number | Date} value - Current value
  * @attr {string} defaultvalue - Value restored on form reset
+ * @attr {"small" | "medium" | "large"} size - Height, the same as a `pap-button` of that size (default: "medium")
  * @attr {boolean} clear - Show a clear button when the value is non-empty
  * @attr {boolean} required - Marks the field as required
  *
@@ -127,6 +128,8 @@ export class Input extends Field {
     @property({ rerender: true, reflect: false }) accept?: string;
     @property({ rerender: true, reflect: false }) placeholder?: string;
     @property({ rerender: true, reflect: false }) autocomplete: "on" | "off" | (string & {}) = "on";
+    /** Height, the same as a `pap-button` of that size. */
+    @property size: "small" | "medium" | "large" = "medium";
     @property({ rerender: true }) name?: string;
     @property({ type: Boolean, rerender: true, reflect: false }) clear: boolean = false;
     @property({ type: Boolean, rerender: true, reflect: false }) required: boolean = false;

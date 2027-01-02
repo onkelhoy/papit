@@ -11,7 +11,7 @@
         "validation",
         "base-class"
     ],
-    "version": "0.2.10",
+    "version": "0.2.11",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -78,7 +78,7 @@
         "@papit/codeblock": "0.1.21",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.12",
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2"

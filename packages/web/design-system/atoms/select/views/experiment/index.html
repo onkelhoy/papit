@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select | experiment</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+
+    <script defer type="module" src="main.js"></script>
+</head>
+
+<body>
+    <h1>Select | experiment</h1>
+    <section>
+        <h2>Single</h2>
+        <pap-codeblock>
+            <label for="single">Fruit</label>
+            <pap-select id="single" placeholder="Pick one">
+                <pap-option value="apple">Apple</pap-option>
+                <pap-option value="banana">Banana</pap-option>
+                <pap-option value="cherry">Cherry</pap-option>
+                <pap-option value="mango">Mango</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Multiple</h2>
+        <p>One: its name. Two: both names. Three: a count.</p>
+        <pap-codeblock>
+            <label for="multiple">Fruit</label>
+            <pap-select id="multiple" multiple placeholder="Pick some">
+                <pap-option value="apple">Apple</pap-option>
+                <pap-option value="banana">Banana</pap-option>
+                <pap-option value="cherry">Cherry</pap-option>
+                <pap-option value="mango">Mango</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Selected from the start</h2>
+        <pap-codeblock>
+            <pap-select aria-label="By value" value="banana">
+                <pap-option value="apple">Apple</pap-option>
+                <pap-option value="banana">Banana</pap-option>
+            </pap-select>
+            <pap-select aria-label="By option" multiple>
+                <pap-option value="apple" selected>Apple</pap-option>
+                <pap-option value="banana" selected>Banana</pap-option>
+                <pap-option value="cherry">Cherry</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Sizes, next to an input and a button</h2>
+        <pap-codeblock>
+            <div>
+                <pap-select size="small" aria-label="Fruit small"><pap-option selected>Apple</pap-option></pap-select>
+                <pap-input size="small" aria-label="Amount small" placeholder="Amount"></pap-input>
+                <pap-button size="small">Add</pap-button>
+            </div>
+            <div>
+                <pap-select size="medium" aria-label="Fruit medium"><pap-option selected>Apple</pap-option></pap-select>
+                <pap-input size="medium" aria-label="Amount medium" placeholder="Amount"></pap-input>
+                <pap-button size="medium">Add</pap-button>
+            </div>
+            <div>
+                <pap-select size="large" aria-label="Fruit large"><pap-option selected>Apple</pap-option></pap-select>
+                <pap-input size="large" aria-label="Amount large" placeholder="Amount"></pap-input>
+                <pap-button size="large">Add</pap-button>
+            </div>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Show more names before it counts</h2>
+        <pap-codeblock>
+            <pap-select aria-label="Toppings" multiple max-shown="3" style="inline-size: 18rem">
+                <pap-option selected>Cheese</pap-option>
+                <pap-option selected>Basil</pap-option>
+                <pap-option selected>Olives</pap-option>
+                <pap-option>Mushrooms</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Your own options</h2>
+        <p>The <code>indicator</code> slot replaces the checkbox or check mark, <code>label</code> is what the closed select shows.</p>
+        <pap-codeblock>
+            <pap-select aria-label="Priority" value="high">
+                <pap-option value="low"><span slot="indicator" class="dot" style="background: seagreen"></span>Low</pap-option>
+                <pap-option value="mid"><span slot="indicator" class="dot" style="background: orange"></span>Medium</pap-option>
+                <pap-option value="high"><span slot="indicator" class="dot" style="background: crimson"></span>High</pap-option>
+            </pap-select>
+            <pap-select aria-label="Favourites" multiple>
+                <pap-option selected><span slot="indicator" class="star" aria-hidden="true"></span>Dune</pap-option>
+                <pap-option><span slot="indicator" class="star" aria-hidden="true"></span>Solaris</pap-option>
+                <pap-option><span slot="indicator" class="star" aria-hidden="true"></span>Neuromancer</pap-option>
+            </pap-select>
+            <pap-select aria-label="Assignee" placeholder="Nobody yet">
+                <pap-option label="Ada"><strong>Ada</strong><br><small>Frontend</small><small slot="sufix">2 tasks</small></pap-option>
+                <pap-option label="Grace"><strong>Grace</strong><br><small>Backend</small><small slot="sufix">5 tasks</small></pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Groups and disabled options</h2>
+        <pap-codeblock>
+            <pap-select aria-label="Food" multiple placeholder="What do you eat?">
+                <div role="group" aria-labelledby="group-fruit">
+                    <div id="group-fruit" class="group">Fruit</div>
+                    <pap-option>Apple</pap-option>
+                    <pap-option disabled>Durian</pap-option>
+                </div>
+                <div role="group" aria-labelledby="group-greens">
+                    <div id="group-greens" class="group">Greens</div>
+                    <pap-option>Kale</pap-option>
+                    <pap-option>Spinach</pap-option>
+                </div>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>A long list, type to find</h2>
+        <pap-codeblock>
+            <pap-select aria-label="Country" value="Sweden">
+                <pap-option>Austria</pap-option>
+                <pap-option>Belgium</pap-option>
+                <pap-option>Bulgaria</pap-option>
+                <pap-option>Croatia</pap-option>
+                <pap-option>Cyprus</pap-option>
+                <pap-option>Czechia</pap-option>
+                <pap-option>Denmark</pap-option>
+                <pap-option>Estonia</pap-option>
+                <pap-option>Finland</pap-option>
+                <pap-option>France</pap-option>
+                <pap-option>Germany</pap-option>
+                <pap-option>Greece</pap-option>
+                <pap-option>Hungary</pap-option>
+                <pap-option>Ireland</pap-option>
+                <pap-option>Italy</pap-option>
+                <pap-option>Latvia</pap-option>
+                <pap-option>Lithuania</pap-option>
+                <pap-option>Luxembourg</pap-option>
+                <pap-option>Malta</pap-option>
+                <pap-option>Netherlands</pap-option>
+                <pap-option>Poland</pap-option>
+                <pap-option>Portugal</pap-option>
+                <pap-option>Romania</pap-option>
+                <pap-option>Slovakia</pap-option>
+                <pap-option>Slovenia</pap-option>
+                <pap-option>Spain</pap-option>
+                <pap-option>Sweden</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Form</h2>
+        <pap-codeblock>
+            <form>
+                <label for="size">Size</label>
+                <pap-select id="size" name="size" required placeholder="Required">
+                    <pap-option value="s">Small</pap-option>
+                    <pap-option value="m">Medium</pap-option>
+                </pap-select>
+                <label for="extras">Extras</label>
+                <pap-select id="extras" name="extras" multiple>
+                    <pap-option value="gift" selected>Gift wrap</pap-option>
+                    <pap-option value="card">Card</pap-option>
+                    <pap-option value="fast">Fast delivery</pap-option>
+                </pap-select>
+                <button>Send</button>
+                <button type="reset">Reset</button>
+                <output></output>
+            </form>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Next to an input, with a prefix</h2>
+        <pap-codeblock>
+            <pap-input aria-label="Input" value="Same box"></pap-input>
+            <pap-select aria-label="Select" value="a">
+                <span slot="prefix" aria-hidden="true">#</span>
+                <pap-option value="a">Same box</pap-option>
+                <pap-option value="b">An option with a much longer text than the select itself</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Full width</h2>
+        <pap-codeblock>
+            <pap-select aria-label="Full width" style="inline-size: 100%" placeholder="As wide as you make it">
+                <pap-option>One</pap-option>
+                <pap-option>Two</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>Disabled</h2>
+        <pap-codeblock>
+            <pap-select aria-label="Disabled" disabled value="a">
+                <pap-option value="a">Not available</pap-option>
+            </pap-select>
+        </pap-codeblock>
+    </section>
+
+    <section>
+        <h2>The other theme</h2>
+        <pap-codeblock>
+            <div data-theme="opposite" style="padding: 1rem">
+                <pap-select aria-label="Opposite theme" multiple>
+                    <pap-option selected>Night</pap-option>
+                    <pap-option>Day</pap-option>
+                </pap-select>
+            </div>
+        </pap-codeblock>
+    </section>
+</body>
+
+</html>

@@ -1,23 +1,23 @@
 // import statements 
 // system 
-import { CustomElement, html, property, query } from "@papit/web-component";
+import { bind, CustomElement, html, property, query } from "@papit/web-component";
+import { translate, useTranslator } from "@papit/translator";
 
-// foundstions 
+// foundations 
 import "@papit/icon";
 import "@papit/button";
-import { Button } from "@papit/button";
+import type { Button } from "@papit/button";
 
 // atoms 
-import "@papit/menu";
 import "@papit/tooltip";
-import { Tooltip } from "@papit/tooltip";
 
 // local 
 import sheet from "./style.css" with { type: "css" };
 
 /**
- * Icon button and menu for choosing light, dark or system. Applies the choice
- * as `data-theme` on `target` and keeps `value` in sync if the target changes.
+ * Icon button that switches between light and dark. It starts at `system`, which follows the OS,
+ * until the first press picks the opposite. Applies the choice as `data-theme` on `target` and
+ * keeps `value` in sync if the target changes.
  *
  * @element pap-theme-picker
  * @fires change - whenever the theme is applied
@@ -33,7 +33,8 @@ export class ThemePicker extends CustomElement {
     // "system" shows the theme in effect, so follow the OS preference
     private darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-    @query("pap-tooltip") private tooltipElement!: Tooltip;
+    @translate t = useTranslator();
+
     @query("pap-button") private buttonElement!: Button;
 
     // properties 
@@ -131,8 +132,25 @@ export class ThemePicker extends CustomElement {
         this.darkQuery.removeEventListener("change", this.handleschemechange);
     }
 
+    /** The theme in effect. */
+    private get resolved() {
+        if (this.value !== "system") return this.value;
+        return this.darkQuery.matches ? "dark" : "light";
+    }
+
     private handleschemechange = () => {
         if (this.value === "system") this.requestUpdate();
+    }
+
+    @bind
+    private handleclick() {
+        this.value = this.resolved === "dark" ? "light" : "dark";
+    }
+
+    /** The new theme grows out of the button, see `@papit/theme`. Transitions belong to the document, whatever the target is. */
+    private placeReveal() {
+        const { x, y, width, height } = this.buttonElement.getBoundingClientRect();
+        document.documentElement.style.setProperty("--theme-transition-location", `${x + width / 2}px ${y + height / 2}px`);
     }
 
     private setValue() {
@@ -153,6 +171,7 @@ export class ThemePicker extends CustomElement {
         }
         else 
         {
+            this.placeReveal();
             const transition = document.startViewTransition(() => {
                 this.toggleTheme();
             });
@@ -185,92 +204,30 @@ export class ThemePicker extends CustomElement {
         Promise.resolve().then(() => this.internal = false);
     }
 
-    private handlemenuopen = () => {
-        if (this.tooltipElement) this.tooltipElement.disabled = true;
-        if (this.targetElement) 
-        {
-            const box = this.tooltipElement.getBoundingClientRect();
-            const x = Math.round((box.x + box.width / 2) * 10) / 10;
-            const y = Math.round((box.y + box.height / 2) * 10) / 10;
-            this.targetElement.style.setProperty('--theme-transition-location', `${x}px ${y}px`);
-        }
-        // this.value = 'light';
-    }
-    // the button's popovertarget belongs to the menu, so the tooltip is driven here
-    private handletargetenter = () => {
-        if (this.tooltipElement) this.tooltipElement.show(this.buttonElement);
-    }
-    private handletargetleave = () => {
-        if (this.tooltipElement) this.tooltipElement.hide();
-    }
-    private handletargetblur = () => {
-        if (this.tooltipElement && this.tooltipElement.disabled) this.tooltipElement.disabled = false;
-        this.handletargetleave();
-    }
-    private handlemenuclose = () => {
-        setTimeout(() => {
-            if (this.buttonElement === document.activeElement) return;
-            this.tooltipElement.disabled = false;
-        }, 1);
+    // translated label, English until a loaded language has the key
+    private label(key: string, fallback: string) {
+        const text = this.t(key);
+        return text === key ? fallback : text;
     }
 
     render() {
-        const t = (key: string) => key; // to be replaced by actual translation later 
-        // but I thnk it makes sense to expose it at web-comoponent level since it anyway needs to deal with the effects etc
-
-        const resolved = this.value === "system" ? (this.darkQuery.matches ? "dark" : "light") : this.value;
-        const iconName = resolved === "dark" ? "moon" : "sun";
+        const isdark = this.resolved === "dark";
+        const label = isdark ? this.label("theme-picker.light", "Switch to light") : this.label("theme-picker.dark", "Switch to dark");
 
         return html`
-            <pap-tooltip placement="top">
-                <span id="label">${t("theme picker")}</span>
-            </pap-tooltip>
-            
-            <pap-button 
+            <pap-button
                 part="trigger"
-                size="icon" 
-                variant="clear" 
-                color="secondary" 
-                slot="target" 
-                popovertarget="menu"
-                aria-labelledby="label"
-                @focus="${this.handletargetenter}"
-                @mouseover="${this.handletargetenter}"
-                @mouseleave="${this.handletargetleave}"
-                @blur="${this.handletargetblur}" 
+                size="icon"
+                variant="clear"
+                color="secondary"
+                popovertarget="tooltip"
+                aria-label="${label}"
+                @click="${this.handleclick}"
             >
-                <pap-icon aria-hidden="true" name="${"/icons/" + iconName + ".svg"}"></pap-icon>
+                <pap-icon aria-hidden="true" name="${isdark ? "/icons/moon.svg" : "/icons/sun.svg"}"></pap-icon>
             </pap-button>
-
-            <pap-menu 
-                id="menu" 
-                placement="bottom-right"
-                @open="${this.handlemenuopen}"
-                @close="${this.handlemenuclose}"
-            >
-                <pap-menuitem 
-                    aria-expanded="${this.value === "light"}" 
-                    @click="${() => this.value = 'light'}"
-                >
-                    <pap-icon name="/icons/sun.svg"></pap-icon>
-                    <span>${t("light")}</span>
-                </pap-menuitem>
-                <pap-menuitem 
-                    aria-expanded="${this.value === "dark"}" 
-                    @click="${() => this.value = 'dark'}"
-                >
-                    <pap-icon name="/icons/moon.svg"></pap-icon>
-                    <span>${t("dark")}</span>
-                </pap-menuitem>
-                <pap-menuitem 
-                    aria-expanded="${this.value === "system"}" 
-                    @click="${() => this.value = 'system'}"
-                >
-                    <pap-icon name="/icons/computer.svg"></pap-icon>
-                    <span>${t("system")}</span>
-                </pap-menuitem>
-            </pap-menu>
-        `
+            <pap-tooltip id="tooltip" placement="bottom">${label}</pap-tooltip>
+        `;
     }
 }
 

@@ -52,6 +52,8 @@ Filters and the manifest format are documented in [@papit/create](https://github
 
 A pill below the banner shows `<tab> | <theme> <language>` and sticks to the top when you scroll past it; hovering, focusing or tapping the tab unfolds the others.
 
+A new page slides in a little from where it lies: tabs from the side, packages from above or below. Between packages the banner stays, only what's in it changes. Not under `prefers-reduced-motion`.
+
 | Tab | Content | Shown when |
 | --- | --- | --- |
 | `showcase` | a banner with a live sample, the texts of `views/showcase.md`, every option from `analyse.json`, how to use it and related packages. A `views/showcase` folder replaces the options; without elements the first view is shown. Links the other views as demos | it has views, elements or a story |

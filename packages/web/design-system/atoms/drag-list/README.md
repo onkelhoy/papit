@@ -94,6 +94,31 @@ export function Breakfast() {
 </pap-drag-list>
 ```
 
+## Your own look
+
+An item is styled like a `<li>`: its padding, border, background and corners are on the element itself. Anything goes in it, and the `handle` slot takes your own icon.
+
+```html
+<style>
+  pap-drag-list-item {
+    padding: 4px;
+    border: none;
+    border-radius: 999px;
+    background: lightblue;
+  }
+  pap-drag-list-item:state(dragging) { background: gold; }
+</style>
+
+<pap-drag-list aria-label="Breakfast order">
+  <pap-drag-list-item>
+    <span slot="handle" aria-hidden="true">⠿</span>
+    Porridge
+  </pap-drag-list-item>
+</pap-drag-list>
+```
+
+The place kept free takes over the corners of the item.
+
 ---
 
 # Attributes / Properties
@@ -137,6 +162,7 @@ export function Breakfast() {
 | -------------------- | --------- | ------------------------------------------- |
 | `pap-drag-list`      | (default) | The `pap-drag-list-item`s, as direct children |
 | `pap-drag-list-item` | (default) | The item's content                          |
+| `pap-drag-list-item` | `handle`  | Icon of the handle                          |
 
 ---
 
@@ -145,9 +171,9 @@ export function Breakfast() {
 | Key                     | Behavior                                         |
 | ----------------------- | ------------------------------------------------ |
 | `Tab`                   | Goes from handle to handle. Cancels a move       |
-| `Space` / `Enter`       | Lifts the item, and drops it at the marked place |
-| `ArrowUp` / `ArrowDown` | Moves the mark one place                         |
-| `Home` / `End`          | Moves the mark to the start or the end           |
+| `Space` / `Enter`       | Lifts the item, and drops it at its new place    |
+| `ArrowUp` / `ArrowDown` | Moves the item one place                         |
+| `Home` / `End`          | Moves the item to the start or the end           |
 | `Escape`                | Cancels, also while dragging                     |
 
 ---
@@ -155,11 +181,11 @@ export function Breakfast() {
 # Accessibility
 
 - Dragging is never needed ([WCAG 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)): click a handle to lift an item, then click the item whose place it should take. Clicking the handle again puts it down, clicking outside cancels.
-- Nothing moves until the drop, and the order is kept when letting go far outside the list.
+- The other items make room while you choose, but the order only changes on the drop. It's kept when letting go far outside the list. Under `prefers-reduced-motion` they don't slide.
 - The list has `role="list"`, items `role="listitem"`. Name the list with `aria-label` or `aria-labelledby`.
 - Handles are buttons named after their item, with `aria-pressed` while it's lifted. They're 40px.
 - Lifting, moving, dropping and cancelling are announced with the position, and focus stays on the handle of the moved item.
-- The lifted item gets a dashed outline and the target a line, so neither relies on colour. Both hold in forced colours.
+- The lifted item and the place kept free for it get a dashed outline, so neither relies on colour. Both hold in forced colours.
 
 Texts come from [@papit/translator](https://github.com/onkelhoy/papit/tree/main/packages/web/tools/translator), in English until a loaded language has the keys:
 
@@ -177,19 +203,23 @@ Texts come from [@papit/translator](https://github.com/onkelhoy/papit/tree/main/
 
 | Element              | Name                    | Kind            | Description                       |
 | -------------------- | ----------------------- | --------------- | --------------------------------- |
-| `pap-drag-list`      | `indicator`             | part            | The line where the item lands     |
-| `pap-drag-list`      | `--drag-list-indicator` | custom property | Colour of that line, `--primary` by default |
+| `pap-drag-list`      | `indicator`             | part            | The place kept free for the item  |
 | `pap-drag-list`      | `lifted`                | state           | While one of its items is moved   |
-| `pap-drag-list-item` | `handle`, `content`     | part            | The button, and the box beside it |
+| `pap-drag-list-item` | `handle`, `content`     | part            | The button, and what's beside it  |
+| `pap-drag-list-item` | `row`                   | part            | Around those two                  |
 | `pap-drag-list-item` | `lifted`                | state           | While it's being moved            |
 | `pap-drag-list-item` | `dragging`              | state           | While it follows the pointer      |
 
 ```css
 pap-drag-list {
-  --drag-list-indicator: green;
+  gap: 0;
 }
 
-pap-drag-list-item:state(lifted)::part(content) {
+pap-drag-list::part(indicator) {
+  border-color: green;
+}
+
+pap-drag-list-item:state(lifted) {
   outline-color: green;
 }
 ```

@@ -56,11 +56,11 @@
         "node": ">=18"
     },
     "devDependencies": {
-        "@papit/button": "0.1.11",
+        "@papit/button": "0.1.12",
         "@papit/game-engine": "0.3.1",
         "@papit/joystick": "0.0.1",
         "@papit/switch": "0.1.14",
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2"

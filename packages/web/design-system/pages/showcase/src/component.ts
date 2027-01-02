@@ -24,7 +24,11 @@ import sheet from "./style.css" with { type: "css" };
 import { iconOf, nameOf, titleOf } from "./label";
 import { ABOUT, DOCS, EXPERIMENT, INTRODUCTION, OVERVIEW, TABS, TRANSLATIONS, demosOf, documentLink, hashPath, href, resolveRoute, viewOf } from "./route";
 import "./components";
+import { TURN_DISTANCE, turnIn, turnOut } from "./turn";
 import type { ShowcaseEntry, ShowcaseManifest, ShowcaseRoute, ShowcaseTreeNode } from "./types";
+
+// how long a page gets to fetch its content before it's shown anyway, in ms
+const TURN_WAIT = 120;
 
 /** A page the template can't hand objects to: it has no property bindings. */
 type Page = HTMLElement & { entry?: ShowcaseEntry; packages?: ShowcaseEntry[]; nodes?: ShowcaseTreeNode[] };
@@ -53,6 +57,9 @@ export class Showcase extends CustomElement {
     }) private routerElement?: Router;
     @query("pap-sidebar") private sidebarElement?: Sidebar;
     private routed = new Set<string>();
+    private lasthash = "";
+    private turned = false; // the first page is just there
+    private turning?: AbortController;
     private wide = window.matchMedia("(min-width: 60rem)");
     private startopen = this.wide.matches;
 
@@ -107,6 +114,7 @@ export class Showcase extends CustomElement {
         window.removeEventListener("hashchange", this.handlehashchange);
         document.removeEventListener("pointerdown", this.handleoutside);
         document.removeEventListener("keydown", this.handleescape);
+        this.turning?.abort();
         this.themeObserver.disconnect();
         this.frameObserver?.disconnect();
         this.pillObserver.disconnect();
@@ -140,14 +148,73 @@ export class Showcase extends CustomElement {
         const keys = ["entry", "group", "page", "doc", "unknown"] as const;
         if (keys.every(key => route[key] === this.route[key])) return;
 
+        const from = { tabs: this.tabs, place: this.placeOf(this.lasthash) };
+        this.lasthash = window.location.hash;
         this.route = route;
         this.pillopen = false;
         // the open sidebar covers the page on a small screen
         if (!this.wide.matches && this.sidebarElement) this.sidebarElement.open = false;
         this.syncRouter();
-        window.scrollTo(0, 0);
+        this.turnPage(from);
         document.title = [this.subject, this.data.name].filter(Boolean).join(" | ");
         this.dispatchEvent(new CustomEvent("route", { detail: route }));
+    }
+    /** Where a page is in the sidebar, by the link that leads closest to it. */
+    private placeOf(hash: string) {
+        const path = hashPath(hash);
+        const links = Array.from(this.shadowRoot?.querySelectorAll<HTMLAnchorElement>("[part=navigation] a[href^='#/']") ?? []);
+        let place = -1;
+        let length = -1;
+        links.forEach((link, index) => {
+            const target = hashPath(link.hash);
+            if (target.length <= length || (target && path !== target && !path.startsWith(target + "/"))) return;
+            place = index;
+            length = target.length;
+        });
+        return place;
+    }
+    /**
+     * Fades to the new page, which comes from where it lies: a tab from the left or right, a page in the
+     * sidebar from above or below. An animation and not a view transition, that one would freeze the page
+     * and ignore presses while it runs.
+     */
+    private turnPage(from: { tabs: { url: string; current: boolean }[]; place: number }) {
+        this.turning?.abort();
+        const main = this.shadowRoot?.querySelector("main");
+        if (!main || !main.childElementCount || !this.turned || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        {
+            this.turned = true;
+            window.scrollTo(0, 0);
+            return;
+        }
+
+        const url = this.tabs.find(tab => tab.current)?.url;
+        const tab = from.tabs.findIndex(tab => tab.url === url);
+        const x = tab === -1 ? 0 : Math.sign(tab - from.tabs.findIndex(tab => tab.current)) * TURN_DISTANCE;
+        const y = tab === -1 ? Math.sign(this.placeOf(window.location.hash) - from.place) * TURN_DISTANCE : 0;
+
+        const turning = this.turning = new AbortController();
+        // from package to package the banner stays where it is, the page turns what's in it and below it
+        const landing = this.route.page === "showcase" && this.route.entry && main.querySelector("pap-showcase-landing");
+        if (landing) landing.turn = y;
+        const turned = landing ? Array.from(main.children).filter(child => !child.contains(landing)) : [main];
+        const out = turned.map(turnOut);
+        const show = () => {
+            if (turning.signal.aborted) return;
+            turning.abort();
+            window.scrollTo(0, 0);
+            turned.forEach(element => turnIn(element, x, y));
+        };
+
+        // a page that fetches its content says when it's there, the others don't need longer than this
+        const timer = setTimeout(show, TURN_WAIT);
+        main.addEventListener("load", e => {
+            if ((e.target as Element).matches("[data-page], pap-markdown")) show();
+        }, { capture: true, signal: turning.signal });
+        turning.signal.addEventListener("abort", () => {
+            clearTimeout(timer);
+            out.forEach(animation => animation.cancel());
+        });
     }
     @bind
     private handleoutside(e: Event) {
