@@ -27,7 +27,7 @@ export type SiteOptions = {
     template: string;
     /** Site folder, emptied first. */
     output: string;
-    /** Replaces VARIABLE_TITLE in template files. */
+    /** The page title, instead of the one in `config`. */
     title?: string;
 };
 
@@ -59,7 +59,14 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
     fs.rmSync(output, { recursive: true, force: true });
     fs.mkdirSync(output, { recursive: true });
 
-    copyTemplate(options.template, output, options.title ?? options.config?.title ?? options.name);
+    const logo = options.config?.logo && "logo" + path.extname(options.config.logo);
+    const title = options.title ?? options.config?.title ?? options.name;
+    copyTemplate(options.template, output, {
+        TITLE: title,
+        DESCRIPTION: options.config?.description ?? options.description ?? title,
+        // an empty icon stops the browser from asking for /favicon.ico
+        ICON: logo ?? "data:,",
+    });
 
     const readme = path.join(root, "README.md");
     if (fs.existsSync(readme)) fs.copyFileSync(readme, path.join(output, "README.md"));
@@ -83,12 +90,7 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
     });
 
     const { color, featured = [], groups = {} } = options.config ?? {};
-    let logo: string | undefined;
-    if (options.config?.logo)
-    {
-        logo = "logo" + path.extname(options.config.logo);
-        fs.copyFileSync(path.join(root, options.config.logo), path.join(output, logo));
-    }
+    if (logo) fs.copyFileSync(path.join(root, options.config!.logo!), path.join(output, logo));
 
     const pages: { introduction?: boolean; about?: boolean } = {};
     for (const name of ["introduction", "about"] as const)
@@ -129,13 +131,16 @@ export function writeSite(options: SiteOptions): ShowcaseManifest {
     return manifest;
 }
 
-function copyTemplate(template: string, output: string, title: string) {
+const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+
+function copyTemplate(template: string, output: string, values: Record<"TITLE" | "DESCRIPTION" | "ICON", string>) {
     fs.cpSync(template, output, { recursive: true });
 
     for (const file of ["index.html", "main.js"])
     {
         const target = path.join(output, file);
         if (!fs.existsSync(target)) continue;
-        fs.writeFileSync(target, fs.readFileSync(target, "utf-8").replace(/VARIABLE_TITLE/g, title));
+        const value = (name: keyof typeof values) => file.endsWith(".html") ? values[name].replace(/[&<>"]/g, char => ENTITIES[char]) : values[name];
+        fs.writeFileSync(target, fs.readFileSync(target, "utf-8").replace(/VARIABLE_(TITLE|DESCRIPTION|ICON)/g, (_, name) => value(name)));
     }
 }
