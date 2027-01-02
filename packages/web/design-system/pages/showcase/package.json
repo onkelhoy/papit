@@ -9,7 +9,7 @@
         "documentation",
         "storybook"
     ],
-    "version": "0.0.3",
+    "version": "0.0.4",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -62,15 +62,15 @@
     },
     "dependencies": {
         "@papit/button": "0.1.12",
-        "@papit/checkbox": "0.0.9",
-        "@papit/codeblock": "0.1.21",
+        "@papit/checkbox": "0.0.10",
+        "@papit/codeblock": "0.1.22",
         "@papit/icon": "0.1.14",
         "@papit/input": "0.0.12",
         "@papit/language-picker": "0.0.4",
         "@papit/markdown": "0.0.10",
         "@papit/router": "0.1.11",
-        "@papit/server": "1.0.18",
-        "@papit/sidebar": "0.0.16",
+        "@papit/server": "1.0.19",
+        "@papit/sidebar": "0.0.17",
         "@papit/switch": "0.1.14",
         "@papit/theme-picker": "0.0.18",
         "@papit/translator": "0.1.2",
@@ -113,5 +113,5 @@
             "frame": true
         }
     },
-    "remoteVersion": "0.0.2"
+    "remoteVersion": "0.0.3"
 }

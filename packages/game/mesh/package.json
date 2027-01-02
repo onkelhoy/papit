@@ -61,7 +61,7 @@
         "typescript": "7.1.2",
         "@papit/theme": "0.0.4",
         "@papit/translator": "0.1.2",
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@papit/game-engine": "0.3.1",
         "@papit/vector": "0.1.1",
         "@webgpu/types": "0.1.74"
@@ -82,5 +82,5 @@
             }
         }
     },
-    "remoteVersion": "0.0.2"
+    "remoteVersion": "0.0.3"
 }
