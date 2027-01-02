@@ -238,7 +238,7 @@ export class Terminal extends Colors {
     }
 
     /**
-     * Runs a shell command; resolves on exit code 0, rejects with stderr (or stdout) otherwise.
+     * Runs a shell command, or a program when `args` is given; resolves on exit code 0, rejects with stderr (or stdout) otherwise.
      * @throws {Error} on a non-zero exit
      */
     static execute(command: string, cwd: string): Promise<void>;
@@ -277,21 +277,19 @@ export class Terminal extends Colors {
     }
 
     /**
-     * Spawns `command` plus `args` (joined unquoted) in a shell and collects stdout/stderr.
+     * Runs `command` in a shell, or with `args` as a program that gets them as they are, and collects stdout/stderr.
+     * Anything that comes from a user belongs in `args`.
      * With `CI` set, stdio is inherited, so nothing is collected and `onData` never fires.
      */
     static spawn(command: string, options: Partial<SpawnOptions>) {
         let stdout = "";
         let stderr = "";
 
-        const fullCommand = options.args?.length
-            ? `${command} ${options.args.join(" ")}`
-            : command;
-
-        const child = spawn(fullCommand, [], {
+        const child = spawn(command, options.args ?? [], {
             cwd: options.cwd,
             stdio: process.env.CI ? "inherit" : "pipe",
-            shell: true,
+            // with args there is no shell, so nothing in them can become a command
+            shell: !options.args,
             env: { ...process.env, ...options.env },
         });
 
