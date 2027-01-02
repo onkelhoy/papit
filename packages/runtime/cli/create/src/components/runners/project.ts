@@ -149,7 +149,7 @@ export async function projectRunner(createPackageLocation: string) {
     if (initgit)
     {
         await Terminal.execute("git add .", { cwd: location });
-        await Terminal.execute(`git commit -m "init: ${name} initialized"`, { cwd: location });
+        await Terminal.execute("git", location, ["commit", "-m", `init: ${name} initialized`]);
     }
 
     const { close } = Terminal.loading("installing", 20000);

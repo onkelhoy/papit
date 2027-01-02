@@ -264,9 +264,9 @@ export async function packageRunner(
     {
         try
         {
-            await Terminal.execute(`git add "${lockfile_location}"`, destination);
-            await Terminal.execute(`git add "${destination}"`, destination);
-            await Terminal.execute(`git commit -m "add: ${fullName} package"`, destination);
+            await Terminal.execute("git", destination, ["add", lockfile_location]);
+            await Terminal.execute("git", destination, ["add", destination]);
+            await Terminal.execute("git", destination, ["commit", "-m", `add: ${fullName} package`]);
             // Terminal.clearSession();
         }
         catch
