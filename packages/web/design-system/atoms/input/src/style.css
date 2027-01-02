@@ -1,22 +1,29 @@
 :host {
-    display: inline-block;
+    /* flex, so a message below doesn't move it off the line it shares with a button */
+    display: inline-flex;
+    flex-direction: column;
     color: var(--text);
+    /* the heights of pap-button */
+    --_height: var(--space-8, 2rem);
 
     div[part="wrapper"] {
-
-        padding: var(--space-1, 4px);
+        box-sizing: border-box;
+        min-block-size: var(--_height);
+        padding-inline: var(--space-2, 0.5rem);
+        line-height: 1.25;
         background-color: var(--shade-1, light-dark(oklch(96% 0 0), oklch(17% 0 0)));
         border: 1px solid var(--background-dark, light-dark(oklch(90% 0 0), oklch(12% 0 0)));
         border-radius: 4px;
         display: flex;
+        align-items: center;
         gap: var(--space-1, 4px);
-
-        /* height: 100%;
-        box-sizing: border-box; */
 
         input {
             all: unset;
             flex: 1;
+            min-inline-size: 0;
+            /* dates and times bring a padding of their own */
+            max-block-size: calc(var(--_height) - 2px);
             background: none;
         }
 
@@ -46,6 +53,14 @@
             }
         }
     }
+}
+
+:host([size="small"]) {
+    --_height: var(--space-6, 1.5rem);
+}
+
+:host([size="large"]) {
+    --_height: var(--space-10, 2.5rem);
 }
 
 :host(:focus-within) {

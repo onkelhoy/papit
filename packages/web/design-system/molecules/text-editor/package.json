@@ -68,10 +68,10 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/button": "0.1.11",
+        "@papit/button": "0.1.12",
         "@papit/group": "0.0.14",
         "@papit/icon": "0.1.14",
-        "@papit/input": "0.0.11",
+        "@papit/input": "0.0.12",
         "@papit/lexer": "0.0.2",
         "@papit/popover": "0.1.7",
         "@papit/textarea": "0.0.1",
@@ -90,7 +90,7 @@
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2",
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@papit/codeblock": "0.1.21",
         "@papit/markdown": "0.0.10"
     },

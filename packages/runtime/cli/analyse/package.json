@@ -68,7 +68,7 @@
         "typescript": "7.1.2"
     },
     "devDependencies": {
-        "@papit/button": "0.1.11",
+        "@papit/button": "0.1.12",
         "@papit/switch": "0.1.14",
         "@papit/tabs": "0.1.12",
         "@types/node": "25.9.13"

@@ -49,6 +49,7 @@ export function renderSection({ title, text, markup }: StorySection) {
  * A page of the site itself, like the introduction: a banner and sections from one markdown file.
  *
  * @element pap-showcase-story
+ * @fires load - when the story is shown
  */
 export class ShowcaseStory extends CustomElement {
     static sheet = sheet;
@@ -77,7 +78,10 @@ export class ShowcaseStory extends CustomElement {
         try
         {
             const story = await loadStory(new URL(src, document.baseURI), packages);
-            if (src === this.src) this.story = story;
+            if (src !== this.src) return;
+            this.story = story;
+            this.update();
+            this.dispatchEvent(new Event("load"));
         }
         catch (error)
         {

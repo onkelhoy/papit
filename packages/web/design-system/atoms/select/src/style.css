@@ -1,0 +1,134 @@
+:host {
+    /* flex, so a message below doesn't move it off the line it shares with a button */
+    display: inline-flex;
+    flex-direction: column;
+    inline-size: 12rem;
+    max-inline-size: 100%;
+    color: var(--text);
+    /* the heights of pap-button */
+    --_height: var(--space-8, 2rem);
+}
+
+:host([size="small"]) {
+    --_height: var(--space-6, 1.5rem);
+}
+
+:host([size="large"]) {
+    --_height: var(--space-10, 2.5rem);
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+/* the same box as pap-input */
+[part="combobox"] {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    inline-size: 100%;
+    min-block-size: var(--_height);
+    padding-inline: var(--space-2, 0.5rem);
+    line-height: 1.25;
+    background-color: var(--select-background, var(--shade-1, light-dark(white, black)));
+    border: 1px solid var(--select-border, var(--background-dark, light-dark(oklch(90% 0 0), oklch(12% 0 0))));
+    border-radius: var(--select-radius, 4px);
+    cursor: pointer;
+    anchor-name: --select;
+
+    &:focus-visible,
+    &:has(~ :popover-open) {
+        border-color: var(--focus-color, AccentColor);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus-color, AccentColor), 75% transparent);
+    }
+
+    /* box-shadow is gone in forced colors */
+    &:focus-visible {
+        outline: 2px solid transparent;
+    }
+
+    &[aria-invalid="true"] {
+        border-color: var(--error, light-dark(oklch(50% 0.22 25), oklch(65% 0.22 25)));
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+[part="text"] {
+    flex: 1;
+    min-inline-size: 0;
+    /* hidden would take the text's baseline away, and with it the line shared with a label or button */
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    /* keeps the line, and its baseline, without a placeholder */
+    &::before {
+        content: "";
+        display: inline-block;
+    }
+
+    &[data-empty="true"] {
+        color: var(--text-secondary, light-dark(oklch(42% 0 0), oklch(62% 0 0)));
+    }
+}
+
+[part="caret"] {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline: 0.25em;
+    border: solid currentcolor;
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    translate: 0 -25%;
+    transition: rotate var(--timing, 0ms), translate var(--timing, 0ms);
+
+    :has(~ :popover-open) > & {
+        rotate: 225deg;
+        translate: 0 25%;
+    }
+}
+
+[part="listbox"] {
+    box-sizing: border-box;
+    inset: auto;
+    margin: 0;
+    margin-block: var(--space-1, 4px);
+    padding: var(--space-1, 4px);
+    min-inline-size: anchor-size(inline);
+    max-inline-size: min(30rem, 100vi);
+    max-block-size: var(--select-height, 18rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-1, 4px);
+    position-anchor: --select;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+
+    color: var(--text);
+    background-color: var(--select-background, var(--shade-1, light-dark(white, black)));
+    border: 1px solid var(--select-border, color-mix(in srgb, currentcolor 20%, transparent));
+    border-radius: var(--select-radius, 4px);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+/* inherited by the options: a ring around the active one, only while the keyboard is used */
+[part="combobox"]:focus-visible ~ [part="listbox"] {
+    --_ring: var(--focus-color, AccentColor);
+}
+
+[part="states"] {
+    margin-block-start: var(--space-1, 0.25rem);
+    font-size: 0.875rem;
+}
+
+[part="errors"] {
+    color: var(--error, light-dark(oklch(50% 0.22 25), oklch(65% 0.22 25)));
+}

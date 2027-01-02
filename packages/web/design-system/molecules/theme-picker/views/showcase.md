@@ -1,4 +1,4 @@
-Light, dark or whatever the system says. The choice is remembered and the whole page follows.
+Starts with what your system says, one press and it's yours. The choice is remembered and the new theme grows out of the button.
 
 ```html
 <pap-theme-picker storage="local"></pap-theme-picker>

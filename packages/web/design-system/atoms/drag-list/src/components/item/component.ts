@@ -12,10 +12,12 @@ import sheet from "./style.css" with { type: "css" };
 
 /**
  * One item of a `pap-drag-list`: a handle to move it by, and its content.
+ * Padding, border, background and corners are on the element itself, style it like a `<li>`.
  *
  * @element pap-drag-list-item
  *
  * @slot - The item's content
+ * @slot handle - Icon of the handle
  *
  * @attr {string} label - Name of the item in the handle's label, when its text is too long or missing
  * @attr {boolean} disabled - Keeps the user from moving this item. Others can still be moved past it
@@ -24,7 +26,8 @@ import sheet from "./style.css" with { type: "css" };
  * @state dragging - While it follows the pointer
  *
  * @csspart handle - The button the item is moved by
- * @csspart content - Box around the content
+ * @csspart content - Around the content
+ * @csspart row - Around the handle and the content
  */
 export class DragListItem extends CustomElement {
     static sheet = sheet;
@@ -55,7 +58,9 @@ export class DragListItem extends CustomElement {
 
     /** What the item is called in the handle's label and in announcements. */
     get name(): string {
-        return this.label || (this.textContent ?? "").replace(/\s+/g, " ").trim();
+        if (this.label) return this.label;
+        const content = Array.from(this.childNodes).filter(node => !(node instanceof Element && node.slot));
+        return content.map(node => node instanceof Comment ? "" : node.textContent ?? "").join("").replace(/\s+/g, " ").trim();
     }
 
     /** @internal whether the user can't move it */
@@ -94,11 +99,13 @@ export class DragListItem extends CustomElement {
 
     render() {
         return html`
-            <button type="button" part="handle" aria-pressed="false" aria-label="${this.getHandleLabel()}" ${this.locked && "disabled"}>
-                <pap-icon name="drag" aria-hidden="true"></pap-icon>
-            </button>
-            <div part="content">
-                <slot @slotchange="${this.handleslotchange}"></slot>
+            <div part="row">
+                <button type="button" part="handle" aria-pressed="false" aria-label="${this.getHandleLabel()}" ${this.locked && "disabled"}>
+                    <slot name="handle"><pap-icon name="drag" aria-hidden="true"></pap-icon></slot>
+                </button>
+                <div part="content">
+                    <slot @slotchange="${this.handleslotchange}"></slot>
+                </div>
             </div>
             <span role="status"></span>
         `;

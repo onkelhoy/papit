@@ -11,7 +11,7 @@ if (typeof window !== "undefined")
     void import("@papit/input");
 }
 
-export interface InputProps extends Omit<HTMLAttributes<InputElement>, "type" | "format" | "value" | "defaultValue" | "maxlength" | "minlength" | "min" | "max" | "pattern" | "accept" | "placeholder" | "autocomplete" | "name" | "clear" | "required" | "hideStates" | "error" | "warning" | "errorState" | "warningState" | "disabled" | "onChange"> {
+export interface InputProps extends Omit<HTMLAttributes<InputElement>, "type" | "format" | "value" | "defaultValue" | "maxlength" | "minlength" | "min" | "max" | "pattern" | "accept" | "placeholder" | "autocomplete" | "size" | "name" | "clear" | "required" | "hideStates" | "error" | "warning" | "errorState" | "warningState" | "disabled" | "onChange"> {
     type?: InputElement["type"];
     format?: InputElement["format"];
     value?: InputElement["value"];
@@ -24,6 +24,8 @@ export interface InputProps extends Omit<HTMLAttributes<InputElement>, "type" | 
     accept?: InputElement["accept"];
     placeholder?: InputElement["placeholder"];
     autocomplete?: InputElement["autocomplete"];
+    /** Height, the same as a `pap-button` of that size. */
+    size?: InputElement["size"];
     name?: InputElement["name"];
     clear?: InputElement["clear"];
     required?: InputElement["required"];

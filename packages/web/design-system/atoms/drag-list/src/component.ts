@@ -11,6 +11,7 @@ import sheet from "./style.css" with { type: "css" };
 
 const THRESHOLD = 4; // px the pointer moves before a press becomes a drag
 const OUTSIDE = 80; // px from the list where letting go leaves the item where it was
+const GLIDE = 180; // ms an item takes to its place after the drop
 const SETTLE = 100; // ms for a framework to render the new order
 const ANNOUNCED = 5000; // ms a message stays readable
 
@@ -24,6 +25,16 @@ const MESSAGES = {
 
 type Press = { item: DragListItem; pointerId: number; startY: number; y: number; x: number };
 type Lift = { item: DragListItem; from: number; to: number };
+
+/** Where an item is in the list's content, whatever its `translate` shows. */
+function placeOf({ offsetTop: top, offsetHeight: height }: HTMLElement) {
+    return { top, height, bottom: top + height };
+}
+
+/** Where the item at `from` would start when it takes the place of the one at `to`. */
+function slotOf(places: ReturnType<typeof placeOf>[], from: number, to: number) {
+    return to > from ? places[to].bottom - places[from].height : places[to].top;
+}
 
 /**
  * A list whose items the user can put in another order: by dragging a handle, with the keyboard,
@@ -41,8 +52,7 @@ type Lift = { item: DragListItem; from: number; to: number };
  *
  * @state lifted - While one of its items is being moved
  *
- * @csspart indicator - The line that shows where the item lands
- * @cssprop --drag-list-indicator - Colour of that line
+ * @csspart indicator - The place that's kept free for the item
  *
  * @example
  * ```html
@@ -73,17 +83,20 @@ export class DragList extends CustomElement {
     private _internals = this.attachInternals();
     private states = this._internals.states; // held, WebKit drops the states otherwise
 
-    // the DOM stays as it is until the drop, `lift` says what would change
+    // the DOM stays as it is until the drop, `lift` says what would change and `translate` shows it
     private lift: Lift | null = null;
     private press: Press | null = null; // pointer down on a handle
     private dragging = false; // the press became a drag
     private suppressClick = false; // the click that ends a drag
 
     private grab = 0; // where on the item the pointer holds it
-    private offset = 0; // how far the dragged item is from its place
     private scroller: Element | null = null;
     private frame = 0;
     private time = 0;
+
+    private moved: DragListItem[] = []; // have a `translate`
+    private glides: Animation[] = [];
+    private glideFrame = 0;
 
     private announced: DragListItem | null = null;
     private announceTimer = 0;
@@ -121,6 +134,7 @@ export class DragList extends CustomElement {
         this.removeEventListener("focusout", this.handlefocusout);
 
         this.release();
+        this.stopGlide();
         this.clearAnnouncement();
         clearTimeout(this.settleTimer);
     }
@@ -172,12 +186,12 @@ export class DragList extends CustomElement {
         if (!this.press) return;
 
         const item = this.press.item;
+        this.grab = this.press.startY - item.getBoundingClientRect().top;
         if (this.lift) this.release(true);
         if (!this.pickup(item)) return;
 
         this.dragging = true;
         this.suppressClick = true; // also when the drag is cancelled before letting go
-        this.grab = this.press.startY - item.getBoundingClientRect().top;
         item.setDragging(true);
         this.scroller = getScroller(this);
         this.time = performance.now();
@@ -200,22 +214,22 @@ export class DragList extends CustomElement {
 
         const { item, from } = this.lift;
         const { x, y } = this.press;
-        const items = this.items;
+        const places = this.items.map(placeOf);
+        const own = places[from];
         const list = this.getBoundingClientRect();
-        const boxes = items.map(other => other.getBoundingClientRect());
-        const box = boxes[from];
-        const top = box.top - this.offset;
+        const pointer = y - list.top - this.clientTop + this.scrollTop;
 
         // follow the pointer, within the list
-        const first = from === 0 ? top : boxes[0].top;
-        const last = from === items.length - 1 ? top + box.height : boxes[items.length - 1].bottom;
-        const clamped = Math.max(first, Math.min(last - box.height, y - this.grab));
-        this.offset = clamped - top;
-        item.style.translate = `0 ${this.offset}px`;
+        const last = places[places.length - 1].bottom - own.height;
+        const top = Math.max(places[0].top, Math.min(last, pointer - this.grab));
+        item.style.translate = `0 ${top - own.top}px`;
 
         const outside = x < list.left - OUTSIDE || x > list.right + OUTSIDE || y < list.top - OUTSIDE || y > list.bottom + OUTSIDE;
-        const above = boxes.filter((other, index) => index !== from && other.top + other.height / 2 < y).length;
-        this.setTarget(outside ? from : above);
+        if (outside) return this.setTarget(from);
+
+        // the place it's closest to, so it switches halfway, wherever on the item the pointer holds it
+        const distances = places.map((_, index) => Math.abs(slotOf(places, from, index) - top));
+        this.setTarget(distances.indexOf(Math.min(...distances)));
     }
 
     // click, which is also what Enter and Space on a handle give
@@ -285,7 +299,7 @@ export class DragList extends CustomElement {
         if (target === to) return;
 
         this.setTarget(target);
-        this.items[target].scrollIntoView({ block: "nearest" });
+        this.indicator.scrollIntoView({ block: "nearest" }); // already there, the item is on its way
         this.announce("moved");
     }
 
@@ -314,36 +328,79 @@ export class DragList extends CustomElement {
         if (from < 0) return false;
 
         clearTimeout(this.settleTimer);
+        this.stopGlide();
         item.handle.focus({ preventScroll: true }); // Safari doesn't focus a clicked button
         this.lift = { item, from, to: from };
         item.setLifted(true);
         this.states.add("lifted");
+        this.indicator.style.borderRadius = getComputedStyle(item).borderRadius;
+        this.setTarget(from);
         return true;
     }
 
+    /** Opens the place the item would get, by moving the items between there and where it was. */
     private setTarget(to: number) {
         if (!this.lift) return;
         this.lift.to = to;
 
-        const { from } = this.lift;
-        this.indicator.hidden = to === from;
-        if (to === from) return;
-
+        const { item, from } = this.lift;
         const items = this.items;
-        const box = items[to].getBoundingClientRect();
-        const neighbour = items[to > from ? to + 1 : to - 1]?.getBoundingClientRect();
-        const edge = to > from ? box.bottom : box.top;
-        const next = to > from ? neighbour?.top : neighbour?.bottom;
-        const middle = next === undefined ? edge : (edge + next) / 2;
+        const places = items.map(placeOf);
+        const own = places[from];
 
-        const top = middle - this.getBoundingClientRect().top - this.clientTop + this.scrollTop;
-        this.indicator.style.top = `${Math.max(2, Math.min(this.scrollHeight - 2, top))}px`;
+        const top = slotOf(places, from, to);
+
+        let step = 0; // its height and a gap
+        if (to > from) step = own.top - places[from + 1].top;
+        else if (to < from) step = own.bottom - places[from - 1].bottom;
+
+        this.moved.filter(other => !items.includes(other)).forEach(other => other.style.translate = "");
+        this.moved = items;
+        items.forEach((other, index) => {
+            if (other === item) return;
+            const passed = index >= Math.min(from, to) && index <= Math.max(from, to);
+            other.style.translate = passed && step ? `0 ${step}px` : "";
+        });
+        // without a pointer to follow it goes to its place right away
+        if (!this.dragging) item.style.translate = top === own.top ? "" : `0 ${top - own.top}px`;
+
+        this.indicator.hidden = false;
+        this.indicator.style.top = `${top}px`;
+        this.indicator.style.height = `${own.height}px`;
+    }
+
+    /** Lets the items slide from where they look to be now to where they are in the next frame. */
+    private glide(raised: DragListItem) {
+        this.stopGlide();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const tops = () => {
+            const list = this.getBoundingClientRect().top - this.scrollTop;
+            return new Map(this.items.map(item => [item, item.getBoundingClientRect().top - list]));
+        };
+        const before = tops();
+        this.glideFrame = requestAnimationFrame(() => {
+            for (const [item, top] of tops())
+            {
+                const distance = (before.get(item) ?? top) - top;
+                if (Math.abs(distance) < 1) continue;
+                const zIndex = item === raised ? 1 : 0;
+                this.glides.push(item.animate({ translate: [`0 ${distance}px`, "0 0"], zIndex: [zIndex, zIndex] }, { duration: GLIDE, easing: "ease-out" }));
+            }
+        });
+    }
+
+    private stopGlide() {
+        cancelAnimationFrame(this.glideFrame);
+        this.glides.forEach(animation => animation.cancel());
+        this.glides = [];
     }
 
     private drop() {
         if (!this.lift) return;
 
         const { item, from, to } = this.lift;
+        this.glide(item);
         this.release();
         if (from === to) return this.announce("dropped", item);
 
@@ -379,6 +436,7 @@ export class DragList extends CustomElement {
         if (!this.lift) return;
 
         const { item } = this.lift;
+        this.glide(item);
         this.release();
         this.announce("cancelled", item);
     }
@@ -391,12 +449,12 @@ export class DragList extends CustomElement {
             const { item } = this.lift;
             item.setLifted(false);
             item.setDragging(false);
-            item.style.translate = "";
         }
+        this.moved.forEach(item => item.style.translate = "");
+        this.moved = [];
 
         this.lift = null;
         this.dragging = false;
-        this.offset = 0;
         this.scroller = null;
         if (!keepPress) this.press = null;
         this.states.delete("lifted");

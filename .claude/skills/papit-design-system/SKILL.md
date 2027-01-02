@@ -18,7 +18,7 @@ packages/web/design-system/
   1-foundations/  structural building blocks others extend or compose: button, field (form base class),
                   group (keyboard nav), icon, placement (@position-try), popover, treeview
   atoms/          single controls: accordion, carousel, checkbox, dialog, file-input, input, menu, radio,
-                  splitter, switch, table-of-content, tabs, tooltip
+                  select, splitter, switch, table-of-content, tabs, tooltip
   molecules/      compositions: codeblock, drawer, sidebar, theme-picker
   pages/          showcase
 packages/web/themes/theme   CSS tokens (@papit/theme)
@@ -48,6 +48,13 @@ Per-component overrides follow `--<component>-<thing>` falling back to the token
 - Name tokens exactly as `@papit/theme` spells them.
 - Modern CSS needs a fallback for Chromium < latest, Firefox and Safari: declare a plain value before `contrast-color()`, and always give `color-mix()` an interpolation space (`color-mix(in srgb, …)`).
 - Undefined elements stay hidden (`*:not(:defined) { visibility: hidden }` in theme). An element that never upgrades is invisible, not an error, so test the upgrade explicitly.
+
+## Restyling
+Easy restyling comes first: a page changes a component with plain CSS on its tag, like any HTML element.
+- The box (padding, border, background, radius, gap) goes on `:host`, never only on an inner part, so `pap-x { padding: 4px }` just works. The page always wins over `:host`. `atoms/drag-list` item is the reference.
+- Where the host can't be the box (a field with a message below), the inner box is a `part`.
+- Anything goes in the slots, and the component's own icons are slot fallbacks.
+- States are `:state()`, so a page can style `pap-x:state(open)`. No attribute or custom property for what plain CSS can do.
 
 ## Behaviour rules
 - Reflect state to ARIA (`aria-checked`, `aria-expanded`, …) *and* to `:state()` for styling.

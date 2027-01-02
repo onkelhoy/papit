@@ -17,6 +17,7 @@ import { applyAttribute, collectProperties, editable, isStandalone, loadElements
 import { iconOf, nameOf, titleOf } from "../label";
 import { href, viewOf } from "../route";
 import type { Story } from "../story";
+import { turnHeight, turnIn, turnOut } from "../turn";
 import type { ShowcaseEntry } from "../types";
 import { loadStory, renderSection, renderStage } from "./story";
 
@@ -65,6 +66,7 @@ export function variationsOf(element: AnalyseElement) {
  * `views/showcase.md`, every option from `analyse.json`, how to use it and what's next to it.
  *
  * @element pap-showcase-landing
+ * @fires load - when a package's page is complete
  */
 export class ShowcaseLanding extends CustomElement {
     static sheet = sheet;
@@ -80,6 +82,8 @@ export class ShowcaseLanding extends CustomElement {
             this.load();
         }
     }) entry?: ShowcaseEntry;
+    /** How far below the next package comes from, in px. It's just there without it. */
+    turn?: number;
     /** Every package, for the related ones and the elements a sample uses. */
     @property({ type: Array, attribute: false, rerender: true }) packages: ShowcaseEntry[] = [];
     /** Site base URL the package files resolve against. */
@@ -87,22 +91,46 @@ export class ShowcaseLanding extends CustomElement {
     @property({ type: Array, attribute: false, rerender: true }) elements: AnalyseElement[] = [];
     @property({ type: Object, attribute: false, rerender: true }) story?: Story;
 
+    // the package on the page, the one before it until everything of the next is loaded
+    private shown?: ShowcaseEntry;
+    private leaving: Animation[] = [];
+
+    /** What changes from package to package: all but the banner itself and the stage in it. */
+    private get moving() {
+        const below = Array.from(this.shadowRoot!.children).filter(element => element !== this.banner && !element.matches("slot, style"));
+        return [...this.shadowRoot!.querySelectorAll("[part=intro], [part=hero] [part=sample]"), ...below, ...this.children];
+    }
+
     private async load() {
-        const entry = this.entry;
-        this.elements = [];
-        this.story = undefined;
+        const { entry, turn } = this;
+        this.turn = undefined;
         if (!entry) return;
 
-        const [elements, story] = await Promise.all([
+        this.shown ??= entry;
+        if (turn !== undefined && this.leaving.length === 0) this.leaving = this.moving.map(turnOut);
+
+        const [[elements, story]] = await Promise.all([Promise.all([
             entry.analyse ? loadElements(entry, this.base) : [],
             entry.story ? loadStory(new URL(`packages/${entry.path}/view/showcase.md`, this.base || document.baseURI), this.packages) : undefined,
         ]).catch(error => {
             console.error("[pap-showcase] could not load", entry.name, error);
             return [[], undefined] as const;
-        });
+        }), ...this.leaving.map(animation => animation.finished.catch(() => undefined))]);
         if (entry !== this.entry) return;
+
+        const before = this.banner?.getBoundingClientRect().height;
+        this.shown = entry;
         this.story = story;
         this.elements = [...elements];
+        this.update();
+        this.leaving.forEach(animation => animation.cancel());
+        this.leaving = [];
+        if (turn !== undefined)
+        {
+            if (this.banner && before) turnHeight(this.banner, before);
+            this.moving.forEach(element => turnIn(element, 0, turn));
+        }
+        this.dispatchEvent(new Event("load"));
     }
     // event handlers
     @bind
@@ -113,11 +141,14 @@ export class ShowcaseLanding extends CustomElement {
         setTimeout(() => button.classList.remove("copied"), 1500);
     }
 
+    private get banner() {
+        return this.shadowRoot?.querySelector("[part=hero]");
+    }
     private get install() {
-        return `npm install ${this.entry?.name}`;
+        return `npm install ${this.shown?.name}`;
     }
     private get main() {
-        return this.elements.find(element => isStandalone(element, this.entry));
+        return this.elements.find(element => isStandalone(element, this.shown));
     }
 
     private renderHero(entry: ShowcaseEntry) {
@@ -216,7 +247,7 @@ export class ShowcaseLanding extends CustomElement {
     }
 
     render() {
-        const entry = this.entry;
+        const entry = this.shown;
         if (!entry) return null;
         return html`
             ${this.renderHero(entry)}

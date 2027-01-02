@@ -64,7 +64,7 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/button": "0.1.11",
+        "@papit/button": "0.1.12",
         "@papit/data-structure": "0.0.2",
         "@papit/icon": "0.1.14",
         "@papit/lexer": "0.0.2",
@@ -83,7 +83,7 @@
         }
     },
     "devDependencies": {
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.12",
         "@playwright/test": "1.66.1",

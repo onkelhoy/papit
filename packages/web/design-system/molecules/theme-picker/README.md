@@ -1,6 +1,6 @@
 # @papit/theme-picker
 
-Button and menu for switching a page between light, dark and system colour schemes. Sets data-theme on a target element and can remember the choice in local or session storage.
+Button that switches a page between light and dark, starting at whatever the system says. Sets data-theme on a target element and can remember the choice in local or session storage.
 
 ![Logo](https://raw.githubusercontent.com/onkelhoy/papit/refs/heads/main/asset/logo.svg)
 
@@ -28,11 +28,11 @@ npm install @papit/theme-picker
 import "@papit/theme-picker";
 ```
 
-The icons load from `/icons/sun.svg`, `/icons/moon.svg` and `/icons/computer.svg`. Serve the package's `asset/icons/` folder at `/icons/`.
+The icons load from `/icons/sun.svg` and `/icons/moon.svg`. Serve the package's `asset/icons/` folder at `/icons/`.
 
 ## Basic example
 
-Switches the theme on `<html>`. Pair it with `@papit/theme`, which reads `data-theme`.
+Starts at `system`, which follows the OS. The first press picks the opposite of what's shown, from there it switches between light and dark on `<html>`. Pair it with `@papit/theme`, which reads `data-theme`.
 
 ```html
 <pap-theme-picker></pap-theme-picker>
@@ -42,6 +42,12 @@ Switches the theme on `<html>`. Pair it with `@papit/theme`, which reads `data-t
 
 ```html
 <pap-theme-picker storage="local"></pap-theme-picker>
+```
+
+Back to following the OS:
+
+```javascript
+picker.value = "system";
 ```
 
 ## Theme one part of the page
@@ -73,7 +79,7 @@ What happens on the target:
 - `light` / `dark`: sets `data-theme` and `style.colorScheme` to the value.
 - `system`: removes `data-theme`, `colorScheme` and the `theme-light` / `theme-dark` classes. The trigger shows the sun or moon in effect (following `prefers-color-scheme`).
 - The target is watched: if something else sets `data-theme` or a `theme-light` / `theme-dark` class, `value` follows.
-- The switch runs inside `document.startViewTransition` when available. Opening the menu sets `--theme-transition-location` on the target to the picker's position, which `@papit/theme` uses for its reveal animation.
+- The switch runs inside `document.startViewTransition` when available. It sets `--theme-transition-location` on `<html>` to the middle of the button, so the reveal of `@papit/theme` grows out of it.
 
 Changing `storage` removes the value saved under the old storage.
 
@@ -97,27 +103,17 @@ Changing `storage` removes the value saved under the old storage.
 
 # Keyboard Interaction
 
-The trigger is a `pap-button` that opens a `pap-menu`, so keyboard handling is the menu button pattern from `@papit/menu`:
-
-| Key                     | Behavior                                  |
-| ----------------------- | ----------------------------------------- |
-| `Enter` / `Space`       | On the button: open the menu. On an item: choose it |
-| `ArrowDown` / `ArrowUp` | Move between Light, Dark and System       |
-| `Escape`                | Close the menu                            |
+| Key               | Behavior                        |
+| ----------------- | ------------------------------- |
+| `Enter` / `Space` | Switches between light and dark |
+| `Escape`          | Hides the tooltip               |
 
 ---
 
 # Accessibility
 
-Built on `@papit/menu`, which follows the WAI-ARIA menu button pattern.
-
-Known gaps:
-
-- The icon button has no accessible name yet, and the built-in tooltip isn't wired to it.
-- The current choice is marked with `aria-expanded` on its menu item rather than `menuitemradio` with `aria-checked`.
-- The labels (Light, Dark, System) aren't translated yet.
-
-Reference: [https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
+- The button's name and tooltip say what a press does: "Switch to dark" or "Switch to light". They're the translations `theme-picker.dark` and `theme-picker.light`.
+- The reveal is skipped under `prefers-reduced-motion`.
 
 ---
 
@@ -143,5 +139,5 @@ See the [LICENSE](https://github.com/onkelhoy/papit/blob/main/LICENSE) file for 
   Core utilities, decorators, and base component class.
 - [@papit/theme](https://github.com/onkelhoy/papit/tree/main/packages/web/themes/theme)
   The tokens that respond to `data-theme`.
-- [@papit/menu](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/atoms/menu)
-  The menu the picker opens.
+- [@papit/tooltip](https://github.com/onkelhoy/papit/tree/main/packages/web/design-system/atoms/tooltip)
+  The hint on the button.

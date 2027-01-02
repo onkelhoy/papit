@@ -55,6 +55,15 @@ Set `clear` to show a button that resets the value once it's non-empty.
 <pap-input clear placeholder="Search..."></pap-input>
 ```
 
+## Sizes
+
+`small`, `medium` and `large` are as tall as a `pap-button` of the same size, so they line up in a row.
+
+```html
+<pap-input size="large" placeholder="Search..."></pap-input>
+<pap-button size="large">Search</pap-button>
+```
+
 ## Form association
 
 `pap-input` participates in native forms via `ElementInternals`. Setting `defaultvalue` restores that value on `form.reset()`.
@@ -88,6 +97,7 @@ IDs are resolved on connect and when these attributes change. The clear and pass
 | `format`                  | `string`                   | —        | Mask pattern, `x` as placeholder    |
 | `value`                   | `string \| number \| Date` | `null`   | Current value                       |
 | `defaultvalue`            | `string`                   | —        | Value restored on form reset        |
+| `size`                    | `small \| medium \| large` | `medium` | Height, the same as a `pap-button`  |
 | `clear`                   | `boolean`                  | `false`  | Show clear button                   |
 | `required`                | `boolean`                  | `false`  | Marks field as required             |
 | `placeholder`             | `string`                   | —        | Native placeholder                  |

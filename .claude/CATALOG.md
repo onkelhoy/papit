@@ -11,7 +11,7 @@ Papit runs itself: its own build, server, CLI, parser and UI. The goal is full i
 Before building, look here. If a part looks or behaves like an existing one, compose it.
 
 - Something button-like uses `pap-button`. A plain native button is fine only when it shares no style or behaviour with it.
-- A select composes what exists: `field`/`input` for the control, `menu` or `popover` for the list. Branch `feature/8-select` exists, check it first.
+- A choice from a list uses `pap-select`, actions use `pap-menu`.
 - Icons use `pap-icon`, user-facing text uses `translator`, colours and spacing use `theme` tokens, shared state uses `signals`, keyboard focus groups use `group`.
 - Layers are by dependency: foundations → atoms → molecules → pages. A package only depends on layers below or beside it.
 
@@ -43,11 +43,12 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `carousel`: button, group, icon, translator
 - `checkbox`: form-associated, indeterminate state
 - `dialog`: native dialog wrapper, icon
-- `drag-list`: list reordered by dragging, keyboard or clicks, cancelable `reorder` event; icon, translator
+- `drag-list`: list reordered by dragging, keyboard or clicks, item styled like a `<li>`, cancelable `reorder` event; icon, translator
 - `file-input`: drag and drop, progress; button, icon, translator
 - `input`: text input, masking, password toggle, clear; field, icon
 - `menu`: dropdowns, submenus, menubars; button, group, placement, popover
 - `radio`: radio group pattern
+- `select`: single or multiple with checkboxes, names or a count as text, `pap-option` with slots; field
 - `splitter`: resizable panes
 - `switch`: on/off toggle, form-associated
 - `table-of-content`: heading tree; treeview
@@ -63,7 +64,7 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `markdown`: renders markdown; lexer
 - `sidebar`: collapsible nav; drawer, treeview, button, tooltip
 - `text-editor`: rich text with markdown in and out, commands (`run("bold")`), toolbar element, `/core` entry without it (games); button, group, icon, input, lexer, popover, textarea, translator
-- `theme-picker`: light, dark, system; button, menu, tooltip
+- `theme-picker`: toggles light and dark, starts at system; button, tooltip, translator
 - `language-picker`: translator language menu with round flags; button, icon, menu, translator
 
 **pages**

@@ -74,7 +74,7 @@
         }
     },
     "devDependencies": {
-        "@papit/theme": "0.0.3",
+        "@papit/theme": "0.0.4",
         "@papit/translator": "0.1.2",
         "@papit/codeblock": "0.1.21",
         "@playwright/test": "1.66.1",

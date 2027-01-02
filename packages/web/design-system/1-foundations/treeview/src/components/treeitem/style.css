@@ -45,6 +45,7 @@ div[part="content"] {
     background-color: var(--treeitem-selected, color-mix(in srgb, currentColor 12%, transparent));
 }
 
-:host(:focus) div[part="content"] {
+/* only for the keyboard, a click shows where you are well enough */
+:host(:focus-visible) div[part="content"] {
     outline: 2px solid var(--focus-color, blue);
 }

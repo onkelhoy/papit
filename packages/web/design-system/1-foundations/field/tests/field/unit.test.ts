@@ -293,6 +293,23 @@ test.describe("@papit/field unit tests", () => {
     });
 
     // -------------------------------------------------------------------------
+    // Naming
+    // -------------------------------------------------------------------------
+
+    test('namingTarget override receives the naming instead of the target', async ({ page }) => {
+        const field = page.getByTestId('naming-target');
+        await page.waitForFunction(() => {
+            const el = document.querySelector('[data-testid="naming-target"]') as any;
+            return !!el?.target;
+        });
+
+        await expect(field.getByRole('combobox', { name: 'Fruit' })).toHaveCount(1);
+
+        const targetLabel = await field.evaluate((el: any) => el.target.ariaLabel);
+        expect(targetLabel).toBeNull();
+    });
+
+    // -------------------------------------------------------------------------
     // Lifecycle
     // -------------------------------------------------------------------------
 

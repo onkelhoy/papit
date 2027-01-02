@@ -16,7 +16,14 @@ const lifted = (page: Page) => page.evaluate(() => Array.from(document.querySele
     .map(item => item.name));
 const indicator = (page: Page, id = "base") => page.locator(`#${id}`).locator("> [part=indicator], [part=indicator]").first();
 
+// items slide to their place after a drop
+const settled = (page: Page) => page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => undefined)));
+});
+
 async function center(page: Page, name: string) {
+    await settled(page);
     const box = (await handle(page, name).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
@@ -79,7 +86,7 @@ test.describe("semantics", () => {
 });
 
 test.describe("pointer", () => {
-    test("dragging a handle moves the item, and nothing moves before the drop", async ({ page }) => {
+    test("dragging a handle moves the item, and the order stays until the drop", async ({ page }) => {
         const toast = await center(page, "Toast");
         await dragTo(page, "Coffee", toast.x, toast.y + 5);
 
@@ -92,6 +99,42 @@ test.describe("pointer", () => {
         expect(await reorders(page)).toEqual([{ list: "base", item: "Coffee", from: 0, to: 3 }]);
         expect(await lifted(page)).toEqual([]);
         await expect(indicator(page)).toBeHidden();
+    });
+
+    test("the others make room where it would land, and take it back", async ({ page }) => {
+        const top = async (name: string) => Math.round((await handle(page, name).boundingBox())!.y);
+        const before = { porridge: await top("Porridge"), juice: await top("Juice"), toast: await top("Toast") };
+        const coffee = await center(page, "Coffee");
+        const juice = await center(page, "Juice");
+
+        await dragTo(page, "Coffee", juice.x, juice.y + 5);
+        await expect.poll(() => top("Porridge")).toBe(Math.round(coffee.y - 20));
+        await expect.poll(async () => Math.abs(await top("Juice") - before.porridge)).toBeLessThanOrEqual(1);
+        expect(await top("Toast")).toBe(before.toast);
+
+        await page.mouse.move(coffee.x, coffee.y, { steps: 3 });
+        await expect.poll(() => top("Juice")).toBe(before.juice);
+        await page.mouse.up();
+    });
+
+    test("switches when the item is halfway to the next place, wherever it's held", async ({ page }) => {
+        const coffee = await center(page, "Coffee");
+        const half = ((await center(page, "Porridge")).y - coffee.y) / 2;
+        const target = () => page.evaluate(() => (document.getElementById("base") as any).lift.to);
+
+        for (const grab of [-15, 0, 15])
+        {
+            await center(page, "Coffee");
+            await page.mouse.move(coffee.x, coffee.y + grab);
+            await page.mouse.down();
+            for (const [distance, place] of [[half - 4, 0], [half + 4, 1], [half - 4, 0]])
+            {
+                await page.mouse.move(coffee.x, coffee.y + grab + distance, { steps: 3 });
+                await expect.poll(target).toBe(place);
+            }
+            await page.mouse.up();
+        }
+        expect(await reorders(page)).toEqual([]);
     });
 
     test("dragging up", async ({ page }) => {
