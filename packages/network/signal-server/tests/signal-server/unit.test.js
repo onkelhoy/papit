@@ -688,8 +688,9 @@ describe("leaving", { timeout: 5000 }, () => {
         b.send(SignalType.Join, { network: network.id });
         await a.next(NetworkType.Join);
 
+        const closed = t.serverClose(a);
         a.socket.close();
-        await a.closed;
+        await closed;
         const { networks } = await b.request(SignalType.List, {}, SignalType.Networks);
         assert.deepStrictEqual(networks, []);
     });
@@ -893,5 +894,48 @@ describe("http", { timeout: 5000 }, () => {
         {
             close();
         }
+    });
+});
+
+describe("limits", { timeout: 5000 }, () => {
+
+    it("stops password guessing on a network, not the right password on another", async () => {
+        const t = await setup({ password_rate: 2 });
+        const a = await t.connect();
+        const b = await t.connect();
+        const network = await a.register({ password: "pw" });
+        const other = await a.register({ password: "pw" });
+        const join = async (id, password) => (await b.request(SignalType.Join, { network: id, password }, SignalType.Error)).code;
+
+        assert.strictEqual(await join(network.id, "1"), "forbidden");
+        assert.strictEqual(await join(network.id, "2"), "forbidden");
+        assert.strictEqual(await join(network.id, "pw"), "rate");
+
+        b.send(SignalType.Join, { network: other.id, password: "pw" });
+        assert.strictEqual((await a.next(NetworkType.Join)).meta.sender, b.id);
+    });
+
+    it("limits the networks a peer anchors, and frees them again", async () => {
+        const t = await setup({ max_networks: 2 });
+        const a = await t.connect();
+        const first = await a.register();
+        await a.register();
+        assert.strictEqual((await a.request(SignalType.Register, { name: "x", topology: "mesh" }, SignalType.Error)).code, "limit");
+
+        a.send(SignalType.Unregister, { network: first.id });
+        await a.register();
+        assert.strictEqual(t.wss.networks.size, 2);
+    });
+
+    it("limits sockets per address when asked to", async () => {
+        const t = await setup({ max_sockets: 1, trust_proxy: 1 });
+        const from = address => ({ headers: { "x-forwarded-for": address } });
+        await t.connect(from("1.1.1.1"));
+        await t.connect(from("2.2.2.2"));
+
+        const refused = new WebSocket(`ws://localhost:${t.port}`, from("1.1.1.1"));
+        const [code] = await once(refused, "close");
+        assert.strictEqual(code, 1008);
+        assert.strictEqual(t.wss.sockets.size, 2);
     });
 });
