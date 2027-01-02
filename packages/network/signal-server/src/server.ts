@@ -34,6 +34,11 @@ function corsHeaders(request: http.IncomingMessage): OutgoingHttpHeaders {
     return { ...baseHeaders, "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0], "Vary": "Origin" };
 }
 
+/** Proxies in front of the server; a bare `--trust-proxy` means one. */
+function proxies() {
+    return Arguments.has("trust-proxy") ? Arguments.number("trust-proxy") ?? 1 : 0;
+}
+
 /** Push config from flags and env. Undefined with `--no-push`. Throws on bad config, so it can't start half working. */
 function pushConfig(): PushConfig | undefined {
     if (Arguments.has("no-push")) return undefined;
@@ -44,8 +49,7 @@ function pushConfig(): PushConfig | undefined {
     const options = {
         allowPrivate: Arguments.has("allow-private"),
         rate: Arguments.number("push-rate"),
-        // a bare --trust-proxy means one proxy
-        trustProxy: Arguments.has("trust-proxy") ? Arguments.number("trust-proxy") ?? 1 : 0,
+        trustProxy: proxies(),
     };
 
     const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = process.env;
@@ -89,6 +93,10 @@ export function start() {
         heartbeat_interval: Arguments.number("heartbeat-interval") ?? 2000,
         forward_rate: Arguments.number("forward-rate") ?? 200,
         maxPayload: Arguments.number("max-payload") ?? MAX_MESSAGE_BYTES,
+        max_sockets: Arguments.number("max-sockets"),
+        max_networks: Arguments.number("max-networks"),
+        password_rate: Arguments.number("password-rate"),
+        trust_proxy: proxies(),
         secret: process.env.SIGNAL_SECRET,
     });
 

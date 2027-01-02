@@ -62,6 +62,9 @@ close();
 | `--spam-reset` | `1500` | ms of quiet that clears the strikes |
 | `--max-strikes` | `3` | strikes before the socket is closed |
 | `--max-payload` | `262144` | largest frame in bytes; bigger frames close the socket (1009) |
+| `--max-networks` | `32` | networks one peer may anchor at a time; more gets `limit`, `0` turns the limit off |
+| `--max-sockets` | `0` | open sockets per client address, more are closed (1008); `0` means no limit. Set `--trust-proxy` first when behind a proxy |
+| `--password-rate` | `10` | wrong passwords per minute, per client address and network; more gets `rate`, `0` turns the limit off |
 | `--allow-origin` | any | CORS origins, comma separated |
 | `--no-push` | push on | turns the push routes off |
 | `--generate-vapid` | | prints a VAPID key pair and exits |
@@ -109,6 +112,7 @@ Everything from `ws.ServerOptions`, plus:
 | `heartbeat_interval` | `2000` | See CLI flags. |
 | `spam_duration` | `200` | See CLI flags. |
 | `spam_reset` | `1500` | See CLI flags. |
+| `max_networks`, `max_sockets`, `password_rate`, `trust_proxy` | `32`, `0`, `10`, `0` | See CLI flags. |
 | `strikes` | `5` | See CLI flags (the CLI defaults to `3`). |
 | `secret` | random per process | Signs the resume tokens in `signal.welcome`. The CLI reads it from the `SIGNAL_SECRET` env. Set it to keep tokens valid across restarts. |
 
@@ -184,7 +188,8 @@ Only binary frames carrying a `@papit/peer-message` are accepted. The server's o
 | `spoof` | `meta.sender` is neither the socket's id nor an alias the socket anchored under; the message names the type and the sender |
 | `unsupported` | a non-`signal.*` (or server → client) type sent to the server, or `receiver: "*"` |
 | `forbidden` | update/unregister by a non-anchor, a wrong password on join, a wrong `keyHash` on anchor, a peer id taken by another socket (without its token), a second peer id for one socket, a `signal.*` message sent to a peer, or a client sending `network.join` itself |
-| `rate` | a forwarded message over the `forward_rate` budget; it is dropped, the socket stays open |
+| `rate` | a forwarded message over the `forward_rate` budget, or a join after too many wrong passwords; it is dropped, the socket stays open |
+| `limit` | the peer already anchors `max_networks` networks |
 | `not-found` | unknown network |
 
 ## Forwarding
@@ -301,7 +306,7 @@ Check these by hand, because automated tests only reach a local push service. Se
 
 ## Client address
 
-`--push-rate` counts per client address. Behind proxies every request comes from the last proxy, so `--trust-proxy <hops>` reads that many entries from the end of `x-forwarded-for`. Entries further left are whatever the client sent. Too low and users share one limit; too high and clients can fake their address. Without a proxy, leave it off.
+`--push-rate`, `--password-rate` and `--max-sockets` count per client address. Behind proxies every request comes from the last proxy, so `--trust-proxy <hops>` reads that many entries from the end of `x-forwarded-for`. Entries further left are whatever the client sent. Too low and users share one limit; too high and clients can fake their address. Without a proxy, leave it off.
 
 ## Private networks
 
