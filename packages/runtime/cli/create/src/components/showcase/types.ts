@@ -37,6 +37,8 @@ export type RootShowcase = {
     logo?: string;
     /** Name shown in the site, the root package's without one. */
     title?: string;
+    /** What search engines show, the root package's description without one. */
+    description?: string;
     /** Line below the name on the home page. */
     slogan?: string;
     /** Markdown file (written like a `views/showcase.md`) for the home page, relative to the root; the overview becomes its second tab. */
