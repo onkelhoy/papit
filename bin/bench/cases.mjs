@@ -84,6 +84,41 @@ const pile = (count, shape) => async () => {
     };
 };
 
+/** 10 000 boxes in a world where a query finds a handful. `brute` goes through all of them. */
+const spatial = (make, operation) => async () => {
+    const spatial = await import("@papit/spatial");
+    const items = Array.from({ length: 10_000 }, () => {
+        const [x, y, z] = values(3).map(v => v * 100);
+        return { min: { x, y, z }, max: { x: x + 1, y: y + 1, z: z + 1 } };
+    });
+    const index = make(spatial);
+    for (const item of items) index?.insert(item, item);
+    const run = operation(index, items);
+    return n => {
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += run(items[(i * 7) % items.length]);
+        return sum;
+    };
+};
+const tree = operation => spatial(({ AABBTree }) => new AABBTree(), operation);
+const grid = operation => spatial(({ SpatialGrid }) => new SpatialGrid({ cellSize: 10 }), operation);
+const brute = operation => spatial(() => null, operation);
+
+const around = ({ min }) => ({ min: { x: min.x - 5, y: min.y - 5, z: min.z - 5 }, max: { x: min.x + 5, y: min.y + 5, z: min.z + 5 } });
+const overlap = (a, b) => a.min.x <= b.max.x && b.min.x <= a.max.x
+    && a.min.y <= b.max.y && b.min.y <= a.max.y
+    && a.min.z <= b.max.z && b.min.z <= a.max.z;
+const queryIndex = index => { const out = []; return item => index.query(around(item), out).length; };
+/** back and forth, so the world stays as it was */
+const moveIndex = index => {
+    let side = 0.5;
+    return item => {
+        side = -side;
+        for (const point of [item.min, item.max]) point.x += side;
+        return index.move(item, item) ? 1 : 0;
+    };
+};
+
 export const cases = {
     "vector dot": papit(() => (a, b) => a.dot(b)),
     "vector dot, array": papit(() => a => a.dot([1, 2, 3])),
@@ -122,4 +157,25 @@ export const cases = {
     "gjk depth of 2 capsules": capsules,
     "rigidbody 500 boxes": pile(500, ({ Box }) => new Box(1, 1, 1)),
     "rigidbody 100 capsules": pile(100, ({ Capsule }) => new Capsule(0.3, 1)),
+
+    "spatial query, tree": tree(queryIndex),
+    "spatial query, grid": grid(queryIndex),
+    "spatial query, brute force": brute((_, items) => item => {
+        const box = around(item);
+        let found = 0;
+        for (const other of items) if (overlap(box, other)) found++;
+        return found;
+    }),
+    "spatial move, tree": tree(moveIndex),
+    "spatial move, grid": grid(moveIndex),
+    "spatial raycast, tree": tree(index => item => index.raycast(item.min, { x: item.min.y, y: item.min.z, z: item.min.x })?.t ?? 0),
+    "spatial pairs, tree": tree(index => () => { let found = 0; index.pairs(() => found++); return found; }),
+    "spatial pairs, brute force": brute((_, items) => () => {
+        let found = 0;
+        for (let i = 0; i < items.length; i++)
+        {
+            for (let k = i + 1; k < items.length; k++) if (overlap(items[i], items[k])) found++;
+        }
+        return found;
+    }),
 };

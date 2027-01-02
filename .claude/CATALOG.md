@@ -99,6 +99,7 @@ Before building, look here. If a part looks or behaves like an existing one, com
 - `wave-function-collapse`: seeded wave function collapse over any graph (callbacks), region re-solve, conflict fallback
 - `marching-cubes`: scalar field to surface, marching squares (2D lines) and cubes (3D triangles), generated table, ambiguity modes, warp transform
 - `polygon`, `rectangle` (`math/geometry`): 2D shapes with bounds and center, a polygon triangulates itself
+- `spatial`: what is near, inside or hit by a ray without scanning everything, 2D and 3D: `AABBTree` (any sizes, moving, raycast, pairs) and `SpatialGrid` (similar sizes)
 - `triangulation`: ear clipping, and merging into convex pieces
 - `moore-neighborhood`: traces the filled pixels of an image into polygons
 - `vector`, `matrix`: fast math for games and graphics
