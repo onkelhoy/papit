@@ -9,7 +9,28 @@ export class Vector extends Float64Array {
     constructor(...rest: number[]);
     constructor(value: Value);
     constructor(a: Value, ...rest: number[]) {
-        super(toArray(a, ...rest));
+        if (typeof a !== "number")
+        {
+            const values = toArray(a);
+            // the engine copies typed arrays fast, but is slow at reading a plain array
+            if (!Array.isArray(values)) super(values);
+            else
+            {
+                super(values.length);
+                for (let i = 0; i < values.length; i++) this[i] = values[i];
+            }
+        }
+        else if (rest.length === 0)
+        {
+            if (a >>> 0 !== a) throw new RangeError("vector dimension must be a whole number");
+            super(a);
+        }
+        else
+        {
+            super(rest.length + 1);
+            this[0] = a;
+            for (let i = 0; i < rest.length; i++) this[i + 1] = rest[i];
+        }
     }
 
     public get magnitude() {
@@ -24,8 +45,7 @@ export class Vector extends Float64Array {
         const mag = this.magnitude;
         if (mag === 0) return;
 
-        const scale = value / mag;
-        this.mapThis(v => v * scale);
+        this.multiply(value / mag);
     }
 
     // getters
@@ -51,69 +71,108 @@ export class Vector extends Float64Array {
     set a(value: number) { this[3] = value }
 
     public dot(value: Value) {
-        const coerced = Vector.coerce(value);
+        const other = toArray(value);
+        const { length } = this;
 
         let sum = 0;
-        for (let i = 0; i < this.length; i++)
+        if (other.length >= length)
         {
-            sum += this[i] * coerced[i % coerced.length];
+            for (let i = 0; i < length; i++) sum += this[i] * other[i];
+            return sum;
         }
+        for (let i = 0; i < length; i++) sum += this[i] * other[i % other.length];
         return sum;
     }
     add(...values: number[]): this;
     add(value: Value): this;
     public add(value: Value, ...rest: number[]): this {
-        if (typeof value === 'number' && rest.length === 0)
+        const { length } = this;
+        if (typeof value === "number" && rest.length === 0)
         {
-            return this.mapThis(v => v + value);
+            for (let i = 0; i < length; i++) this[i] += value;
+            return this;
         }
-        const coerced = Vector.coerce(value, ...rest);
-        return this.mapThis((value, index) => value + coerced[index % coerced.length]);
+        const other = rest.length === 0 ? toArray(value) : toArray(value, ...rest);
+        if (other.length >= length)
+        {
+            for (let i = 0; i < length; i++) this[i] += other[i];
+            return this;
+        }
+        for (let i = 0; i < length; i++) this[i] += other[i % other.length];
+        return this;
     }
     subtract(...values: number[]): this;
     subtract(value: Value): this;
     public subtract(value: Value, ...rest: number[]): this {
-        if (typeof value === 'number' && rest.length === 0)
+        const { length } = this;
+        if (typeof value === "number" && rest.length === 0)
         {
-            return this.mapThis(v => v - value);
+            for (let i = 0; i < length; i++) this[i] -= value;
+            return this;
         }
-        const coerced = Vector.coerce(value, ...rest);
-        return this.mapThis((value, index) => value - coerced[index % coerced.length]);
+        const other = rest.length === 0 ? toArray(value) : toArray(value, ...rest);
+        if (other.length >= length)
+        {
+            for (let i = 0; i < length; i++) this[i] -= other[i];
+            return this;
+        }
+        for (let i = 0; i < length; i++) this[i] -= other[i % other.length];
+        return this;
     }
     multiply(...values: number[]): this;
     multiply(value: Value): this;
     public multiply(value: Value, ...rest: number[]): this {
-        if (typeof value === 'number' && rest.length === 0)
+        const { length } = this;
+        if (typeof value === "number" && rest.length === 0)
         {
-            return this.mapThis(v => v * value);
+            for (let i = 0; i < length; i++) this[i] *= value;
+            return this;
         }
-        const coerced = Vector.coerce(value, ...rest);
-        return this.mapThis((value, index) => value * coerced[index % coerced.length]);
+        const other = rest.length === 0 ? toArray(value) : toArray(value, ...rest);
+        if (other.length >= length)
+        {
+            for (let i = 0; i < length; i++) this[i] *= other[i];
+            return this;
+        }
+        for (let i = 0; i < length; i++) this[i] *= other[i % other.length];
+        return this;
     }
     divide(...values: number[]): this;
     divide(value: Value): this;
     public divide(value: Value, ...rest: number[]): this {
-        if (typeof value === 'number' && rest.length === 0)
+        const { length } = this;
+        if (typeof value === "number" && rest.length === 0)
         {
-            return this.mapThis(v => v / value);
+            for (let i = 0; i < length; i++) this[i] /= value;
+            return this;
         }
-        const coerced = Vector.coerce(value, ...rest);
-        return this.mapThis((value, index) => value / coerced[index % coerced.length]);
+        const other = rest.length === 0 ? toArray(value) : toArray(value, ...rest);
+        if (other.length >= length)
+        {
+            for (let i = 0; i < length; i++) this[i] /= other[i];
+            return this;
+        }
+        for (let i = 0; i < length; i++) this[i] /= other[i % other.length];
+        return this;
     }
     /** Moves this vector towards `value`: 0 stays, 1 lands on it. */
     public lerp(value: Value, t: number): this {
-        const coerced = Vector.coerce(value);
-        for (let i = 0; i < this.length; i++)
+        const other = toArray(value);
+        const { length } = this;
+        if (other.length >= length)
         {
-            this[i] += (coerced[i % coerced.length] - this[i]) * t;
+            for (let i = 0; i < length; i++) this[i] += (other[i] - this[i]) * t;
+            return this;
         }
+        for (let i = 0; i < length; i++) this[i] += (other[i % other.length] - this[i]) * t;
         return this;
     }
     public normalize(): this {
         const mag = this.magnitude;
         if (mag === 0) return this;
 
-        return this.mapThis(v => v / mag);
+        for (let i = 0; i < this.length; i++) this[i] /= mag;
+        return this;
     }
     public get clone(): this {
         // @ts-expect-error TS does not fully understand this dynamic constructor
@@ -143,7 +202,7 @@ export class Vector extends Float64Array {
     public toFloat32(out?: Float32Array, offset = 0): Float32Array {
         const target = out ?? new Float32Array(this.length);
         if (target.length < offset + this.length) throw new RangeError("toFloat32: out is too short");
-        target.set(this, offset);
+        for (let i = 0; i < this.length; i++) target[offset + i] = this[i];
         return target;
     }
 
@@ -169,7 +228,17 @@ export class Vector extends Float64Array {
     }
 
     static distance(a: Value, b: Value) {
-        return this.subtract(a, b).magnitude;
+        // a number counts for every axis
+        if (typeof b === "number") return this.subtract(a, b).magnitude;
+
+        const from = toArray(a), to = toArray(b);
+        let sum = 0;
+        for (let i = 0; i < from.length; i++)
+        {
+            const delta = from[i] - to[to.length >= from.length ? i : i % to.length];
+            sum += delta * delta;
+        }
+        return Math.sqrt(sum);
     }
     // static coerce(value: Value, ...rest: number[]) {
     //     return toArray(value, ...(typeof value === "number" ? [value] : rest))
@@ -178,7 +247,10 @@ export class Vector extends Float64Array {
         return toArray(value, ...rest)
     }
     static dot(a: Value, b: Value) {
-        return new this(a).dot(b);
+        const from = toArray(a), to = toArray(b);
+        let sum = 0;
+        for (let i = 0; i < from.length; i++) sum += from[i] * to[to.length >= from.length ? i : i % to.length];
+        return sum;
     }
 
     // vector returns 
@@ -260,36 +332,38 @@ export class Vector2 extends Vector {
 
 export class Vector3 extends Vector {
 
-    public rotate(angle: number, plane: number[]) {
-        const [plane0 = 0, plane1 = 1] = plane;
+    public rotate(angle: number, plane: number[]): this {
+        return this.turn(plane[0] ?? 0, plane[1] ?? 1, angle);
+    }
 
+    /** Rotates from axis `a` towards axis `b`. */
+    private turn(a: number, b: number, angle: number): this {
         const c = Math.cos(angle);
         const s = Math.sin(angle);
 
-        const x = this[plane0] * c - this[plane1] * s;
-        const y = this[plane0] * s + this[plane1] * c;
+        const x = this[a], y = this[b];
 
-        this[plane0] = x;
-        this[plane1] = y;
+        this[a] = x * c - y * s;
+        this[b] = x * s + y * c;
 
         return this;
     }
 
-    public rotateX(angle: number) {
-        this.rotate(angle, [1, 2]);
+    public rotateX(angle: number): this {
+        return this.turn(1, 2, angle);
     }
 
-    public rotateY(angle: number) {
-        this.rotate(angle, [0, 2]);
+    public rotateY(angle: number): this {
+        return this.turn(0, 2, angle);
     }
 
-    public rotateZ(angle: number) {
-        this.rotate(angle, [0, 1]);
+    public rotateZ(angle: number): this {
+        return this.turn(0, 1, angle);
     }
 
 
     public cross(v: Value) {
-        const coerced = Vector3.coerce(v);
+        const coerced = toArray(v);
         if (coerced.length < 3) throw new Error("vector dimension missmatch");
 
         const x = this[1] * coerced[2] - this[2] * coerced[1];

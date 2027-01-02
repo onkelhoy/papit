@@ -14,6 +14,7 @@
         "build": "npx @papit/build",
         "clean": "node bin/clean.mjs",
         "test": "node bin/test.mjs",
+        "bench": "node bin/bench/index.mjs",
         "check:docs": "node bin/check-docs.mjs",
         "check:template": "node bin/check-template.mjs",
         "create": "npm create @papit -- --package --html-prefix=pap",

@@ -7,7 +7,7 @@
         "typescript",
         "polygon"
     ],
-    "version": "0.0.2",
+    "version": "0.0.3",
     "scripts": {
         "build": "npx @papit/build --error",
         "watch": "tsc -w",
@@ -52,9 +52,9 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@papit/rectangle": "0.0.2",
-        "@papit/triangulation": "0.0.2",
-        "@papit/vector": "0.1.0"
+        "@papit/rectangle": "0.0.3",
+        "@papit/triangulation": "0.0.3",
+        "@papit/vector": "0.1.1"
     },
     "devDependencies": {
         "@types/node": "25.9.13",

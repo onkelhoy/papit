@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { boxSupport, hullSupport, penetration, sphereSupport } from "@papit/gjk";
+import { boxSupport, capsuleSupport, hullSupport, penetration, sphereSupport } from "@papit/gjk";
 
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 const nearVec = (v, expected, eps) => expected.every((e, i) => near(v[i], e, eps));
@@ -78,5 +78,38 @@ describe("penetration 2D", () => {
         assert.ok(result);
         assert.ok(near(result.depth, 0.5));
         assert.ok(nearVec(result.normal, [1, 0]));
+    });
+});
+
+describe("penetration of curved shapes", () => {
+    // rounding used to tear the mesh on these pairs, and it then grew without end
+    const frozen = [
+        [{ a: [2.486640822926368, 1.2343879401827942, 1.9757359437571804], b: [3.359432776021643, 1.7154692067599226, 2.058167864520199], r: 0.3 }, { a: [2.8169562117577014, 2.0955183993511977, 2.050038887048471], b: [1.9869086424761164, 2.6529534093199523, 2.033090660271988], r: 0.3 }, 0.0050833236867841025],
+        [{ a: [-0.3644723329996249, 0.2974818221028118, 3.033893112698228], b: [-1.2861293627181123, 0.6853122250963876, 3.0222355793254994], r: 0.3 }, { a: [0.5805181791329925, 0.3017196974735497, 3.040840918579362], b: [-0.19779990422095503, 0.9275325694616299, 2.9900549916087096], r: 0.3 }, 0.0037741326291179655],
+        [{ a: [-0.9140073515562754, 1.1878352597627952, 2.9953317199911718], b: [-0.06288798366859633, 1.705654827024545, 3.0816955860888156], r: 0.3 }, { a: [0.5805181791329925, 0.3017196974735497, 3.040840918579362], b: [-0.19779990422095503, 0.9275325694616299, 2.9900549916087096], r: 0.3 }, 0.003554582565009512],
+    ];
+
+    it("finishes on capsules that used to freeze", () => {
+        for (const [a, b, depth] of frozen)
+        {
+            const result = penetration(capsuleSupport(a), capsuleSupport(b));
+            assert.ok(result);
+            assert.ok(near(result.depth, depth), `${result.depth} and ${depth}`);
+            assert.ok(near(Math.hypot(...result.normal), 1));
+        }
+    });
+
+    it("parallel capsules at any angle: radii minus the distance between them", () => {
+        for (let i = 1; i < 500; i++)
+        {
+            const axis = [Math.sin(i), Math.cos(i), 0], tilt = Math.sin(i * 3);
+            const side = [Math.cos(i) * Math.cos(tilt), -Math.sin(i) * Math.cos(tilt), Math.sin(tilt)];
+            const gap = 0.1 + 0.49 * Math.abs(Math.sin(i * 7));
+            const a = capsuleSupport({ a: axis.map(v => -v), b: axis, r: 0.3 });
+            const b = capsuleSupport({ a: axis.map((v, k) => side[k] * gap - v), b: axis.map((v, k) => side[k] * gap + v), r: 0.3 });
+            const result = penetration(a, b);
+            assert.ok(result);
+            assert.ok(near(result.depth, 0.6 - gap), `${i}: ${result.depth} and ${0.6 - gap}`);
+        }
     });
 });

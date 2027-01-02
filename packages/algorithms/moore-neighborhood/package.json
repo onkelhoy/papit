@@ -7,7 +7,7 @@
         "typescript",
         "moore-neighborhood"
     ],
-    "version": "0.0.2",
+    "version": "0.0.3",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -54,18 +54,18 @@
     },
     "dependencies": {
         "@papit/pixels": "0.0.1",
-        "@papit/polygon": "0.0.2",
-        "@papit/polygon-intersection": "0.0.2"
+        "@papit/polygon": "0.0.3",
+        "@papit/polygon-intersection": "0.0.3"
     },
     "devDependencies": {
         "@papit/codeblock": "0.1.21",
-        "@papit/game-shape": "0.0.5",
+        "@papit/game-shape": "0.0.6",
         "@papit/theme": "0.0.3",
         "@papit/translator": "0.1.2",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2",
-        "@papit/game-engine": "0.3.0"
+        "@papit/game-engine": "0.3.1"
     },
     "browserslist": [
         "defaults",

@@ -129,7 +129,7 @@ type Shape = Convex | Convex[]
 # Design notes
 
 - **Allocation-free solver:** GJK and EPA work on numbers in scratch buffers; only the result allocates. Support helpers return a small object per call.
-- **Precision:** gaps under 1e-7 of the shapes' size count as touching. Curved shapes (spheres, capsules, margins) resolve contact to about 1e-6.
+- **Precision:** gaps under 1e-7 of the shapes' size count as touching. Curved shapes (spheres, capsules, margins) resolve contact to about 1e-6. The 3D depth always separates the shapes, also when rounding stops the search early.
 - **Boxes and circles only?** `@papit/box-intersection` and `@papit/circle-intersection` are cheaper.
 
 # License

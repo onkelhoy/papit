@@ -57,7 +57,7 @@
     },
     "devDependencies": {
         "@papit/button": "0.1.11",
-        "@papit/game-engine": "0.3.0",
+        "@papit/game-engine": "0.3.1",
         "@papit/joystick": "0.0.1",
         "@papit/switch": "0.1.14",
         "@papit/theme": "0.0.3",

@@ -4,8 +4,8 @@ import type { ClipDepth, Value, MatrixObject } from "./types";
 
 /** Column-major float64 matrix. Use `toFloat32` where WebGL needs float32. */
 export class Matrix extends Float64Array {
-  rows: number = 0;
-  cols: number = 0;
+  rows: number;
+  cols: number;
 
   constructor(matrix: MatrixObject);
   constructor(size: number);
@@ -15,6 +15,16 @@ export class Matrix extends Float64Array {
   constructor(data: Float32Array | Float64Array | number[] | number[][]);
   constructor(data: Float32Array | Float64Array | number[], rows: number, cols: number);
   constructor(a: Value, b?: number | boolean, c?: number) {
+    // identity, what MatrixN, Matrix3 and Matrix4 start from
+    if (typeof a === "number" && b === true)
+    {
+      super(a * a);
+      this.rows = a;
+      this.cols = a;
+      for (let i = 0; i < a; i++) this[i * a + i] = 1;
+      return;
+    }
+
     const coerced = Matrix.Coerced(a, b, c);
 
     super(coerced.data);
@@ -132,6 +142,21 @@ export class Matrix extends Float64Array {
   }
   public transpose() {
     const { rows, cols } = this;
+
+    if (rows === cols)
+    {
+      for (let c = 1; c < cols; c++)
+      {
+        for (let r = 0; r < c; r++)
+        {
+          const value = this[c * rows + r];
+          this[c * rows + r] = this[r * rows + c];
+          this[r * rows + c] = value;
+        }
+      }
+      return this;
+    }
+
     const source = this.slice();
 
     for (let r = 0; r < rows; r++)
@@ -144,7 +169,7 @@ export class Matrix extends Float64Array {
   }
   public get clone(): this {
     // @ts-expect-error TS does not fully understand this dynamic constructor
-    return new (this.constructor as { new(values: Value): this })(this.slice(), this.rows, this.cols);
+    return new (this.constructor as { new(values: Value): this })(this, this.rows, this.cols);
   }
 
   slice(): Float64Array<ArrayBuffer>;
@@ -170,7 +195,7 @@ export class Matrix extends Float64Array {
   public toFloat32(out?: Float32Array, offset = 0): Float32Array {
     const target = out ?? new Float32Array(this.length);
     if (target.length < offset + this.length) throw new RangeError("toFloat32: out is too short");
-    target.set(this, offset);
+    for (let i = 0; i < this.length; i++) target[offset + i] = this[i];
     return target;
   }
 
@@ -203,20 +228,8 @@ export class Matrix extends Float64Array {
 
   private static Coerced(a: Value, b?: number | boolean, c?: number) {
 
-    if (typeof b === "boolean")
-    {
-      if (!(typeof a === "number" && b)) throw new Error("identity must have a size");
-
-      b = a;
-      c = a;
-      a = new Array(b * b).fill(0);
-      for (let i = 0; i < b; i++)
-      {
-        a[i * b + i] = 1;
-      }
-
-      return toMatrix(a, b, c);
-    }
+    // the constructor handles the valid case
+    if (typeof b === "boolean") throw new Error("identity must have a size");
 
     if (isNestedArray(a) || isMatrixObject(a))
       return toMatrix(a, b, c);
@@ -282,7 +295,7 @@ export class MatrixN extends Matrix {
 
     if (typeof value !== "number")
     {
-      this.set(value);
+      for (let i = 0; i < value.length; i++) this[i] = value[i];
     }
   }
 
@@ -336,60 +349,42 @@ export class MatrixN extends Matrix {
   public inverseTRS(): this {
     const dim = this.cols - 1;
 
-    // 1️⃣ extract scale using getScale() and normalize rotation columns
-    const scale = this.getScale(); // returns actual scale along each column
+    const { rows } = this;
 
+    // 1️⃣ every column holds a rotation axis times its scale, divide by the scale twice: R * S -> R * S^-1
     for (let j = 0; j < dim; j++)
     {
-      const s = scale[j];
-      scale[j] = s > 1e-12 ? 1 / s : 1; // inverse scale for normalization
+      let length2 = 0;
+      for (let i = 0; i < dim; i++) length2 += this[i + j * rows] ** 2;
 
-      // normalize column to isolate rotation
-      for (let i = 0; i < dim; i++)
-      {
-        this[i + j * this.rows] /= s || 1;
-      }
+      const scale = Math.sqrt(length2);
+      const inverse = scale > 1e-12 ? 1 / scale : 1;
+      for (let i = 0; i < dim; i++) this[i + j * rows] = this[i + j * rows] / (scale || 1) * inverse;
     }
 
-    // 2️⃣ transpose rotation block
+    // 2️⃣ transpose that block: S^-1 * R^T, the inverse of R * S
     for (let r = 0; r < dim; r++)
     {
       for (let c = r + 1; c < dim; c++)
       {
-        const a = r + c * this.rows;
-        const b = c + r * this.rows;
-
-        const tmp = this[a];
-        this[a] = this[b];
-        this[b] = tmp;
+        const value = this[r + c * rows];
+        this[r + c * rows] = this[c + r * rows];
+        this[c + r * rows] = value;
       }
     }
 
-    // 3️⃣ apply inverse scale along transposed rows (correct axes)
-    for (let r = 0; r < dim; r++)
-    {
-      for (let c = 0; c < dim; c++)
-      {
-        this[r + c * this.rows] *= scale[r];
-      }
-    }
-
-    // 4️⃣ invert translation using full rotation*scale inverse
-    const invTranslation = new Float64Array(dim);
+    // 3️⃣ invert the translation with it, the bottom row holds the result until all of it is read
     for (let i = 0; i < dim; i++)
     {
       let sum = 0;
-      for (let j = 0; j < dim; j++)
-      {
-        sum -= this[j + dim * this.rows] * this[i + j * this.rows];
-      }
-      invTranslation[i] = sum;
+      for (let j = 0; j < dim; j++) sum -= this[j + dim * rows] * this[i + j * rows];
+      this[dim + i * rows] = sum;
     }
 
     for (let i = 0; i < dim; i++)
     {
-      this[i + dim * this.rows] = invTranslation[i];
-      this[dim + i * this.rows] = i === dim ? 1 : 0; // fix bottom row
+      this[i + dim * rows] = this[dim + i * rows];
+      this[dim + i * rows] = 0;
     }
 
     return this;
@@ -405,49 +400,49 @@ export class MatrixN extends Matrix {
       throw new Error("Translation vector must match dimension - 1");
     }
 
-    const m = Matrix.identity(this.size);
-    for (let i = 0; i < values.length; i++)
+    const { rows } = this;
+    const last = values.length * rows;
+    for (let row = 0; row < rows; row++)
     {
-      m[m.getIndex(i, this.size - 1)] = values[i];
+      let sum = 0;
+      for (let i = 0; i < values.length; i++) sum += this[row + i * rows] * values[i];
+      this[row + last] += sum;
     }
-
-    return this.multiply(m);
+    return this;
   }
 
   public rotate(angle: number, axis: number[] = [], handedness: 'right' | 'left' = 'right'): this {
 
     if (this.size < 2) throw new Error("Minimum dimension required is 2");
 
-    const hand = handedness === "right" ? 1 : -1;
-    const c = Math.cos(angle);
-    const s = Math.sin(angle) * hand;
-    const [a = 0, b = 1] = axis;
-
-    // Start with identity data
-    const data = (this.constructor as any).identity(this.size);
-
-    // Apply 2x2 rotation block
-    data[a + a * this.rows] = c;
-    data[b + b * this.rows] = c;
-    data[a + b * this.rows] = -s;
-    data[b + a * this.rows] = s;
-
-    return this.multiply(data);
+    return this.rotateColumns((axis[0] ?? 0) * this.rows, (axis[1] ?? 1) * this.rows, angle, handedness);
   }
 
   scale(values: number[] | Float32Array | Float64Array): this;
   scale(...values: number[]): this;
   public scale(v: number | number[] | Float32Array | Float64Array, ...rest: number[]): this {
     const values = Array.isArray(v) ? v : ArrayBuffer.isView(v) ? v : [v, ...rest];
-    const m = Matrix.identity(this.size);
-
+    const { rows } = this;
     for (let i = 0; i < this.size - 1; i++)
     {
-      const idx = i * this.size + i; // diagonal index
-      m[idx] = values[i % values.length];
+      const scale = values[i % values.length];
+      for (let row = 0; row < rows; row++) this[row + i * rows] *= scale;
     }
+    return this;
+  }
 
-    return this.multiply(m);
+  /** Turns the columns `a` and `b` (as start indices) into each other. */
+  protected rotateColumns(a: number, b: number, angle: number, handedness: 'right' | 'left'): this {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle) * (handedness === "right" ? 1 : -1);
+
+    for (let row = 0; row < this.rows; row++)
+    {
+      const p = this[a + row], q = this[b + row];
+      this[a + row] = p * c + q * s;
+      this[b + row] = q * c - p * s;
+    }
+    return this;
   }
 
   static inverse<T extends typeof MatrixN>(this: T, mat: T | Value, ...args: Parameters<InstanceType<T>['inverse']>): InstanceType<T> {
@@ -499,18 +494,26 @@ export class Matrix3 extends MatrixN {
   }
 
   public override rotate(angle: number): this {
-    const c = Math.cos(angle);
-    const s = Math.sin(angle);
+    return this.rotateColumns(0, 3, angle, "right");
+  }
 
-    return this.multiply({
-      rows: 3,
-      cols: 3,
-      data: [
-        c, s, 0,
-        -s, c, 0,
-        0, 0, 1
-      ]
-    });
+  /** `this * value`. With another `Matrix3` nothing is allocated. */
+  public override multiply(value: Value): this {
+    if (!(value instanceof Matrix3) || value.cols !== 3 || this.cols !== 3) return super.multiply(value);
+
+    // read all of `value` first, it can be this matrix
+    const b00 = value[0], b10 = value[1], b20 = value[2];
+    const b01 = value[3], b11 = value[4], b21 = value[5];
+    const b02 = value[6], b12 = value[7], b22 = value[8];
+
+    for (let row = 0; row < 3; row++)
+    {
+      const x = this[row], y = this[row + 3], z = this[row + 6];
+      this[row] = x * b00 + y * b10 + z * b20;
+      this[row + 3] = x * b01 + y * b11 + z * b21;
+      this[row + 6] = x * b02 + y * b12 + z * b22;
+    }
+    return this;
   }
 
   static override create(value: number | number[] | Float32Array | Float64Array = 3) {
@@ -637,20 +640,6 @@ export class Matrix4 extends MatrixN {
       this[row] *= x;
       this[row + 4] *= y;
       this[row + 8] *= z;
-    }
-    return this;
-  }
-
-  /** Turns the columns `a` and `b` (as start indices) into each other. */
-  private rotateColumns(a: number, b: number, angle: number, handedness: 'right' | 'left'): this {
-    const c = Math.cos(angle);
-    const s = Math.sin(angle) * (handedness === "right" ? 1 : -1);
-
-    for (let row = 0; row < 4; row++)
-    {
-      const p = this[a + row], q = this[b + row];
-      this[a + row] = p * c + q * s;
-      this[b + row] = q * c - p * s;
     }
     return this;
   }

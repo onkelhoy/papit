@@ -189,82 +189,165 @@ function polygon(a: Convex, b: Convex) {
 
 // 3D: expand a polytope around the origin, face by face
 
-function polytope(a: Convex, b: Convex) {
-    const v: number[] = [];
-    for (let i = 0; i < 12; i++) v.push(W[i]);
-    // a point strictly inside, to orient every face outwards
-    const cx = (v[0] + v[3] + v[6] + v[9]) / 4;
-    const cy = (v[1] + v[4] + v[7] + v[10]) / 4;
-    const cz = (v[2] + v[5] + v[8] + v[11]) / 4;
+/** a closed triangle mesh with n vertices has 2n - 4 faces */
+const MAX_VERTICES = MAX_EXPANSIONS + 4;
+const MAX_FACES = MAX_VERTICES * 2;
 
-    // faces: [i, j, k, nx, ny, nz, distance] per face
-    const faces: number[][] = [];
-    // `orient` flips against the inner point; only the first tetrahedron needs it,
-    // faces from horizon edges already wind outwards and a flip there breaks the hull
-    const addFace = (i: number, j: number, k: number, orient = true) => {
-        const abx = v[j * 3] - v[i * 3], aby = v[j * 3 + 1] - v[i * 3 + 1], abz = v[j * 3 + 2] - v[i * 3 + 2];
-        const acx = v[k * 3] - v[i * 3], acy = v[k * 3 + 1] - v[i * 3 + 1], acz = v[k * 3 + 2] - v[i * 3 + 2];
-        let fx = aby * acz - abz * acy, fy = abz * acx - abx * acz, fz = abx * acy - aby * acx;
-        const length = Math.sqrt(fx * fx + fy * fy + fz * fz);
-        if (length === 0)
-        {
-            faces.push([i, j, k, 0, 0, 0, Infinity]);
-            return;
-        }
-        fx /= length; fy /= length; fz /= length;
-        if (orient && fx * (v[i * 3] - cx) + fy * (v[i * 3 + 1] - cy) + fz * (v[i * 3 + 2] - cz) < 0)
-        {
-            faces.push([i, k, j, -fx, -fy, -fz, -(fx * v[i * 3] + fy * v[i * 3 + 1] + fz * v[i * 3 + 2])]);
-            return;
-        }
-        faces.push([i, j, k, fx, fy, fz, fx * v[i * 3] + fy * v[i * 3 + 1] + fz * v[i * 3 + 2]]);
-    };
+/** polytope vertices, x y z each */
+const V = new Float64Array(MAX_VERTICES * 3);
+/** the 3 vertices of a face, counter-clockwise seen from outside. Edge `e` runs from corner `e` to `e + 1` */
+const CORNERS = new Int32Array(MAX_FACES * 3);
+/** what lies across each edge, as `face * 3 + edge` */
+const ACROSS = new Int32Array(MAX_FACES * 3);
+/** outward unit normal, x y z each */
+const NORMALS = new Float64Array(MAX_FACES * 3);
+/** distance from the origin to the plane of the face, `Infinity` for a face without area */
+const DISTANCES = new Float64Array(MAX_FACES);
+const REMOVED = new Uint8Array(MAX_FACES);
+/** removed faces, their slots are used again */
+const FREE = new Int32Array(MAX_FACES);
+/** edges around the removed faces, as `face * 3 + edge` of the faces that stay */
+const HORIZON = new Int32Array(MAX_FACES * 3);
 
-    addFace(0, 1, 2);
-    addFace(0, 3, 1);
-    addFace(0, 2, 3);
-    addFace(1, 3, 2);
+let faceCount = 0;
+let freeCount = 0;
+let horizonCount = 0;
 
-    for (let iteration = 0; iteration < MAX_EXPANSIONS; iteration++)
+/** the first tetrahedron: corners, and what lies across each edge */
+const TETRAHEDRON = [0, 1, 2, 0, 3, 1, 0, 2, 3, 1, 3, 2];
+const TETRAHEDRON_ACROSS = [5, 11, 6, 8, 9, 0, 2, 10, 3, 4, 7, 1];
+
+function addFace(i: number, j: number, k: number): number {
+    const face = freeCount > 0 ? FREE[--freeCount] : faceCount++;
+    const f = face * 3, a = i * 3, b = j * 3, c = k * 3;
+    CORNERS[f] = i; CORNERS[f + 1] = j; CORNERS[f + 2] = k;
+    REMOVED[face] = 0;
+
+    const abx = V[b] - V[a], aby = V[b + 1] - V[a + 1], abz = V[b + 2] - V[a + 2];
+    const acx = V[c] - V[a], acy = V[c + 1] - V[a + 1], acz = V[c + 2] - V[a + 2];
+    const x = aby * acz - abz * acy, y = abz * acx - abx * acz, z = abx * acy - aby * acx;
+    const length = Math.sqrt(x * x + y * y + z * z);
+    if (length === 0)
     {
-        let closest: number[] | undefined;
-        for (const face of faces)
-        {
-            if (!closest || face[6] < closest[6]) closest = face;
-        }
-        if (!closest || closest[6] === Infinity) return;
-
-        nx = closest[3]; ny = closest[4]; nz = closest[5];
-        depth = Math.max(0, closest[6]);
-
-        supportPair(a, b, nx, ny, nz, 0);
-        const wx = W[0], wy = W[1], wz = W[2];
-        if (nx * wx + ny * wy + nz * wz - closest[6] <= TOLERANCE) return;
-
-        // remove every face the new point sees, keep the horizon edges
-        const edges: number[] = [];
-        for (let f = faces.length - 1; f >= 0; f--)
-        {
-            const face = faces[f];
-            const i = face[0] * 3;
-            if (face[3] * (wx - v[i]) + face[4] * (wy - v[i + 1]) + face[5] * (wz - v[i + 2]) <= 0) continue;
-
-            for (let e = 0; e < 3; e++)
-            {
-                const from = face[e], to = face[(e + 1) % 3];
-                let shared = -1;
-                for (let s = 0; s < edges.length; s += 2)
-                {
-                    if (edges[s] === to && edges[s + 1] === from) { shared = s; break; }
-                }
-                if (shared >= 0) edges.splice(shared, 2);
-                else edges.push(from, to);
-            }
-            faces.splice(f, 1);
-        }
-
-        const index = v.length / 3;
-        v.push(wx, wy, wz);
-        for (let s = 0; s < edges.length; s += 2) addFace(edges[s], edges[s + 1], index, false);
+        DISTANCES[face] = Infinity;
+        return face;
     }
+    NORMALS[f] = x / length; NORMALS[f + 1] = y / length; NORMALS[f + 2] = z / length;
+    DISTANCES[face] = (x * V[a] + y * V[a + 1] + z * V[a + 2]) / length;
+    return face;
+}
+
+function link(edge: number, other: number) {
+    ACROSS[edge] = other;
+    ACROSS[other] = edge;
+}
+
+/** Whether the point is in front of the face. A face without area always goes. */
+function sees(face: number, x: number, y: number, z: number): boolean {
+    const f = face * 3, a = CORNERS[f] * 3;
+    return DISTANCES[face] === Infinity
+        || NORMALS[f] * (x - V[a]) + NORMALS[f + 1] * (y - V[a + 1]) + NORMALS[f + 2] * (z - V[a + 2]) > 0;
+}
+
+function removeFace(face: number) {
+    REMOVED[face] = 1;
+    DISTANCES[face] = Infinity;
+    FREE[freeCount++] = face;
+}
+
+/**
+ * Crosses into the face at `edge` and removes it when the point sees it, and so on from there.
+ * Walking from neighbour to neighbour keeps the hole in one piece and lists its border in order.
+ */
+function removeSeen(edge: number, x: number, y: number, z: number) {
+    const face = Math.floor(edge / 3);
+    if (REMOVED[face]) return;
+    if (!sees(face, x, y, z))
+    {
+        HORIZON[horizonCount++] = edge;
+        return;
+    }
+    removeFace(face);
+    const f = face * 3, e = edge - f;
+    removeSeen(ACROSS[f + (e + 1) % 3], x, y, z);
+    removeSeen(ACROSS[f + (e + 2) % 3], x, y, z);
+}
+
+/** Closes the hole with faces to vertex `index`. False when its border is not one loop. */
+function closeHole(index: number): boolean {
+    for (let h = 0; h < horizonCount; h++)
+    {
+        const end = CORNERS[HORIZON[h]];
+        if (end !== CORNERS[nextCorner(HORIZON[(h + 1) % horizonCount])]) return false;
+    }
+
+    let first = -1, previous = -1;
+    for (let h = 0; h < horizonCount; h++)
+    {
+        const edge = HORIZON[h];
+        // the edge belongs to the face that stays, so the new face runs along it the other way
+        const face = addFace(CORNERS[nextCorner(edge)], CORNERS[edge], index) * 3;
+        link(face, edge);
+        if (previous < 0) first = face;
+        else link(previous + 1, face + 2);
+        previous = face;
+    }
+    link(previous + 1, first + 2);
+    return true;
+}
+
+function nextCorner(edge: number): number {
+    return edge % 3 === 2 ? edge - 2 : edge + 1;
+}
+
+function polytope(a: Convex, b: Convex) {
+    for (let i = 0; i < 12; i++) V[i] = W[i];
+    // vertex 3 has to lie behind face 0-1-2, so that every face winds outwards
+    const abx = V[3] - V[0], aby = V[4] - V[1], abz = V[5] - V[2];
+    const acx = V[6] - V[0], acy = V[7] - V[1], acz = V[8] - V[2];
+    const side = (aby * acz - abz * acy) * (V[9] - V[0]) + (abz * acx - abx * acz) * (V[10] - V[1]) + (abx * acy - aby * acx) * (V[11] - V[2]);
+    if (side > 0)
+    {
+        for (let i = 3; i < 6; i++)
+        {
+            V[i] = W[i + 3];
+            V[i + 3] = W[i];
+        }
+    }
+
+    faceCount = 0;
+    freeCount = 0;
+    for (let f = 0; f < 12; f += 3) addFace(TETRAHEDRON[f], TETRAHEDRON[f + 1], TETRAHEDRON[f + 2]);
+    for (let e = 0; e < 12; e++) ACROSS[e] = TETRAHEDRON_ACROSS[e];
+
+    // the closest face is a lower bound for the depth, and the support along any normal an upper bound.
+    // Keeping the best upper bound means the answer separates the shapes, also when rounding stops us early
+    depth = Infinity;
+    for (let index = 4; index < MAX_VERTICES; index++)
+    {
+        let closest = -1;
+        let distance = Infinity;
+        for (let face = 0; face < faceCount; face++)
+        {
+            if (DISTANCES[face] < distance) { distance = DISTANCES[face]; closest = face; }
+        }
+        if (closest === -1) break;
+
+        const f = closest * 3;
+        const x = NORMALS[f], y = NORMALS[f + 1], z = NORMALS[f + 2];
+        supportPair(a, b, x, y, z, 0);
+        const wx = W[0], wy = W[1], wz = W[2];
+        const reach = x * wx + y * wy + z * wz;
+        if (reach < depth) { depth = reach; nx = x; ny = y; nz = z; }
+        if (depth - distance <= TOLERANCE || reach - distance <= TOLERANCE) break;
+
+        const v = index * 3;
+        V[v] = wx; V[v + 1] = wy; V[v + 2] = wz;
+
+        horizonCount = 0;
+        removeFace(closest);
+        for (let e = 0; e < 3; e++) removeSeen(ACROSS[f + e], wx, wy, wz);
+        if (horizonCount < 3 || !closeHole(index)) break;
+    }
+    depth = depth === Infinity ? 0 : Math.max(0, depth);
 }
