@@ -30,7 +30,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install # was ci before but esbuild appearently introduced some problems
+        run: npm ci # only what the lockfile says
 
       - name: Check the create template
         run: npm run check:template --if-present
