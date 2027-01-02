@@ -11,7 +11,7 @@
         "form",
         "form-associated"
     ],
-    "version": "0.0.12",
+    "version": "0.0.13",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -64,7 +64,7 @@
     },
     "dependencies": {
         "@papit/button": "0.1.12",
-        "@papit/icon": "0.1.14",
+        "@papit/icon": "0.1.15",
         "@papit/translator": "0.1.2",
         "@papit/web-component": "0.0.14"
     },
@@ -77,7 +77,7 @@
         }
     },
     "devDependencies": {
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@papit/router": "0.1.11",
         "@papit/tabs": "0.1.12",
         "@papit/theme": "0.0.4",
@@ -105,5 +105,5 @@
             "variations": "example"
         }
     },
-    "remoteVersion": "0.0.11"
+    "remoteVersion": "0.0.12"
 }

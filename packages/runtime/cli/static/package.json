@@ -10,7 +10,7 @@
         "github-pages",
         "import-map"
     ],
-    "version": "0.0.12",
+    "version": "0.0.13",
     "scripts": {
         "build": "npx @papit/build -- --error --ancestors",
         "watch": "tsc -w",
@@ -58,11 +58,11 @@
     },
     "dependencies": {
         "@papit/arguments": "0.0.2",
-        "@papit/bundle-js": "0.0.5",
+        "@papit/bundle-js": "0.0.6",
         "@papit/html": "0.0.3",
-        "@papit/information": "0.0.14",
-        "@papit/server": "1.0.18",
-        "@papit/terminal": "0.0.3"
+        "@papit/information": "0.0.15",
+        "@papit/server": "1.0.19",
+        "@papit/terminal": "0.0.4"
     },
     "devDependencies": {
         "@types/node": "25.9.13",
@@ -78,5 +78,5 @@
             }
         }
     },
-    "remoteVersion": "0.0.11"
+    "remoteVersion": "0.0.12"
 }

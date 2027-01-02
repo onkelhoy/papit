@@ -13,7 +13,7 @@
         "form-associated",
         "a11y"
     ],
-    "version": "0.0.1",
+    "version": "0.0.2",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -74,13 +74,13 @@
     },
     "devDependencies": {
         "@papit/button": "0.1.12",
-        "@papit/input": "0.0.12",
+        "@papit/input": "0.0.13",
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "typescript": "7.1.2",
         "@papit/theme": "0.0.4",
         "@papit/translator": "0.1.2",
-        "@papit/codeblock": "0.1.21"
+        "@papit/codeblock": "0.1.22"
     },
     "browserslist": [
         "defaults",
@@ -105,5 +105,6 @@
         "showcase": {
             "variations": false
         }
-    }
+    },
+    "remoteVersion": "0.0.1"
 }

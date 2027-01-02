@@ -12,7 +12,7 @@
         "form",
         "a11y"
     ],
-    "version": "0.0.1",
+    "version": "0.0.2",
     "scripts": {
         "build": "npx @papit/build --error",
         "analyse": "npx @papit/analyse",
@@ -70,8 +70,8 @@
     "dependencies": {
         "@papit/button": "0.1.12",
         "@papit/group": "0.0.14",
-        "@papit/icon": "0.1.14",
-        "@papit/input": "0.0.12",
+        "@papit/icon": "0.1.15",
+        "@papit/input": "0.0.13",
         "@papit/lexer": "0.0.2",
         "@papit/popover": "0.1.7",
         "@papit/textarea": "0.0.1",
@@ -91,7 +91,7 @@
         "playwright": "1.66.1",
         "typescript": "7.1.2",
         "@papit/theme": "0.0.4",
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "@papit/markdown": "0.0.10"
     },
     "browserslist": [
@@ -113,5 +113,6 @@
         "showcase": {
             "variations": false
         }
-    }
+    },
+    "remoteVersion": "0.0.1"
 }
