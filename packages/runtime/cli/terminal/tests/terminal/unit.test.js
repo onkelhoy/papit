@@ -35,3 +35,21 @@ describe("Terminal without a tty", () => {
         assert.match(stdout, /got:yes/);
     });
 });
+
+describe("Terminal.execute", () => {
+    const print = "process.stdout.write(JSON.stringify(process.argv.slice(1)))";
+
+    it("gives args to the program as they are, without a shell", async () => {
+        const args = ['a b', '"; echo injected; "', "$(echo injected)", "`echo injected`"];
+        const output = { ...process.env, CI: "" };
+        const stdout = await new Promise((resolve, reject) => {
+            const script = `import { Terminal } from "@papit/terminal"; await Terminal.execute(process.execPath, { args: ["-e", ${JSON.stringify(print)}, ...${JSON.stringify(args)}], onData: text => process.stdout.write(text) });`;
+            const child = spawn(process.execPath, ["--input-type=module", "-e", script], { cwd: import.meta.dirname, env: output });
+            let text = "";
+            child.stdout.on("data", chunk => { text += chunk; });
+            child.on("error", reject);
+            child.on("close", () => resolve(text));
+        });
+        assert.deepStrictEqual(JSON.parse(stdout), args);
+    });
+});
