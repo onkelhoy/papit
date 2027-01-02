@@ -62,9 +62,9 @@
         "@playwright/test": "1.66.1",
         "playwright": "1.66.1",
         "@papit/arguments": "0.0.2",
-        "@papit/information": "0.0.14",
+        "@papit/information": "0.0.15",
         "@papit/translator": "0.1.2",
-        "@papit/codeblock": "0.1.21",
+        "@papit/codeblock": "0.1.22",
         "typescript": "7.1.2"
     },
     "browserslist": [
