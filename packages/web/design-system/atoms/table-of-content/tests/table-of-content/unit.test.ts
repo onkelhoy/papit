@@ -174,3 +174,19 @@ test.describe("@papit/table-of-content unit tests", () => {
     });
 
 });
+
+test("a heading's text stays text", async ({ page }) => {
+    const result = await page.evaluate(async () => {
+        const text = `<img src="x:" onerror="window.ran = true">`;
+        const heading = document.createElement("h2");
+        heading.className = "unsafe";
+        heading.textContent = text;
+        const toc = document.createElement("pap-table-of-content") as any;
+        toc.query = "h2.unsafe";
+        document.body.append(heading, toc);
+        await new Promise(resolve => setTimeout(resolve, 300));
+        const item = toc.shadowRoot.querySelector("pap-treeitem");
+        return { ran: !!(window as any).ran, images: toc.shadowRoot.querySelectorAll("img").length, same: item.textContent.trim() === text };
+    });
+    expect(result).toEqual({ ran: false, images: 0, same: true });
+});
