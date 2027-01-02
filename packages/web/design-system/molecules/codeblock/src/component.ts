@@ -193,7 +193,7 @@ export class Codeblock extends CustomElement {
                     <pap-switch popovertarget="theme-toggle-tooltip" aria-labelledby="theme-toggle" slot="target" @change="${this.handleswitch}"></pap-switch>
 
                     <pap-tooltip id="copy-code-tooltip" placement="top-right">
-                        <span >${this.t("Copy Code")}</span>
+                        <span id="copy-code">${this.t("Copy Code")}</span>
                     </pap-tooltip>
                     
                     <pap-button variant="clear" popovertarget="copy-code-tooltip" aria-labelledby="copy-code" slot="target" @click="${this.handlecopy}">
