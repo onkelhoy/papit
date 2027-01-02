@@ -607,6 +607,8 @@ pap-markdown {
 
 main {
     grid-area: main;
+    /* the footer starts below the fold, so content that loads doesn't push it */
+    min-height: 100vh;
     width: 100%;
     max-width: 100rem;
     min-width: 0;
