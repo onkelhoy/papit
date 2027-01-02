@@ -15,12 +15,22 @@ export interface ServerOptions extends ws.ServerOptions {
     spam_duration?: number;
     spam_reset?: number;
     strikes?: number;
+    /** Open sockets per client address. 0, the default, means no limit: behind a proxy without `trust_proxy` every client has the same address. */
+    max_sockets?: number;
+    /** Networks one peer may anchor at a time. 0 means no limit. Default 32. */
+    max_networks?: number;
+    /** Wrong passwords per minute, per client address and network. 0 means no limit. Default 10. */
+    password_rate?: number;
+    /** Proxies in front of the server, so the client address comes from `x-forwarded-for`. Default 0. */
+    trust_proxy?: number;
     /** Signs the resume tokens in `signal.welcome`. Random per process by default, so tokens stop working on restart. */
     secret?: string;
 }
 
 export type Socket = ws.WebSocket & {
     id: PeerId;
+    // the client's, see `trust_proxy`
+    address: string;
     is_alive: boolean;
     strike: number;
     lastmessage: number;

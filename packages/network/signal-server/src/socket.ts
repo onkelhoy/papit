@@ -16,6 +16,7 @@ import {
 } from "@papit/peer-message";
 import type { Meta, NetworkInfo, PayloadMap, PeerId, Reply } from "@papit/peer-message";
 
+import { RateLimiter, clientAddress } from "./push/limit";
 import type { ServerOptions, Socket } from "./types";
 
 const hash = (password: string) => createHash("sha256").update(password).digest("hex");
@@ -29,6 +30,7 @@ const hash = (password: string) => createHash("sha256").update(password).digest(
 export class SocketServer extends ws.WebSocketServer {
     private heartbeat_timer: NodeJS.Timeout;
     private readonly secret: string;
+    private readonly passwords: RateLimiter;
 
     public sockets!: Map<string, Socket>;
     public registry!: Registry;
@@ -41,6 +43,7 @@ export class SocketServer extends ws.WebSocketServer {
         this.sockets = new Map();
         this.aliases = new Map();
         this.secret = this.options.secret ?? randomBytes(32).toString("hex");
+        this.passwords = new RateLimiter(this.options.password_rate ?? 10);
         this.registry = new Registry({
             hash,
             pickEntry: this.options.pickEntry,
@@ -89,6 +92,7 @@ export class SocketServer extends ws.WebSocketServer {
     /** Terminates every client, stops the heartbeat and closes the server. */
     public close(callback?: (error?: Error) => void) {
         clearInterval(this.heartbeat_timer);
+        this.passwords.close();
         for (const socket of this.clients)
         {
             socket.terminate();
@@ -98,6 +102,14 @@ export class SocketServer extends ws.WebSocketServer {
 
     // event handlers
     private handleConnection(socket: Socket, request: http.IncomingMessage) {
+        socket.address = clientAddress(request, this.options.trust_proxy);
+        if (this.isCrowded(socket))
+        {
+            socket.on("error", (error) => this.printerror(error.message));
+            socket.close(1008, "too many connections");
+            return;
+        }
+
         socket.id = this.options.setClientID?.(request) ?? randomUUID();
         socket.is_alive = true;
         socket.strike = 0;
@@ -208,11 +220,13 @@ export class SocketServer extends ws.WebSocketServer {
         switch (meta.type)
         {
             case SignalType.Resume: return this.resume(socket, payload, meta.id);
-            case SignalType.Register: return this.deliver(this.registry.register(peer, payload));
+            case SignalType.Register:
+                if (this.isFull(peer)) return this.error(socket, "limit", "too many networks", meta.id);
+                return this.deliver(this.registry.register(peer, payload));
             case SignalType.Update: return this.deliver(this.registry.update(peer, payload, meta.id));
             case SignalType.Unregister: return this.deliver(this.registry.unregister(peer, payload, meta.id));
             case SignalType.List: return this.send(socket, SignalType.Networks, { networks: this.list() });
-            case SignalType.Join: return this.deliver(this.registry.join(peer, payload, meta.id));
+            case SignalType.Join: return this.join(socket, peer, payload, meta.id);
             case SignalType.Leave: return this.deliver([...new Set([socket.id, peer])].flatMap(id => this.registry.leave(id, payload.network)));
             case SignalType.Anchor: return this.anchor(socket, payload, meta.id);
             case SignalType.Unanchor: return this.deliver(this.registry.unanchor(peer, payload));
@@ -228,9 +242,20 @@ export class SocketServer extends ws.WebSocketServer {
         this.send(socket, SignalType.Resumed, { peer: payload.peer });
     }
 
+    // only wrong passwords count, so a player who knows it is never slowed down by joining often
+    private join(socket: Socket, peer: PeerId, payload: PayloadMap[SignalType.Join], ref: string) {
+        const key = `${socket.address} ${payload.network}`;
+        if (payload.password && this.passwords.spent(key)) return void this.error(socket, "rate", "too many wrong passwords", ref);
+
+        const replies = this.registry.join(peer, payload, ref);
+        if (payload.password && replies.some(({ message }) => message.meta.type === SignalType.Error && message.payload.code === "forbidden")) this.passwords.allow(key);
+        this.deliver(replies);
+    }
+
     private anchor(socket: Socket, payload: PayloadMap[SignalType.Anchor], ref: string) {
         const refused = this.claim(socket, payload.peer);
         if (refused) return void this.error(socket, "forbidden", refused, ref);
+        if (!this.networks.has(payload.network.id) && this.isFull(payload.peer)) return void this.error(socket, "limit", "too many networks", ref);
         this.deliver(this.registry.anchor(this.peerOf(socket), payload, ref));
     }
 
@@ -264,6 +289,18 @@ export class SocketServer extends ws.WebSocketServer {
         socket.peer = peer;
         this.aliases.set(peer, socket.id);
         return null;
+    }
+
+    /** Whether `socket` is one too many from its address. */
+    private isCrowded({ address }: Socket) {
+        const max = this.options.max_sockets ?? 0;
+        return max > 0 && [...this.sockets.values()].filter(other => other.address === address).length >= max;
+    }
+
+    /** Whether `peer` anchors all the networks it may. */
+    private isFull(peer: PeerId) {
+        const max = this.options.max_networks ?? 32;
+        return max > 0 && [...this.networks.values()].filter(network => network.anchors.includes(peer)).length >= max;
     }
 
     private sign(id: PeerId) {

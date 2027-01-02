@@ -4,8 +4,7 @@ import type { IncomingMessage } from "node:http";
 
 import { markdown, type MarkdownBlock, type MarkdownInline } from "@papit/lexer";
 
-const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const escape = (text: string) => text.replace(/[&<>"]/g, char => ESCAPES[char]);
+import { escape } from "./util";
 
 export function isMarkdown(file: string) {
     return /\.(md|markdown)$/i.test(file);

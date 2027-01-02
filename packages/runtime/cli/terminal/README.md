@@ -125,7 +125,7 @@ execute(command: string, options: Partial<SpawnOptions>): Promise<void>
 spawn(command: string, options: Partial<SpawnOptions>): ChildProcess
 ```
 
-`spawn` runs `command` plus `args` joined by spaces in a shell, collecting stdout and stderr. `execute` wraps it in a promise that resolves on exit code `0`, and rejects with an `Error` carrying stderr (or stdout) otherwise. When `CI` is set, output is inherited instead of captured, so `onData` doesn't fire.
+`spawn` runs `command` in a shell, collecting stdout and stderr. With `args`, `command` is a program that gets them as they are, without a shell, so names and paths from a user belong there. `execute` wraps it in a promise that resolves on exit code `0`, and rejects with an `Error` carrying stderr (or stdout) otherwise. When `CI` is set, output is inherited instead of captured, so `onData` doesn't fire.
 
 | SpawnOptions | Type | Description |
 | --- | --- | --- |

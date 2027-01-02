@@ -9,7 +9,7 @@ import { Arguments } from "@papit/arguments";
 import { Terminal } from "@papit/terminal";
 
 // components
-import { HttpError, MethodNotAllowedError } from "components/errors";
+import { ForbiddenError, HttpError, MethodNotAllowedError } from "components/errors";
 import { streamAsset, type Translations } from "components/asset";
 import { getHTML } from "components/html/html";
 import { createMarkdown, isMarkdown, wantsPreview } from "components/html/markdown";
@@ -20,6 +20,7 @@ import { Cache } from "components/file/cache";
 import { getFILE } from "components/file/get";
 
 import { update as socketUpdate, upgrade } from "./socket";
+import { getHost, isAllowedHost } from "./host";
 import { getPort } from "./port";
 import { decodePath, getPACKAGE, getURL, pathname } from "./url";
 import { build } from "@papit/build";
@@ -43,7 +44,8 @@ export function start(
 
     return new Promise<void>(async (resolve) => {
 
-        PORT = await getPort(PORT);
+        const host = getHost();
+        PORT = await getPort(PORT, host);
         server = http.createServer();
         // const lockfile = getJSON
 
@@ -68,19 +70,19 @@ export function start(
             Arguments.set("buildMode", "ancestors");
         }
 
-        server.listen(PORT, () => {
+        server.listen(PORT, host, () => {
             Arguments.set("port", PORT);
             if (!Arguments.silent) Terminal.write("server:", Terminal.blue(PORT), Terminal.yellow("- running"));
             if (Arguments.has("open"))
             {
                 const folder = path.join(path.relative(Information.root.location, Information.package.location), Arguments.string("open") ?? Arguments.string("folder") ?? "");
                 const url = `http://localhost:${PORT}/${folder.split(path.sep).join("/")}`;
-                const open = (command: string) => Terminal.execute(command, Information.root.location).catch(() => Terminal.warn("could not open the browser", url));
+                const open = (command: string, args?: string[]) => Terminal.execute(command, { cwd: Information.root.location, args }).catch(() => Terminal.warn("could not open the browser", url));
                 switch (process.platform)
                 {
                     case "win32": open(`start "" "${url}"`); break; // the first quoted argument of start is the window title
-                    case "darwin": open(`open "${url}"`); break;
-                    case "linux": open(`xdg-open "${url}"`); break;
+                    case "darwin": open("open", [url]); break;
+                    case "linux": open("xdg-open", [url]); break;
                 }
             }
             resolve();
@@ -90,6 +92,8 @@ export function start(
         server.on("request", async (req, res) => {
             try 
             {
+                if (!isAllowedHost(req.headers.host)) throw new ForbiddenError("unknown host, add it with --allow-host");
+
                 if (req.method !== "GET") 
                 {
                     res.setHeader("Allow", "GET");

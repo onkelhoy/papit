@@ -2,6 +2,7 @@ import { HtmlToken, html as lexer } from "@papit/lexer";
 import { Stack } from "@papit/data-structure";
 
 import { css as formatCSS } from "./css";
+import { escape } from "./escape";
 import { js as formatJS } from "./js";
 
 export function html(content: string) {
@@ -19,7 +20,7 @@ export function html(content: string) {
             case "startTag": {
                 const tag = new Array<string>();
                 tag.push(`<div style="padding-left: ${stack.size > 0 ? 2 : 0}rem;"><span class="symbol">&lt;</span>`);
-                tag.push(`<span class="name">${token.name}</span>`);
+                tag.push(`<span class="name">${escape(token.name)}</span>`);
 
                 const attributes = getAttributes(stack.size, token.attributes);
                 if (attributes) tag.push(attributes);
@@ -45,18 +46,18 @@ export function html(content: string) {
                 stack.pop();
                 const tag = new Array<string>();
                 tag.push('<span class="symbol">&lt;/</span>');
-                tag.push(`<span class="name">${token.name}</span>`);
+                tag.push(`<span class="name">${escape(token.name)}</span>`);
                 tag.push('<span class="symbol">&gt;</span></div>');
 
                 return tag.join("");
             }
 
             case "comment": {
-                return `<span class="comment"><span class="symbol">&lt;!--</span> ${token.value} <span class="symbol">--&gt;</span></span>`;
+                return `<span class="comment"><span class="symbol">&lt;!--</span> ${escape(token.value)} <span class="symbol">--&gt;</span></span>`;
             }
 
             case "doctype": {
-                return `<span class="doctype"><span class="symbol">&lt;!</span><span class="name">DOCTYPE</span> ${token.value} <span class="symbol">&gt;</span></span>`;
+                return `<span class="doctype"><span class="symbol">&lt;!</span><span class="name">DOCTYPE</span> ${escape(token.value)} <span class="symbol">&gt;</span></span>`;
             }
 
             case "text": {
@@ -76,7 +77,7 @@ export function html(content: string) {
                         {
                             if (/text/i.test(scriptType))
                             {
-                                return `<span class="content">${token.value}</span>`;
+                                return `<span class="content">${escape(token.value)}</span>`;
                             }
                         }
 
@@ -84,7 +85,7 @@ export function html(content: string) {
                     }
                 }
 
-                return `<span class="content" style="white-space: normal">${token.value}</span>`;
+                return `<span class="content" style="white-space: normal">${escape(token.value)}</span>`;
             }
         }
     }).join("");
@@ -104,16 +105,16 @@ function getAttributes(indent: number, attributesRecord: Record<string, string |
     attributes.forEach(attr => {
         raw += attr;
 
-        if (attributesRecord[attr] === true || attributesRecord[attr] === "") value.push(`<div><span class="attribute key value">${attr}<span></div>`);
+        if (attributesRecord[attr] === true || attributesRecord[attr] === "") value.push(`<div><span class="attribute key value">${escape(attr)}</span></div>`);
         else 
         {
             raw += "=\"" + attributesRecord[attr] + "\"";
             value.push([
                 "<div>",
-                `<span class="attribute key">${attr}</span>`,
+                `<span class="attribute key">${escape(attr)}</span>`,
                 '<span class="attribute symbol">=</span>',
                 '<span class="attribute symbol">"</span>',
-                `<span class="attribute value">${attributesRecord[attr]}</span>`,
+                `<span class="attribute value">${escape(attributesRecord[attr])}</span>`,
                 '<span class="attribute symbol">"</span>',
                 "</div>"
             ].join(""));

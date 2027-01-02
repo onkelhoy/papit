@@ -6,8 +6,8 @@ import { Arguments } from "@papit/arguments";
 import { Terminal } from "@papit/terminal";
 import { PackageNode } from "@papit/information";
 
-import { getURL } from "components/http/url";
-import { getDocument } from "./util";
+import { getURL, isPrivate } from "components/http/url";
+import { escape, getDocument } from "./util";
 
 export function createExplorer(
     node: InstanceType<typeof PackageNode>,
@@ -36,7 +36,7 @@ export function createExplorer(
     // NOTE nt step is to make sire the "data-location" shou
     const location = document.querySelector("[data-location]")!;
     const relative = path.relative(node.location, url.absolute);
-    if (relative) location.innerHTML = relative
+    if (relative) location.innerHTML = escape(relative)
     else location.parentElement?.removeChild(location);
 
     const folders = document.querySelector("ul[data-folders]")!;
@@ -49,10 +49,11 @@ export function createExplorer(
 
     FFs.sort((a, b) => a.localeCompare(b)).forEach(name => {
         const _url = path.join(url.absolute, name);
+        if (isPrivate(_url)) return;
 
         const stat = fs.statSync(_url);
         const li = document.createElement("li");
-        li.innerHTML = `<a href="${name}"><svg><use href="" /></svg><span class="name">${name}</span></a>`;
+        li.innerHTML = `<a href="${encodeURIComponent(name)}"><svg><use href="" /></svg><span class="name">${escape(name)}</span></a>`;
 
 
         const anchor = li.querySelector("a")!;
@@ -73,7 +74,7 @@ export function createExplorer(
         if (stat.isDirectory())
         {
             use?.setAttribute("href", "#" + getFolderIcon(_url, document));
-            anchor.setAttribute("href", name + "/");
+            anchor.setAttribute("href", encodeURIComponent(name) + "/");
 
             folders.appendChild(li);
         }

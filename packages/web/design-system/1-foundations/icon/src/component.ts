@@ -1,4 +1,5 @@
 import { CustomElement, html, property, unsafeHTML } from "@papit/web-component";
+import { sanitize } from "./sanitize";
 import sheet from "./style.css" with { type: "css" };
 import { CountryEmojiSet } from "types";
 
@@ -202,6 +203,7 @@ export class Icon extends CustomElement {
             if (title?.textContent) name = title.textContent;
         }
 
+        sanitize(element);
         element.setAttribute("part", "svg");
         element.setAttribute("xmlns", "http://www.w3.org/2000/svg");
 

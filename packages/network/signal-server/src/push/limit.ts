@@ -29,6 +29,12 @@ export class RateLimiter {
         return true;
     }
 
+    /** True when `key` has no token left, without spending one. */
+    public spent(key: string, now = performance.now()): boolean {
+        const bucket = this.buckets.get(key);
+        return !!this.rate && !!bucket && bucket.tokens + (now - bucket.refilled_at) * this.rate / WINDOW < 1;
+    }
+
     /** Forgets keys idle long enough to be full again, which is the same as being unknown. */
     public sweep(now = performance.now()) {
         for (const [key, bucket] of this.buckets)

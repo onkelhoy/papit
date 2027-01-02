@@ -32,6 +32,8 @@ import "@papit/icon";
 
 A bare name is fetched from the site root: `moon` loads `/moon.svg`.
 
+A fetched SVG is reduced to what draws: scripts, event handlers, links and `foreignObject` are removed. Markup you register yourself through `Icon.icons` is used as it is.
+
 ```html
 <pap-icon name="moon"></pap-icon>
 ```
