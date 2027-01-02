@@ -1,6 +1,6 @@
 // import statements 
 // system 
-import { bind, CustomElementInternals, debounce, html, property, unsafeHTML } from "@papit/web-component";
+import { bind, CustomElementInternals, debounce, html, property } from "@papit/web-component";
 
 // foundations 
 import "@papit/treeview";
@@ -185,7 +185,7 @@ export class TableOfContent extends CustomElementInternals {
                     <pap-treeitem part="item" @enter="${this.handleenter}" aria-expanded="true" class="${isMarked ? 'marked' : ''}">
                         <a part="anchor" tabindex="-1" href="${item.href}">
                             ${item.icon && html`<pap-icon name="${item.icon}"></pap-icon>`}
-                            ${unsafeHTML(item.name)}
+                            ${item.name}
                         </a>
                         ${this.renderTreeItems(item.children)}
                     </pap-treeitem>
@@ -197,7 +197,7 @@ export class TableOfContent extends CustomElementInternals {
                     <pap-treeitem part="item" @enter="${this.handleenter}" aria-expanded="true" class="${isMarked ? 'marked' : ''}">
                         <a part="anchor" tabindex="-1" href="${item.href}">
                             ${item.icon && html`<pap-icon name="${item.icon}"></pap-icon>`}
-                            ${unsafeHTML(item.name)}
+                            ${item.name}
                         </a>
                     </pap-treeitem>
                 `;
