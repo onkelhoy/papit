@@ -49,6 +49,8 @@ npx @papit/server --open=views/showcase
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--port` | number | `3000` | first port to try; the next free one is used, up to 20 tries |
+| `--host` | string | `localhost` | address to listen on. Bare `--host` listens on every interface, so a phone on the same network can open the page, and so can everyone else on it |
+| `--allow-host` | string (repeatable) | - | extra host names to answer to, e.g. for a tunnel; `localhost` and IP addresses always work |
 | `--live` | boolean | `false` | watch the workspace, rebuild changed packages and reload open pages |
 | `--serve` | boolean | `false` | only serve; skip the build settings applied when run inside another package |
 | `--open` | string | - | open the browser, optionally on this path |
@@ -69,7 +71,7 @@ Other flags are passed on to `@papit/build` when `--live` rebuilds a package.
 
 # What it serves
 
-A GET request is answered by the first of these that matches, using only its path (a query string or hash is ignored). Other methods get `405`, and a path that matches nothing currently gets `500`.
+A GET request is answered by the first of these that matches, using only its path (a query string or hash is ignored). Other methods get `405`, and a path that matches nothing currently gets `500`. Files that hold secrets (`.env*`, `.git`, `.npmrc`, `.netrc`, `.ssh`, `*.pem`, `*.key`) get `403`, and so does a request for an unknown host name.
 
 1. **Translations**: JSON files in a folder whose name starts with `transl`, `locale` or `i18`, merged per language (`meta.language`, else the file name) across the workspace. A URL such as `/translations/en.json` serves the language its file is named after, so an `en.json` declaring `en-UK` doesn't take it over from a real `en`.
 2. **Assets**: files in asset folders of the served package, its workspace dependencies, their third-party dependencies in `node_modules` and the server itself, reachable by any trailing part of their path, so `/icons/x.svg` finds `asset/icons/x.svg`. A workspace asset wins over a `node_modules` one of the same name, and both win over the server's default.

@@ -4,6 +4,13 @@ import fs from "node:fs";
 import { Arguments } from "@papit/arguments";
 import { Terminal } from "@papit/terminal";
 
+const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+
+/** Text that is safe between tags and in a quoted attribute. */
+export function escape(text: string) {
+    return text.replace(/[&<>"]/g, char => ENTITIES[char]);
+}
+
 export function getDocument(name: string, devServerScript: string) {
     const document = new Document();
     const nameTemplate = `${name}-template`;
